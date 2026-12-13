@@ -349,7 +349,7 @@ interface PhPost {
   createdAt: string;
 }
 
-export async function fromProductHunt(days = 2): Promise<Candidate[]> {
+export async function fromProductHunt(days = 3): Promise<Candidate[]> {
   const token = process.env.PRODUCT_HUNT_TOKEN;
   if (!token) return [];
   const postedAfter = new Date(Date.now() - days * 86400 * 1000).toISOString();
