@@ -35,14 +35,14 @@ export default function VideoReview({ vimeoId, name, role, quote, palette }: Vid
         >
           <ProjectArt palette={palette} seed={3} />
           <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-          <span className="z-cut absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center bg-volt text-volt-ink transition-transform duration-300 group-hover:scale-110">
+          <span className="z-cut absolute left-5 top-5 grid h-12 w-12 place-items-center bg-volt text-volt-ink transition-transform duration-300 group-hover:scale-110 sm:left-1/2 sm:top-1/2 sm:h-20 sm:w-20 sm:-translate-x-1/2 sm:-translate-y-1/2">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
             </svg>
           </span>
-          <span className="absolute inset-x-6 bottom-6 sm:inset-x-8 sm:bottom-8">
-            <span className="block max-w-xl text-2xl font-medium leading-tight tracking-[-0.02em] text-white sm:text-3xl">“{quote}”</span>
-            <span className="z-label mt-4 block !text-white/70">
+          <span className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-8">
+            <span className="block max-w-xl text-base font-medium leading-tight tracking-[-0.02em] text-white sm:text-3xl">“{quote}”</span>
+            <span className="z-label mt-2 block !text-white/70 sm:mt-4">
               {name} · {role}
             </span>
           </span>
