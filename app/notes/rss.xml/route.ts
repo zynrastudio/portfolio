@@ -11,8 +11,8 @@ export async function GET() {
     .map(
       (a) => `    <item>
       <title>${esc(a.title)}</title>
-      <link>${siteConfig.url}/notes/${a.slug}</link>
-      <guid>${siteConfig.url}/notes/${a.slug}</guid>
+      <link>${esc(`${siteConfig.url}/notes/${a.slug}`)}</link>
+      <guid>${esc(`${siteConfig.url}/notes/${a.slug}`)}</guid>
       <pubDate>${new Date(a.date).toUTCString()}</pubDate>
       <description>${esc(a.summary)}</description>
     </item>`,
