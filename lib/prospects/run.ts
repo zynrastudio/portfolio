@@ -18,14 +18,15 @@ export interface RunOptions {
 }
 
 export async function collectCandidates(log: (msg: string) => void) {
-  const names = ['Funding news', 'YC', 'Show HN', 'Hiring', 'Product Hunt', 'BetaList'];
+  // YC goes last so a company's fresher launch, hiring or funding signal wins the de-duplication below.
+  const names = ['Funding news', 'Show HN', 'Product Hunt', 'Hiring', 'BetaList', 'YC'];
   const results = await Promise.allSettled([
     fromFundingNews(),
-    fromYc(),
     fromShowHn(),
-    fromHiring(),
     fromProductHunt(),
+    fromHiring(),
     fromBetaList(),
+    fromYc(),
   ]);
   const notes: string[] = [];
   const all: Candidate[] = [];
