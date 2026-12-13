@@ -1,9 +1,10 @@
-import { after, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
+import { NextResponse } from 'next/server';
 import { checkBotId } from 'botid/server';
 import { normalizeUrl } from '@/lib/check/checks';
 import { allow, clientIp, DAY } from '@/lib/check/limits';
 import { runCheck } from '@/lib/check/run';
-import { getSharedResult, shareDomain } from '@/lib/check/share';
+import { shareDomain, shareTag } from '@/lib/check/share';
 
 export const maxDuration = 60;
 
@@ -25,8 +26,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'We couldn’t load that site. Check the address and that it’s publicly reachable.' }, { status: 422 });
     }
     const domain = shareDomain(checked.result.url);
-    // Warm the shared result so the share page and badge load instantly.
-    if (domain) after(() => getSharedResult(domain));
+    // A fresh check replaces the public score, so a link shared now shows what the visitor just saw.
+    if (domain) revalidateTag(shareTag(domain), { expire: 0 });
     return NextResponse.json(checked.result);
   } catch (err) {
     console.error('Check error:', err);
