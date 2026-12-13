@@ -40,17 +40,25 @@ function Block({ block }: { block: NotionBlock }) {
         </p>
       );
     case 'heading_1':
-    case 'heading_2':
+    case 'heading_2': {
+      const text = block.type === 'heading_1' ? block.heading_1.rich_text : block.heading_2.rich_text;
       return (
-        <h2 id={slugify(block.type === 'heading_1' ? block.heading_1.rich_text : block.heading_2.rich_text)}>
-          <Rich text={block.type === 'heading_1' ? block.heading_1.rich_text : block.heading_2.rich_text} />
-        </h2>
+        <>
+          <h2 id={slugify(text)}>
+            <Rich text={text} />
+          </h2>
+          {kids}
+        </>
       );
+    }
     case 'heading_3':
       return (
-        <h3 id={slugify(block.heading_3.rich_text)}>
-          <Rich text={block.heading_3.rich_text} />
-        </h3>
+        <>
+          <h3 id={slugify(block.heading_3.rich_text)}>
+            <Rich text={block.heading_3.rich_text} />
+          </h3>
+          {kids}
+        </>
       );
     case 'bulleted_list_item':
       return (
@@ -68,9 +76,10 @@ function Block({ block }: { block: NotionBlock }) {
       );
     case 'to_do':
       return (
-        <p>
+        <div>
           {block.to_do.checked ? '☑' : '☐'} <Rich text={block.to_do.rich_text} />
-        </p>
+          {kids}
+        </div>
       );
     case 'quote':
       return (
