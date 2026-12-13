@@ -5,6 +5,8 @@ import type { Gap, SiteCheck } from './types';
 const AI_BOTS = ['oai-searchbot', 'chatgpt-user', 'perplexitybot', 'perplexity-user', 'claude-searchbot', 'claude-user'];
 
 function blocksAiCrawlers(robots: string) {
+  // Map each user-agent to whether its group disallows the whole site.
+  const groups = new Map<string, boolean>();
   let agents: string[] = [];
   let lastWasAgent = false;
   for (const raw of robots.split('\n')) {
@@ -16,12 +18,13 @@ function blocksAiCrawlers(robots: string) {
     if (k === 'user-agent') {
       agents = lastWasAgent ? [...agents, value] : [value];
       lastWasAgent = true;
+      for (const a of agents) if (!groups.has(a)) groups.set(a, false);
       continue;
     }
     lastWasAgent = false;
-    if (k === 'disallow' && value === '/' && agents.some((a) => a === '*' || AI_BOTS.includes(a))) return true;
+    if (k === 'disallow' && value === '/') for (const a of agents) groups.set(a, true);
   }
-  return false;
+  return AI_BOTS.some((bot) => (groups.has(bot) ? groups.get(bot) : groups.get('*')) === true);
 }
 
 function visibleText(html: string) {
@@ -47,10 +50,10 @@ export async function checkSite(website: string): Promise<SiteCheck> {
   let html: string;
   let finalUrl: string;
   try {
-    const { res, text } = await fetchText(website, 15000, { accept: 'text/html' });
+    const { res, url, text } = await fetchText(website, 15000, { accept: 'text/html' });
     if (!res.ok || !/<html|<head|<body/i.test(text)) return { ok: false, gaps: [], excerpt: '' };
     html = text;
-    finalUrl = res.url || website;
+    finalUrl = url;
   } catch {
     return { ok: false, gaps: [], excerpt: '' };
   }
