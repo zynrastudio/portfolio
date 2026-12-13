@@ -4,6 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import CheckResults from './check-results';
+import CheckShare from './check-share';
 
 interface Result {
   url: string;
@@ -65,7 +67,7 @@ export default function CheckTool() {
     }
   };
 
-  const failed = result?.checks.filter((c) => !c.passed).length ?? 0;
+  const shareable = result ? new URL(result.url).pathname === '/' : false;
 
   return (
     <div className="space-y-10">
@@ -100,30 +102,13 @@ export default function CheckTool() {
 
       {result && (
         <div aria-live="polite" className="space-y-10">
-          <div className="grid gap-6 border-t border-line pt-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-4">
-              <p className="z-label">{result.domain}</p>
-              <p className="mt-3 text-[clamp(64px,8vw,112px)] font-medium leading-none tracking-[-0.05em] text-text-1">
-                {result.score}
-                <span className="text-2xl text-text-3">/100</span>
-              </p>
-            </div>
-            <p className="text-xl leading-snug text-text-2 lg:col-span-8">
-              {verdict(result.score)} {failed > 0 && `${failed} of ${result.checks.length} checks need attention.`}
-            </p>
-          </div>
+          <CheckResults domain={result.domain} score={result.score} verdict={verdict(result.score)} checks={result.checks} />
 
-          <ul className="grid gap-px bg-line md:grid-cols-2">
-            {result.checks.map((c) => (
-              <li key={c.label} className="bg-ink-1 p-5">
-                <p className="flex items-center gap-2 text-sm font-medium text-text-1">
-                  <span className={`font-mono text-xs ${c.passed ? 'text-volt' : 'text-red-400'}`}>{c.passed ? 'PASS' : 'FIX'}</span>
-                  {c.label}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-text-2">{c.detail}</p>
-              </li>
-            ))}
-          </ul>
+          {shareable && (
+            <div className="z-cut bg-ink-0 p-6 lg:p-8">
+              <CheckShare domain={result.domain} score={result.score} />
+            </div>
+          )}
 
           <div className="z-cut bg-ink-0 p-6 lg:p-8">
             {sent ? (
