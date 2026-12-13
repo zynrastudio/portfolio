@@ -231,7 +231,7 @@ ${items.map((i, n) => `${n}. ${i.title}`).join('\n')}`,
 
 /* ---------- Founding roles (Hacker News "Who is hiring?" thread) ---------- */
 
-const FOUNDING_ROLE_RE = /\b(founding|first)\s+(full[- ]stack\s+|front[- ]?end\s+|product\s+|software\s+|design\s+)?(engineer|designer|developer|hire)\b/i;
+const FOUNDING_ROLE_RE = /\b(founding|first)\s+(full[- ]stack\s+|front[- ]?end\s+|product\s+|software\s+|design\s+)?(engineer|designer|developer|hire)s?\b/i;
 // "Co-founder" only counts in the role line; in the body it usually describes the existing team.
 const COFOUNDER_RE = /\bco-?founder\b/i;
 const isFoundingRole = (s: string) => FOUNDING_ROLE_RE.test(s) || COFOUNDER_RE.test(s);
