@@ -17,17 +17,20 @@ export function shareDomain(input: string): string | null {
 
 export const shareUrl = (origin: string, domain: string) => `${origin}/check/${domain}`;
 
+export const shareTag = (domain: string) => `check-share:${domain}`;
+
 // Shared across instances via the Next.js data cache; thrown errors aren't cached, so an unreachable site is retried next time.
-const load = unstable_cache(
-  async (domain: string): Promise<SharedResult> => {
-    if (!allow('share:all', 2000, DAY)) throw new Error('Share check cap reached');
-    const checked = await runCheck(new URL(`https://${domain}/`));
-    if (!checked) throw new Error(`Couldn't load ${domain}`);
-    return { ...checked.result, checkedAt: new Date().toISOString() };
-  },
-  ['check-share-v1'],
-  { revalidate: DAY / 1000 },
-);
+const load = (domain: string) =>
+  unstable_cache(
+    async (): Promise<SharedResult> => {
+      if (!allow('share:all', 2000, DAY)) throw new Error('Share check cap reached');
+      const checked = (await runCheck(new URL(`https://${domain}/`))) ?? (await runCheck(new URL(`https://www.${domain}/`)));
+      if (!checked) throw new Error(`Couldn't load ${domain}`);
+      return { ...checked.result, checkedAt: new Date().toISOString() };
+    },
+    ['check-share-v1', domain],
+    { revalidate: DAY / 1000, tags: [shareTag(domain)] },
+  )();
 
 export async function getSharedResult(domain: string): Promise<SharedResult | null> {
   try {

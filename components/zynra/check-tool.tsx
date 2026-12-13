@@ -67,7 +67,7 @@ export default function CheckTool() {
     }
   };
 
-  const shareable = result ? new URL(result.url).pathname === '/' : false;
+  const shareable = result ? new URL(result.url).pathname === '/' && !new URL(result.url).search : false;
 
   return (
     <div className="space-y-10">
