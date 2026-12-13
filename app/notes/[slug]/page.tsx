@@ -9,7 +9,7 @@ import { generateMetadata as pageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
 import { getArticle, getArticleBlocks, getArticles } from '@/lib/notion-articles';
 import { siteConfig } from '@/lib/seo-config';
-import { formatDate } from '@/lib/utils';
+import { formatDate, jsonLd } from '@/lib/utils';
 
 export const revalidate = 900;
 export const dynamicParams = true;
@@ -71,7 +71,7 @@ export default async function NotePage({ params }: PageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <Header />
       <main className="min-h-screen bg-ink-0 pt-32">
         <article className="z-wrap">

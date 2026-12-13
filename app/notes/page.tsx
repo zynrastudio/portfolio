@@ -8,7 +8,7 @@ import { generateMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
 import { getArticles } from '@/lib/notion-articles';
 import { siteConfig } from '@/lib/seo-config';
-import { formatDate } from '@/lib/utils';
+import { formatDate, jsonLd } from '@/lib/utils';
 
 export const revalidate = 900;
 
@@ -41,7 +41,7 @@ export default async function NotesPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumb, blog]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([breadcrumb, blog]) }} />
       <Header />
       <main className="min-h-screen bg-ink-0 pt-32">
         <div className="z-wrap">
