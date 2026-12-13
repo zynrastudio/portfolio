@@ -4,7 +4,7 @@ import { siteConfig } from '@/lib/seo-config';
 export const INDEXNOW_KEY = 'c1e1dc423a892d101261b96e26dc1a47';
 
 export async function submitToIndexNow(urls: string[]) {
-  if (!urls.length) return { submitted: 0, status: 0 };
+  if (!urls.length) return { ok: true, submitted: 0, status: 0 };
   const host = new URL(siteConfig.url).host;
   const res = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
@@ -16,5 +16,5 @@ export async function submitToIndexNow(urls: string[]) {
       urlList: urls.slice(0, 10000),
     }),
   });
-  return { submitted: urls.length, status: res.status };
+  return { ok: res.ok, submitted: res.ok ? urls.length : 0, status: res.status };
 }

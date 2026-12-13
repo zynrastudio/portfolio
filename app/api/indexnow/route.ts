@@ -18,7 +18,9 @@ export async function GET(request: Request) {
     .filter((e) => all || (e.url.includes('/insights/') && e.lastModified && new Date(e.lastModified).getTime() >= since))
     .map((e) => e.url);
   try {
-    return NextResponse.json(await submitToIndexNow(urls));
+    const result = await submitToIndexNow(urls);
+    if (!result.ok) console.error('[indexnow] rejected', result.status);
+    return NextResponse.json(result, { status: result.ok ? 200 : 502 });
   } catch (err) {
     console.error('[indexnow] submit failed', err);
     return NextResponse.json({ error: String(err) }, { status: 502 });
