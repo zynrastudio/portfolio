@@ -20,7 +20,7 @@ export const siteConfig = {
     'answer engine optimization',
   ],
   links: {
-    twitter: 'https://twitter.com/zynrastudio',
+    twitter: 'https://x.com/zynrastudio',
     github: 'https://github.com/zynrastudio',
     linkedin: 'https://linkedin.com/company/zynrastudio',
     email: 'hi@zynra.studio',
@@ -67,6 +67,10 @@ export const defaultMetadata: Metadata = {
     images: [siteConfig.ogImage],
     creator: '@zynrastudio',
   },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.BING_SITE_VERIFICATION && { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }),
+  },
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',
@@ -102,8 +106,14 @@ export const organizationSchema = {
     contactType: 'sales',
     availableLanguage: ['English'],
   },
-  areaServed: 'Worldwide',
-  foundingDate: '2024',
+  founder: {
+    '@type': 'Person',
+    name: 'Bright Akolade',
+    jobTitle: 'Founder & Lead Engineer',
+    sameAs: ['https://www.linkedin.com/in/brightakolade', 'https://x.com/bright_akolade'],
+  },
+  areaServed: ['US', 'GB', 'Europe'],
+  foundingDate: '2025-03',
   knowsAbout: [
     'AI product development',
     'AI agents',

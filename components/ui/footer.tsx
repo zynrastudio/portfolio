@@ -11,7 +11,6 @@ const columns = [
       { label: 'Services', href: '/services' },
       { label: 'Insights', href: '/insights' },
       { label: 'About', href: '/about' },
-      { label: 'Free audit', href: '/audit' },
       { label: 'Free check', href: '/check' },
     ],
   },

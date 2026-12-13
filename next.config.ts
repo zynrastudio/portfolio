@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/projects/project-sync', destination: '/projects', permanent: true },
+      { source: '/audit', destination: '/services/launch-readiness-audit', permanent: true },
       { source: '/notes', destination: '/insights', permanent: true },
       { source: '/notes/:path*', destination: '/insights/:path*', permanent: true },
     ];

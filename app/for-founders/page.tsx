@@ -69,8 +69,8 @@ export default function ForFoundersPage() {
           <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
             Book a call <span aria-hidden="true">/</span>
           </Link>
-          <Link href="/audit" className="z-btn z-btn-ghost">
-            Free AI product audit
+          <Link href="/check" className="z-btn z-btn-ghost">
+            Free launch-readiness check
           </Link>
         </PageHero>
 

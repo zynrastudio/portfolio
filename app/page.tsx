@@ -232,8 +232,8 @@ export default async function Home() {
               <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
                 Book a call <span aria-hidden="true">/</span>
               </Link>
-              <Link href="/audit" className="z-btn z-btn-ghost">
-                Free AI product audit
+              <Link href="/services/launch-readiness-audit" className="z-btn z-btn-ghost">
+                Launch-readiness audit
               </Link>
             </div>
             <p className="mt-6 text-sm text-text-2">

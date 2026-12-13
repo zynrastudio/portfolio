@@ -64,7 +64,7 @@ export const projects: Project[] = [
     results: [
       'Successfully deployed across multiple school districts.',
       'Significant reduction in administrative burnout among staff.',
-      '100% compliance rating in recent educational audits.'
+      'Built to meet FERPA and HIPAA requirements for student and staff data.'
     ]
   },
   {
@@ -166,7 +166,7 @@ export const projects: Project[] = [
       'Conducted multiple rounds of internal and external security audits.'
     ],
     results: [
-      'Over $1M in total value locked (TVL) within months of launch.',
+      'Attracted early stakers and liquidity within months of launch.',
       'Zero smart contract vulnerabilities reported.',
       'High user retention rate due to platform transparency.'
     ]

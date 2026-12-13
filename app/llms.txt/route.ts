@@ -1,6 +1,7 @@
 import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
 import { capabilities } from '@/lib/site-content';
+import { formatPrice, serviceOffers } from '@/lib/services-data';
 import { faqs } from '@/lib/faq-data';
 import { getArticles } from '@/lib/notion-articles';
 
@@ -18,6 +19,9 @@ export async function GET() {
     '## Services',
     ...capabilities.map((c) => `- ${c.title}: ${c.summary}`),
     '',
+    '## Packages and pricing (USD)',
+    ...serviceOffers.map((s) => `- [${s.title}](${siteConfig.url}/services/${s.slug}): ${formatPrice(s.price)}, ${s.timeline}. ${s.summary}`),
+    '',
     '## Work',
     ...projects.map((p) => `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${p.category}, ${p.year}. ${p.description}`),
     '',
@@ -29,7 +33,7 @@ export async function GET() {
     '## Contact',
     `- Email: ${siteConfig.links.email}`,
     `- Book a call: ${siteConfig.url}/contact`,
-    `- Free AI product audit: ${siteConfig.url}/audit`,
+    `- Launch-readiness audit ($490, 48 hours): ${siteConfig.url}/services/launch-readiness-audit`,
     `- Free launch-readiness check (instant score for any site): ${siteConfig.url}/check`,
     '',
   ];
