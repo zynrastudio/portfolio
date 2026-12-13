@@ -256,9 +256,15 @@ export async function fromHiring(): Promise<Candidate[]> {
   if (!thread || Date.now() / 1000 - thread.created_at_i > 40 * 86400) return [];
   const month = thread.title.match(/\(([^)]+)\)/)?.[1] ?? '';
 
-  const { hits } = await fetchJson<{ hits: HnComment[] }>(
-    `${api}/search?tags=comment,story_${thread.objectID}&query=founding&hitsPerPage=300`,
+  const queries = ['founding', 'first engineer', 'first designer', 'cofounder', 'co-founder'];
+  const pages = await Promise.all(
+    queries.map((q) =>
+      fetchJson<{ hits: HnComment[] }>(
+        `${api}/search?tags=comment,story_${thread.objectID}&query=${encodeURIComponent(q)}&hitsPerPage=300`,
+      ),
+    ),
   );
+  const hits = [...new Map(pages.flatMap((p) => p.hits).map((h) => [h.objectID, h])).values()];
   return hits
     .filter((h) => String(h.parent_id) === thread.objectID && h.comment_text)
     .flatMap((h) => {
