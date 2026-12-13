@@ -39,6 +39,7 @@ export interface Testimonial {
   name: string;
   role: string;
   quote: string;
+  projectSlug?: string;
 }
 
 export const videoReview = {
@@ -54,12 +55,14 @@ export const testimonials: Testimonial[] = [
   {
     name: 'Paul Lo',
     role: 'Founder, Spacel',
+    projectSlug: 'spacel',
     quote:
       'Zynra Studio delivered an exceptional workspace marketplace platform. The booking system is seamless and the mobile app performs flawlessly.',
   },
   {
     name: 'Oliver Palme',
     role: 'Founder, Esplit',
+    projectSlug: 'esplit',
     quote:
       'Zynra Studio built our Web3 splitting platform from the ground up. A secure, transparent platform that our community trusts.',
   },

@@ -6,12 +6,13 @@ import ProjectArt from '@/components/zynra/project-art';
 import VideoReview from '@/components/zynra/video-review';
 import ZRule from '@/components/zynra/z-rule';
 import { projects, type Project } from '@/lib/projects-data';
-import { videoReview } from '@/lib/site-content';
+import { testimonials, videoReview } from '@/lib/site-content';
 
 export default function CaseStudyClient({ project }: { project: Project }) {
   const index = projects.findIndex((p) => p.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
   const hasReview = project.videoId && videoReview.projectSlug === project.slug;
+  const quote = testimonials.find((t) => t.projectSlug === project.slug);
 
   return (
     <>
@@ -88,6 +89,18 @@ export default function CaseStudyClient({ project }: { project: Project }) {
             <section className="pb-24">
               <h2 className="z-label mb-8">Client review</h2>
               <VideoReview {...videoReview} palette={project.palette} />
+            </section>
+          )}
+
+          {!hasReview && quote && (
+            <section className="pb-24">
+              <h2 className="z-label mb-8">Client review</h2>
+              <figure className="max-w-3xl">
+                <blockquote className="text-[clamp(22px,2.2vw,30px)] leading-snug tracking-[-0.02em] text-text-1">“{quote.quote}”</blockquote>
+                <figcaption className="mt-6 text-sm text-text-2">
+                  {quote.name}, {quote.role}
+                </figcaption>
+              </figure>
             </section>
           )}
 

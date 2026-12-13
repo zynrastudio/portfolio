@@ -6,6 +6,7 @@ import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import PageHero from '@/components/zynra/page-hero';
 import { capabilities, process } from '@/lib/site-content';
+import { formatPrice, serviceOffers } from '@/lib/services-data';
 import Link from 'next/link';
 
 export const metadata: Metadata = generateMetadata({
@@ -88,6 +89,25 @@ export default function ServicesPage() {
       <main className="min-h-screen bg-ink-0">
         <PageHero label="Services" title="One team from idea to launch. And after" intro="Design, engineering and growth for early-stage AI founders. Hire us for one service or the whole build." />
         <div className="z-wrap pb-24">
+          <section className="py-14" aria-labelledby="packages-title">
+            <h2 id="packages-title" className="z-label">
+              Packages
+            </h2>
+            <ul className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2">
+              {serviceOffers.map((s) => (
+                <li key={s.slug} className="bg-ink-0">
+                  <Link href={`/services/${s.slug}`} className="group flex h-full flex-col p-8 hover:bg-ink-1">
+                    <span className="flex items-baseline justify-between gap-4">
+                      <span className="text-2xl font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt">{s.title}</span>
+                      <span className="font-mono text-sm text-text-1">{formatPrice(s.price)}</span>
+                    </span>
+                    <span className="mt-4 text-sm leading-relaxed text-text-2">{s.summary}</span>
+                    <span className="z-label mt-6">{s.timeline} →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
           <ol>
             {capabilities.map((c, i) => (
               <li key={c.title} id={c.title.toLowerCase().replace(/[^a-z]+/g, '-')} className="grid scroll-mt-24 gap-6 border-b border-line py-14 lg:grid-cols-12">
