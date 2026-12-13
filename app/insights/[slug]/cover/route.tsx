@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og';
 import { getArticle, getArticles } from '@/lib/notion-articles';
 import { coverHotspot, mainTag } from '@/lib/insight-cover';
 
-export const revalidate = 86400;
+export const revalidate = 900;
 
 export async function generateStaticParams() {
   const articles = await getArticles();
