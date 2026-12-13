@@ -6,7 +6,7 @@ import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
 import { scoreProspect } from './score';
 import { postDigest } from './telegram';
-import { fromFundingNews, fromShowHn, fromYc } from './sources';
+import { fromBetaList, fromFundingNews, fromHiring, fromProductHunt, fromShowHn, fromYc } from './sources';
 import type { Candidate, Prospect } from './types';
 
 export interface RunOptions {
@@ -18,8 +18,15 @@ export interface RunOptions {
 }
 
 export async function collectCandidates(log: (msg: string) => void) {
-  const names = ['Funding news', 'YC', 'Show HN'];
-  const results = await Promise.allSettled([fromFundingNews(), fromYc(), fromShowHn()]);
+  const names = ['Funding news', 'YC', 'Show HN', 'Hiring', 'Product Hunt', 'BetaList'];
+  const results = await Promise.allSettled([
+    fromFundingNews(),
+    fromYc(),
+    fromShowHn(),
+    fromHiring(),
+    fromProductHunt(),
+    fromBetaList(),
+  ]);
   const notes: string[] = [];
   const all: Candidate[] = [];
   results.forEach((r, i) => {
@@ -37,13 +44,16 @@ export async function collectCandidates(log: (msg: string) => void) {
     seen.add(key);
     return true;
   });
-  // Shuffle YC so each daily run reviews different companies from the cohort.
-  const yc = unique.filter((c) => c.source === 'YC').sort(() => Math.random() - 0.5);
+  // Strongest timing signals first; shuffle the slower-moving lists so each run reviews different companies.
+  const shuffled = (source: Candidate['source']) =>
+    unique.filter((c) => c.source === source).sort(() => Math.random() - 0.5);
   return {
     candidates: [
-      ...unique.filter((c) => c.source === 'Funding news'),
-      ...unique.filter((c) => c.source === 'Show HN'),
-      ...yc,
+      ...unique.filter((c) => c.source === 'Funding news' || c.source === 'Accelerator'),
+      ...unique.filter((c) => c.source === 'Show HN' || c.source === 'Product Hunt'),
+      ...shuffled('Hiring'),
+      ...unique.filter((c) => c.source === 'BetaList'),
+      ...shuffled('YC'),
     ],
     notes,
   };

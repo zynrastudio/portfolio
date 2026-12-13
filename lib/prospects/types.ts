@@ -1,4 +1,4 @@
-export type Source = 'YC' | 'Show HN' | 'Funding news';
+export type Source = 'YC' | 'Show HN' | 'Funding news' | 'Accelerator' | 'Hiring' | 'Product Hunt' | 'BetaList';
 export type Region = 'US' | 'UK' | 'EU' | 'Other';
 export type Channel = 'Email' | 'LinkedIn only';
 

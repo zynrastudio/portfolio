@@ -36,6 +36,10 @@ const SOURCE_LABEL = {
   YC: "Y Combinator's public company directory",
   'Show HN': 'your Show HN post on Hacker News',
   'Funding news': 'news coverage of your funding round',
+  Accelerator: 'news coverage of your accelerator place',
+  Hiring: 'your job post on Hacker News',
+  'Product Hunt': 'your Product Hunt launch',
+  BetaList: 'your BetaList listing',
 } as const;
 
 export function emailFooter(c: Candidate) {
