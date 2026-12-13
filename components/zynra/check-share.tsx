@@ -6,15 +6,19 @@ import { siteConfig } from '@/lib/seo-config';
 const BADGE_MIN_SCORE = 90;
 
 function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const copy = async () => {
-    await navigator.clipboard.writeText(text).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('copied');
+    } catch {
+      setStatus('failed');
+    }
+    setTimeout(() => setStatus('idle'), 2000);
   };
   return (
     <button type="button" onClick={copy} className="z-btn z-btn-ghost z-cut-sm">
-      {copied ? 'Copied' : label}
+      {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed, select and copy instead' : label}
     </button>
   );
 }
