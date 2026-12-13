@@ -12,6 +12,7 @@ const columns = [
       { label: 'Notes', href: '/notes' },
       { label: 'About', href: '/about' },
       { label: 'Free audit', href: '/audit' },
+      { label: 'Free check', href: '/check' },
     ],
   },
   {
