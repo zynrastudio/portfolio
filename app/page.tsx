@@ -172,24 +172,24 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Notes */}
+        {/* Insights */}
         {articles.length > 0 && (
-          <section className="z-wrap py-24 lg:py-32" aria-labelledby="notes-title">
+          <section className="z-wrap py-24 lg:py-32" aria-labelledby="insights-title">
             <SectionHead
-              id="notes-title"
+              id="insights-title"
               index="05"
-              label="Notes"
+              label="Insights"
               title={<>What we learn shipping AI products.</>}
               aside={
-                <Link href="/notes" className="z-label hover:!text-text-1">
-                  All notes →
+                <Link href="/insights" className="z-label hover:!text-text-1">
+                  All insights →
                 </Link>
               }
             />
             <ul className="grid gap-6 md:grid-cols-3">
               {articles.map((a, i) => (
                 <li key={a.id} style={{ '--i': i } as CSSProperties} className="z-in">
-                  <Link href={`/notes/${a.slug}`} className="group block border-t border-line pt-6">
+                  <Link href={`/insights/${a.slug}`} className="group block border-t border-line pt-6">
                     <time dateTime={a.date} className="z-label">
                       {formatDate(a.date)}
                     </time>

@@ -26,11 +26,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
-  if (!article) return pageMetadata({ title: 'Note not found', description: 'This note does not exist.', path: `/notes/${slug}`, noIndex: true });
+  if (!article) return pageMetadata({ title: 'Article not found', description: 'This article does not exist.', path: `/insights/${slug}`, noIndex: true });
   const meta = pageMetadata({
     title: article.title,
     description: article.summary,
-    path: `/notes/${slug}`,
+    path: `/insights/${slug}`,
     image: article.cover,
     keywords: article.tags,
   });
@@ -45,7 +45,7 @@ export default async function NotePage({ params }: PageProps) {
   const article = await getArticle(slug);
   if (!article) notFound();
   const blocks = await getArticleBlocks(article.id);
-  const url = `${siteConfig.url}/notes/${slug}`;
+  const url = `${siteConfig.url}/insights/${slug}`;
 
   const schema = [
     {
@@ -64,7 +64,7 @@ export default async function NotePage({ params }: PageProps) {
     },
     generateBreadcrumbSchema([
       { name: 'Home', url: siteConfig.url },
-      { name: 'Notes', url: `${siteConfig.url}/notes` },
+      { name: 'Insights', url: `${siteConfig.url}/insights` },
       { name: article.title, url },
     ]),
   ];
@@ -75,8 +75,8 @@ export default async function NotePage({ params }: PageProps) {
       <Header />
       <main className="min-h-screen bg-ink-0 pt-32">
         <article className="z-wrap">
-          <Link href="/notes" className="z-label hover:!text-text-1">
-            ← Notes
+          <Link href="/insights" className="z-label hover:!text-text-1">
+            ← Insights
           </Link>
           <header className="mt-10 max-w-4xl">
             <p className="z-label">

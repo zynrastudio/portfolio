@@ -46,7 +46,7 @@ export default function RootLayout({
         
         {/* Resource hints for performance */}
         <link rel="dns-prefetch" href="https://app.cal.com" />
-        <link rel="alternate" type="application/rss+xml" title="Zynra Studio Notes" href="/notes/rss.xml" />
+        <link rel="alternate" type="application/rss+xml" title="Zynra Studio Insights" href="/insights/rss.xml" />
         
         <script
           type="application/ld+json"

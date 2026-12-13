@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
 import { siteConfig } from '@/lib/seo-config';
@@ -49,9 +50,9 @@ export default function AuditPage() {
           <a href="#audit-form" className="z-btn z-btn-primary z-cut-sm">
             Apply for the audit <span aria-hidden="true">/</span>
           </a>
-          <a href="/check" className="z-btn z-btn-ghost z-cut-sm">
+          <Link href="/check" className="z-btn z-btn-ghost z-cut-sm">
             Or get an instant score <span aria-hidden="true">/</span>
-          </a>
+          </Link>
         </PageHero>
 
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="covers-title">
