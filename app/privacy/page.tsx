@@ -1,0 +1,84 @@
+import type { Metadata } from 'next';
+import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
+import { siteConfig } from '@/lib/seo-config';
+import Header from '@/components/ui/header';
+import Footer from '@/components/ui/footer';
+import PageHero from '@/components/zynra/page-hero';
+
+export const metadata: Metadata = generatePageMetadata({
+  title: 'Privacy Notice',
+  description:
+    'How Zynra Studio collects and uses personal data from website visitors, audit requests, calls and business outreach, and how to opt out.',
+  path: '/privacy',
+});
+
+const email = siteConfig.links.email;
+
+const sections = [
+  {
+    title: 'Who we are',
+    body: [
+      `Zynra Studio is a product studio for early-stage AI founders. We are the controller for the personal data described here. Contact us at ${email} about anything in this notice.`,
+    ],
+  },
+  {
+    title: 'Data you give us',
+    body: [
+      'When you request an audit, book a call or email us, we keep what you send: your name, work email, company, product details and messages. We use it to reply, deliver the audit or call, and follow up about that request.',
+      'Calls are booked through Cal.com, which processes your booking details under its own privacy policy.',
+    ],
+  },
+  {
+    title: 'Business outreach',
+    body: [
+      'We contact founders of early-stage technology companies who may benefit from our work. To do this, we collect business information that companies and founders have made public: company name and website, funding, accelerator and launch announcements, public company directories such as Y Combinator, Hacker News posts, and news coverage. Where we have a contact, it is a work email address or a public professional profile.',
+      'We also run automated checks on public company websites, such as page speed, metadata and robots.txt, to prepare a short, relevant audit.',
+      'Our lawful basis is legitimate interest: offering relevant services to businesses. We only contact company addresses, never personal or consumer ones, and we do not email sole traders or partnerships in the UK without consent. In Germany we do not send cold email.',
+      'Every outreach email says where we found you and how to opt out. Reply "no" or email us and we will stop and add you to a suppression list so you are not contacted again. If you do not reply, we delete your outreach record within 6 months.',
+    ],
+  },
+  {
+    title: 'Who processes it',
+    body: [
+      'We store records in Notion, use Telegram for internal notifications, use Vercel to host this site, may use an email sending service such as Instantly to send outreach, and use AI models such as DeepSeek to summarise public company information and draft emails. We do not sell personal data.',
+    ],
+  },
+  {
+    title: 'Your rights',
+    body: [
+      `You can ask for a copy of your data, correct it, delete it, or object to our use of it at any time by emailing ${email}. If you are in the UK or EU, you can also complain to your data protection authority, such as the ICO in the UK.`,
+    ],
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <Header />
+      <main className="min-h-screen bg-ink-0">
+        <PageHero
+          label="Privacy"
+          title="Privacy notice"
+          intro="What we collect, why, and how to make us stop. Written in plain words."
+        />
+        <section className="z-wrap py-16 lg:py-24">
+          <ol>
+            {sections.map((s, i) => (
+              <li key={s.title} className="z-in grid gap-4 border-t border-line py-10 last:border-b lg:grid-cols-12">
+                <span className="z-label lg:col-span-1">0{i + 1}</span>
+                <h2 className="text-2xl font-medium tracking-[-0.03em] text-text-1 lg:col-span-4">{s.title}</h2>
+                <div className="space-y-4 text-base leading-relaxed text-text-2 lg:col-span-7">
+                  {s.body.map((p) => (
+                    <p key={p.slice(0, 40)}>{p}</p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="z-label mt-10">Last updated · 13 December 2026</p>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
