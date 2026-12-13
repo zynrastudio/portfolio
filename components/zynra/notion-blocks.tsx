@@ -132,7 +132,7 @@ function Block({ block }: { block: NotionBlock }) {
     }
     case 'video': {
       const url = fileUrl(block.video);
-      const yt = url.match(/(?:youtu\.be\/|v=)([\w-]{11})/);
+      const yt = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
       const vimeo = url.match(/vimeo\.com\/(\d+)/);
       const src = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : vimeo ? `https://player.vimeo.com/video/${vimeo[1]}?dnt=1` : null;
       return src ? (
