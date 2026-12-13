@@ -25,6 +25,7 @@ const verdict = (score: number) =>
 export default function CheckTool() {
   const [url, setUrl] = useState('');
   const [result, setResult] = useState<Result | null>(null);
+  const [checkedUrl, setCheckedUrl] = useState('');
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
@@ -41,6 +42,7 @@ export default function CheckTool() {
     setSent(false);
     try {
       setResult(await post<Result>('/api/check', { url }));
+      setCheckedUrl(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
     } finally {
@@ -54,7 +56,7 @@ export default function CheckTool() {
     setSending(true);
     setReportError('');
     try {
-      await post('/api/check/report', { url: result.url, email, name: name || undefined });
+      await post('/api/check/report', { url: checkedUrl, email, name: name || undefined });
       setSent(true);
     } catch (err) {
       setReportError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
