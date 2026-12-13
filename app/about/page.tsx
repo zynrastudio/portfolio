@@ -104,23 +104,19 @@ export default async function AboutPage() {
                 </p>
               </div>
 
-              <Link
-                href={note ? `/notes/${note.slug}` : '/notes'}
-                className="z-in z-cut group mt-12 block bg-ink-1 p-6 transition-colors duration-300 hover:bg-ink-2 lg:p-8"
-              >
-                <p className="z-label">
-                  Featured note{note ? ` · ${formatDate(note.date)}` : ''}
-                </p>
-                <h3 className="mt-6 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">
-                  {note?.title ?? 'About Zynra Studio'}
-                </h3>
-                <p className="mt-3 max-w-lg leading-relaxed text-text-2">
-                  {note?.summary ?? 'Who we are, what we build for early AI founders, and what these notes will hold.'}
-                </p>
-                <p className="z-label mt-8 !text-text-1">
-                  Read the story <span className="text-volt" aria-hidden="true">/</span>
-                </p>
-              </Link>
+              {note && (
+                <Link
+                  href={`/notes/${note.slug}`}
+                  className="z-in z-cut group mt-12 block bg-ink-1 p-6 transition-colors duration-300 hover:bg-ink-2 lg:p-8"
+                >
+                  <p className="z-label">Featured note · {formatDate(note.date)}</p>
+                  <h3 className="mt-6 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{note.title}</h3>
+                  <p className="mt-3 max-w-lg leading-relaxed text-text-2">{note.summary}</p>
+                  <p className="z-label mt-8 !text-text-1">
+                    Read the story <span className="text-volt" aria-hidden="true">/</span>
+                  </p>
+                </Link>
+              )}
             </div>
           </div>
         </section>
