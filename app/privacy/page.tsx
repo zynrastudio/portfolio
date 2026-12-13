@@ -40,7 +40,7 @@ const sections = [
   {
     title: 'Who processes it',
     body: [
-      'We store records in Notion, use Slack for internal notifications, use Vercel to host this site, may use an email sending service such as Instantly to send outreach, and use AI models such as DeepSeek to summarise public company information and draft emails. We do not sell personal data.',
+      'We store records in Notion, use Telegram for internal notifications, use Vercel to host this site, may use an email sending service such as Instantly to send outreach, and use AI models such as DeepSeek to summarise public company information and draft emails. We do not sell personal data.',
     ],
   },
   {

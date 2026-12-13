@@ -5,7 +5,7 @@
  *   DEEPSEEK_API_KEY=... npx tsx scripts/prospects-run.ts --dry --limit 3
  *   DEEPSEEK_API_KEY=... NOTION_API_KEY=... npx tsx scripts/prospects-run.ts --limit 10
  *
- * --dry prints prospects instead of saving them to Notion or posting to Slack.
+ * --dry prints prospects instead of saving them to Notion or posting to Telegram.
  */
 import { runProspecting } from '../lib/prospects/run';
 

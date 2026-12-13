@@ -5,7 +5,7 @@ import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
 import { scoreProspect } from './score';
-import { postDigest } from './slack';
+import { postDigest } from './telegram';
 import { fromFundingNews, fromShowHn, fromYc } from './sources';
 import type { Candidate, Prospect } from './types';
 
@@ -130,10 +130,10 @@ export async function runProspecting(opts: RunOptions = {}) {
     });
   }
 
-  let slack = false;
+  let notified = false;
   if (!opts.dryRun) {
     try {
-      slack = await postDigest(saved, notes);
+      notified = await postDigest(saved, notes);
     } catch (err) {
       notes.push(String(err));
     }
@@ -143,7 +143,7 @@ export async function runProspecting(opts: RunOptions = {}) {
     reviewed: i,
     saved: saved.map(({ prospect, url }) => ({ company: prospect.company, score: prospect.score, url })),
     skipped,
-    slack,
+    notified,
     notes,
     prospects: opts.dryRun ? saved.map((s) => s.prospect) : undefined,
   };
