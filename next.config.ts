@@ -2,14 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-      },
-    ],
+    remotePatterns: [],
   },
   // Site configuration
   env: {
@@ -34,8 +27,6 @@ const nextConfig: NextConfig = {
       'gsap',
       'framer-motion',
       'lucide-react',
-      '@react-three/fiber',
-      '@react-three/drei',
     ],
   },
 };

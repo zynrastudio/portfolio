@@ -1,73 +1,70 @@
-'use client';
+import Link from 'next/link';
+import ZRule from '@/components/zynra/z-rule';
+import ZLogo from '@/components/zynra/z-logo';
+import { siteConfig } from '@/lib/seo-config';
 
-import { Github, Linkedin, Twitter, Mail } from 'lucide-react';
-
-const footerLinks = {
-  quickLinks: [
-    { label: 'About', href: '/about' },
-    { label: 'Services', href: '/services' },
-    { label: 'Projects', href: '/projects' },
-    { label: 'Contact', href: '/contact' },
-  ],
-  specializations: [
-    { label: 'Web Development' },
-    { label: 'Mobile Apps' },
-    { label: 'UI/UX Design' },
-    { label: 'Consulting' },
-  ],
-  social: [
-    { label: 'GitHub', href: 'https://github.com/zynrastudio', icon: Github },
-    { label: 'LinkedIn', href: 'https://linkedin.com/company/zynrastudio', icon: Linkedin },
-    { label: 'Twitter', href: 'https://twitter.com/zynrastudio', icon: Twitter },
-    { label: 'Email', href: 'mailto:hi@zynra.studio', icon: Mail },
-  ],
-};
+const columns = [
+  {
+    title: 'Studio',
+    links: [
+      { label: 'Work', href: '/projects' },
+      { label: 'Services', href: '/services' },
+      { label: 'Notes', href: '/notes' },
+      { label: 'About', href: '/about' },
+      { label: 'Free audit', href: '/audit' },
+    ],
+  },
+  {
+    title: 'Social',
+    links: [
+      { label: 'LinkedIn', href: siteConfig.links.linkedin },
+      { label: 'X', href: siteConfig.links.twitter },
+      { label: 'GitHub', href: siteConfig.links.github },
+    ],
+  },
+  {
+    title: 'Contact',
+    links: [
+      { label: siteConfig.links.email, href: `mailto:${siteConfig.links.email}` },
+      { label: 'Book a call', href: '/contact' },
+    ],
+  },
+];
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="relative w-full bg-black border-t border-white/5 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 lg:px-16">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Brand & Copyright */}
-          <div className="flex flex-col items-center md:items-start gap-2">
-            <h2 className="text-lg font-light tracking-tighter text-white">
-              Zynra <span className="font-extralight text-white/50">Studio</span>
-            </h2>
-            <p className="text-[10px] font-extralight uppercase tracking-[0.2em] text-white/50">
-              © {currentYear} — All Rights Reserved.
-            </p>
+    <footer className="relative overflow-hidden bg-ink-0 pt-16">
+      <div className="z-wrap">
+        <ZRule className="mb-12" />
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
+          {columns.map((col) => (
+            <div key={col.title}>
+              <p className="z-label">{col.title}</p>
+              <ul className="mt-4 space-y-2 text-sm">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    {link.href.startsWith('/') ? (
+                      <Link href={link.href} className="text-text-2 hover:text-text-1">
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a href={link.href} className="text-text-2 hover:text-text-1" {...(link.href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>
+                        {link.label}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <p className="z-label">© {new Date().getFullYear()}</p>
+            <p className="mt-4 text-sm text-text-2">Zynra Studio</p>
           </div>
-
-          {/* Social Links - Minimalist */}
-          <div className="flex items-center gap-6">
-            {footerLinks.social.map((social) => {
-              const Icon = social.icon;
-              return (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative flex items-center justify-center text-white/30 transition-all duration-500 hover:text-white"
-                  aria-label={social.label}
-                >
-                  <Icon size={18} strokeWidth={1.5} />
-                  <span className="absolute -bottom-4 text-[8px] font-light uppercase tracking-widest opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:-bottom-2">
-                    {social.label}
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Minimalist Tagline */}
-          <div className="hidden lg:block">
-            <span className="text-[10px] font-extralight uppercase tracking-[0.3em] text-white/20">
-              Launch. Complete. Activate.
-            </span>
-          </div>
+        </div>
+        <div className="mt-16 flex items-end justify-between gap-6 pb-6" aria-hidden="true">
+          <span className="select-none text-[clamp(88px,19vw,300px)] font-medium leading-[0.8] tracking-[-0.06em] text-ink-2">ZYNRA</span>
+          <ZLogo className="mb-[2%] w-[14vw] max-w-[180px] text-volt" />
         </div>
       </div>
     </footer>

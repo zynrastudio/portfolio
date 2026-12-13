@@ -45,10 +45,10 @@ export default function SectionContainer({
   );
 
   const variantClasses = {
-    default: 'bg-black',
-    dark: 'bg-black/95',
-    darker: 'bg-black',
-    gradient: 'bg-gradient-to-b from-black via-black/95 to-black',
+    default: 'bg-ink-0',
+    dark: 'bg-ink-0',
+    darker: 'bg-ink-0',
+    gradient: 'bg-ink-0',
   };
 
   return (
@@ -57,7 +57,7 @@ export default function SectionContainer({
       id={id}
       className={`relative w-full py-20 lg:py-28 ${variantClasses[variant]} ${className}`}
     >
-      <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-16">
+      <div className="z-wrap">
         {children}
       </div>
     </section>
@@ -81,18 +81,12 @@ export function SectionHeading({
 
   return (
     <div className={`flex flex-col gap-4 mb-12 lg:mb-16 ${alignClasses}`}>
-      {badge && (
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur-sm">
-          <span className="text-[10px] font-light uppercase tracking-[0.08em] text-white/70">
-            {badge}
-          </span>
-        </div>
-      )}
-      <h2 className="text-4xl font-extralight leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+      {badge && <p className="z-label">{badge}</p>}
+      <h2 className="z-h2 max-w-3xl text-text-1">
         {title}
       </h2>
       {subtitle && (
-        <p className="max-w-2xl text-base font-light leading-relaxed tracking-tight text-white/75 sm:text-lg">
+        <p className="max-w-2xl text-base leading-relaxed text-text-2 sm:text-lg">
           {subtitle}
         </p>
       )}

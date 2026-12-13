@@ -1,8 +1,11 @@
 import { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
+import { getArticles } from '@/lib/notion-articles';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 900;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
   const now = new Date().toISOString();
 
@@ -45,6 +48,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/notes`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/projects`,
       lastModified: now,
       changeFrequency: 'weekly',
@@ -60,5 +69,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...projectRoutes];
+  const articles = await getArticles();
+  const noteRoutes: MetadataRoute.Sitemap = articles.map((a) => ({
+    url: `${baseUrl}/notes/${a.slug}`,
+    lastModified: a.updated,
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...projectRoutes, ...noteRoutes];
 }

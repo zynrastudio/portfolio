@@ -5,12 +5,13 @@ import { siteConfig } from '@/lib/seo-config';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import SectionContainer from '@/components/ui/section-container';
+import PageHero from '@/components/zynra/page-hero';
 import TeamSection from '@/components/ui/team-section';
 import Link from 'next/link';
 
 export const metadata: Metadata = generateMetadata({
   title: 'About Us',
-  description: 'Learn about Zynra Studio - a modern web and mobile development agency dedicated to crafting elegant, scalable digital solutions. Discover our mission, values, and approach to building exceptional software.',
+  description: 'Zynra Studio is a product design and engineering studio for early-stage AI founders: web and mobile products, AI agents and GEO visibility.',
   path: '/about',
   keywords: [
     'about zynra studio',
@@ -37,18 +38,8 @@ export default function AboutPage() {
         }}
       />
       <Header />
-      <main className="min-h-screen">
-        <SectionContainer id="about-hero" className="pt-32 pb-20">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-light tracking-tight text-white mb-6">
-              About <span className="font-extralight text-white/50">Zynra Studio</span>
-            </h1>
-            <p className="text-xl md:text-2xl font-light text-white/60 leading-relaxed">
-              We are a modern development agency specializing in web and mobile applications. 
-              Our mission is to transform ideas into elegant, functional digital solutions.
-            </p>
-          </div>
-        </SectionContainer>
+      <main className="min-h-screen bg-ink-0">
+        <PageHero label="About" title="A small senior team for AI founders" intro="Zynra Studio is a product design and engineering studio. We help early-stage AI founders design, build, launch and get found." />
 
         <SectionContainer className="py-20">
           <div className="max-w-4xl mx-auto space-y-12">

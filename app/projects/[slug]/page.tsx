@@ -23,14 +23,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     });
   }
 
-  const title = `${project.title} - Case Study | ${siteConfig.name}`;
-  const description = `${project.description} ${project.fullDescription.substring(0, 100)}...`;
+  const title = `${project.title}: ${project.category} case study`;
+  const description = project.description;
 
   return generatePageMetadata({
     title,
     description,
     path: `/projects/${slug}`,
-    image: project.image.startsWith('http') ? project.image : `${siteConfig.url}${project.image}`,
+    image: project.image ? `${siteConfig.url}${project.image}` : undefined,
     keywords: [
       ...project.tags,
       project.category,
@@ -61,8 +61,8 @@ export default async function CaseStudyPage({ params }: PageProps) {
     project.title,
     project.description,
     `${siteConfig.url}/projects/${slug}`,
-    project.image.startsWith('http') ? project.image : `${siteConfig.url}${project.image}`,
-    project.date !== 'In Development' ? new Date(project.date).toISOString() : undefined
+    project.image ? `${siteConfig.url}${project.image}` : undefined,
+    project.status === 'Live' ? new Date(project.date).toISOString() : undefined
   );
 
   const breadcrumbSchema = generateBreadcrumbSchema([

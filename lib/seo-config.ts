@@ -4,7 +4,7 @@ export const siteConfig = {
   name: 'Zynra Studio',
   description: 'We help early AI founders launch, complete, and activate their products. Product completion, AI UX, and GEO visibility for generative search.',
   url: 'https://zynra.studio',
-  ogImage: 'https://zynra.studio/logo-og.svg', // TODO: Replace with og-image.png (1200x630px) when ready
+  ogImage: 'https://zynra.studio/opengraph-image',
   keywords: [
     'AI founders',
     'AI product launch',
@@ -14,7 +14,10 @@ export const siteConfig = {
     'generative engine optimization',
     'early-stage founders',
     'AI startup',
-    'founder strategy call',
+    'AI agents',
+    'AI product studio',
+    'AEO',
+    'answer engine optimization',
   ],
   links: {
     twitter: 'https://twitter.com/zynrastudio',
@@ -67,7 +70,6 @@ export const defaultMetadata: Metadata = {
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
   },
   robots: {
     index: true,
@@ -85,34 +87,32 @@ export const defaultMetadata: Metadata = {
 // Structured Data for Organization
 export const organizationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': 'ProfessionalService',
+  '@id': `${siteConfig.url}/#organization`,
   name: siteConfig.name,
   url: siteConfig.url,
-  logo: `${siteConfig.url}/logo.png`,
+  logo: `${siteConfig.url}/logo-square.svg`,
+  image: `${siteConfig.url}/opengraph-image`,
   description: siteConfig.description,
   email: siteConfig.links.email,
-  sameAs: [
-    siteConfig.links.twitter,
-    siteConfig.links.github,
-    siteConfig.links.linkedin,
-  ],
+  sameAs: [siteConfig.links.twitter, siteConfig.links.github, siteConfig.links.linkedin],
   contactPoint: {
     '@type': 'ContactPoint',
     email: siteConfig.links.email,
-    contactType: 'customer service',
+    contactType: 'sales',
     availableLanguage: ['English'],
   },
-  founder: {
-    '@type': 'Person',
-    name: 'Zynra Studio Team',
-  },
+  areaServed: 'Worldwide',
   foundingDate: '2024',
   knowsAbout: [
-    'AI Product Development',
-    'Product Completion',
+    'AI product development',
+    'AI agents',
+    'Product design',
+    'Next.js',
+    'React Native',
+    'Product completion',
     'AI UX',
-    'GEO',
-    'Generative Engine Optimization',
-    'Early-Stage Founders',
+    'Generative Engine Optimization (GEO)',
+    'Answer Engine Optimization (AEO)',
   ],
 };

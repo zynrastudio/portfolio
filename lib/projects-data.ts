@@ -1,10 +1,20 @@
+export interface ProjectPalette {
+  base: string;
+  a: string;
+  b: string;
+}
+
 export interface Project {
   title: string;
   slug: string;
   category: string;
   description: string;
   fullDescription: string;
-  image: string;
+  image?: string;
+  year: string;
+  status: 'Live' | 'In build';
+  stack: string;
+  palette: ProjectPalette;
   videoUrl?: string;
   videoId?: string;
   tags: string[];
@@ -23,6 +33,10 @@ export const projects: Project[] = [
   {
     title: 'VoiceVenture AI',
     slug: 'voiceventure-ai',
+    year: '2026',
+    status: 'Live',
+    stack: 'Next.js · React Native · OpenAI',
+    palette: { base: '#0a1a3f', a: '#3b82f6', b: '#9fd2ff' },
     category: 'AI Agents & Automation',
     description: 'Reclaim 5–7 hours per staff member, every week. AI Co-Workers handle K-12 SPED documentation, HR workflows, and compliance—through simple conversation.',
     fullDescription: 'We built a comprehensive ecosystem for VoiceVenture AI, including a high-converting marketing website, a robust web application for administrative tasks, and a mobile app for on-the-go documentation. The platform utilizes advanced AI agents to automate tedious K-12 administrative workflows, ensuring compliance and efficiency.',
@@ -54,6 +68,10 @@ export const projects: Project[] = [
   {
     title: 'Esplit',
     slug: 'esplit',
+    year: '2025',
+    status: 'Live',
+    stack: 'Solidity · Polygon · Next.js',
+    palette: { base: '#1a0b2e', a: '#8b5cf6', b: '#f472b6' },
     category: 'Web3 & Fintech',
     description: 'The Future of Decentralized Splits. Create transparent, secure splits for betting, crowdfunding, and community decisions. Powered by smart contracts.',
     fullDescription: 'Esplit is a revolutionary Web3 staking and splitting platform. We engineered the smart contracts and the frontend interface to allow users to create decentralized splits for various purposes. The platform ensures automatic execution and instant settlements, bringing transparency to community-driven financial decisions.',
@@ -84,6 +102,10 @@ export const projects: Project[] = [
   {
     title: 'Spacel',
     slug: 'spacel',
+    year: '2025',
+    status: 'Live',
+    stack: 'React Native · Next.js · Stripe',
+    palette: { base: '#2a1206', a: '#f97316', b: '#ffd1a8' },
     category: 'Marketplace & PropTech',
     description: 'The only workspace marketplace that guarantees success for both space seekers and Space Partners. Flexible hourly bookings without long-term commitments.',
     fullDescription: 'Based in Sydney, Australia, Spacel is a workspace marketplace that we helped bring to life by building their mobile app and website. The platform connects space seekers with flexible hourly bookings, removing the friction of long-term commitments and empowering space partners to monetize their unused square footage.',
@@ -114,10 +136,13 @@ export const projects: Project[] = [
   {
     title: 'Project Sync',
     slug: 'project-sync',
+    year: '2026',
+    status: 'In build',
+    stack: 'Next.js · TypeScript · WebSockets',
+    palette: { base: '#06231f', a: '#14b8a6', b: '#a7f3d0' },
     category: 'Productivity & SaaS',
     description: 'A modern task management platform designed for teams that value simplicity and efficiency. Smart workflows, real-time collaboration, and intuitive design.',
     fullDescription: 'Project Sync is a next-generation task management platform currently under active development. We are crafting an elegant UI/UX experience and building a powerful web application that streamlines team collaboration. The platform focuses on reducing friction in project management with smart workflows, real-time updates, and an intuitive interface that teams actually enjoy using.',
-    image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=800&fit=crop',
     tags: ['Next.js', 'TypeScript', 'Figma', 'Tailwind CSS', 'WebSockets', 'PostgreSQL'],
     impact: 'Simplifying Team Collaboration',
     demoUrl: '#',

@@ -4,12 +4,13 @@ import { generateServiceSchema, generateFAQPageSchema, generateBreadcrumbSchema 
 import { siteConfig } from '@/lib/seo-config';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
-import SectionContainer from '@/components/ui/section-container';
+import PageHero from '@/components/zynra/page-hero';
+import { capabilities, process } from '@/lib/site-content';
 import Link from 'next/link';
 
 export const metadata: Metadata = generateMetadata({
   title: 'Services for AI Founders',
-  description: 'Product completion, UI/UX and conversion, GEO visibility. We help early-stage AI founders launch, complete, and activate their products.',
+  description: 'Product design and build, AI agents, product completion, AI UX and GEO visibility for early-stage AI founders.',
   path: '/services',
   keywords: [
     'product completion',
@@ -17,55 +18,14 @@ export const metadata: Metadata = generateMetadata({
     'GEO',
     'AI founders',
     'generative engine optimization',
-    'founder strategy call',
+    'AI agents',
+    'AI agent development',
   ],
 });
 
-const services = [
-  {
-    title: 'Product Completion & Advanced Builds',
-    description: 'We help you finish what you started. For non-technical or overwhelmed founders.',
-    features: [
-      'Advanced feature implementation',
-      'AI agent architecture',
-      'Integrations (OpenAI, Supabase, Stripe)',
-      'Performance optimization',
-    ],
-    tech: ['React', 'Next.js', 'TypeScript', 'OpenAI', 'Supabase'],
-  },
-  {
-    title: 'AI UX & Conversion Activation',
-    description: 'Make your AI product intuitive and usable. From onboarding to conversion.',
-    features: [
-      'AI workflow simplification',
-      'Onboarding redesign',
-      'Demo experience design',
-      'Conversion-focused landing pages',
-    ],
-    tech: ['Figma', 'Prototyping', 'User flows', 'Analytics'],
-  },
-  {
-    title: 'GEO & SEO Visibility',
-    description: 'Be visible where AI search happens. ChatGPT, Perplexity, and beyond.',
-    features: [
-      'Generative engine optimization',
-      'Entity structure',
-      'Answer-based content',
-      'AI engine discoverability',
-    ],
-    tech: ['Structured data', 'Entity SEO', 'Content strategy'],
-  },
-];
-
 export default function ServicesPage() {
   // Generate Service schemas for each service
-  const serviceSchemas = services.map((service) =>
-    generateServiceSchema(
-      service.title,
-      service.description,
-      service.title
-    )
-  );
+  const serviceSchemas = capabilities.map((c) => generateServiceSchema(c.title, c.summary, c.title));
 
   // Generate FAQPage schema
   const faqSchema = generateFAQPageSchema([
@@ -80,6 +40,10 @@ export default function ServicesPage() {
     {
       question: 'What is GEO?',
       answer: 'Generative Engine Optimization — being discoverable where AI answers are generated (ChatGPT, Perplexity). We work on entity structure, answer-based content, and AI engine discoverability.',
+    },
+    {
+      question: 'Do you build AI agents?',
+      answer: 'Yes. We design and build AI agents that do real work inside your product: voice, document generation, workflows and integrations with your existing tools.',
     },
     {
       question: 'How does the engagement work?',
@@ -121,110 +85,52 @@ export default function ServicesPage() {
         }}
       />
       <Header />
-      <main className="min-h-screen">
-        <SectionContainer id="services-hero" className="pt-32 pb-20">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-light tracking-tight text-white mb-6">
-              How we <span className="font-extralight text-white/50">help</span>
-            </h1>
-            <p className="text-xl md:text-2xl font-light text-white/60 leading-relaxed">
-              We help early-stage AI founders launch, complete, and activate their products. 
-              Product completion, AI UX and conversion, GEO visibility. Focused engagements, clear outcomes.
-            </p>
-          </div>
-        </SectionContainer>
-
-        <SectionContainer className="py-20">
-          <div className="max-w-6xl mx-auto space-y-20">
-            {services.map((service, index) => (
-              <div 
-                key={service.title}
-                className="grid md:grid-cols-2 gap-12 items-start"
-              >
-                <div>
-                  <div className="text-sm font-light uppercase tracking-[0.2em] text-white/40 mb-4">
-                    {String(index + 1).padStart(2, '0')}
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-light tracking-tight text-white mb-4">
-                    {service.title}
+      <main className="min-h-screen bg-ink-0">
+        <PageHero label="Services" title="One team from idea to launch. And after" intro="Design, engineering and growth for early-stage AI founders. Hire us for one service or the whole build." />
+        <div className="z-wrap pb-24">
+          <ol>
+            {capabilities.map((c, i) => (
+              <li key={c.title} id={c.title.toLowerCase().replace(/[^a-z]+/g, '-')} className="grid scroll-mt-24 gap-6 border-b border-line py-14 lg:grid-cols-12">
+                <span className="z-label lg:col-span-1">0{i + 1}</span>
+                <div className="lg:col-span-6">
+                  <h2 className="flex flex-wrap items-center gap-3 text-[clamp(28px,3vw,44px)] font-medium tracking-[-0.03em] text-text-1">
+                    {c.title}
+                    {c.isNew && <span className="z-cut-sm bg-volt px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-volt-ink">New</span>}
                   </h2>
-                  <p className="text-lg font-light text-white/70 leading-relaxed mb-6">
-                    {service.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {service.tech.map((tech) => (
-                      <span 
-                        key={tech}
-                        className="px-3 py-1 text-xs font-light uppercase tracking-wider bg-white/5 border border-white/10 rounded-full text-white/70"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <Link
-                    href="/contact"
-                    className="inline-block text-sm font-light text-white/60 hover:text-white underline"
-                  >
-                    Book Founder Strategy Call →
-                  </Link>
+                  <p className="mt-4 max-w-lg text-lg leading-relaxed text-text-2">{c.summary}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  {service.features.map((feature) => (
-                    <div 
-                      key={feature}
-                      className="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors duration-300"
-                    >
-                      <p className="text-sm font-light text-white/80">{feature}</p>
-                    </div>
+                <ul className="lg:col-span-4 lg:col-start-9">
+                  {c.items.map((item) => (
+                    <li key={item} className="border-t border-line py-3 text-sm text-text-1 first:border-t-0 lg:first:border-t">
+                      {item}
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </li>
             ))}
-          </div>
-        </SectionContainer>
-
-        <SectionContainer className="py-20">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-light tracking-tight text-white mb-6">
-              How we work
-            </h2>
-            <p className="text-lg font-light text-white/70 leading-relaxed mb-12">
-              Strategy call first. Then we scope a focused engagement. No vague retainers.
-            </p>
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { phase: 'Strategy call', desc: 'Align on where you\'re stuck and what would move the needle' },
-                { phase: 'Scope', desc: 'Define outcomes and phases. You stay in control of scope and budget' },
-                { phase: 'Build / Activate', desc: 'Execute. Product completion, AI UX, or GEO — whatever you need' },
-              ].map((item, index) => (
-                <div key={item.phase} className="relative">
-                  <div className="text-4xl font-extralight text-white/20 mb-4">
-                    {String(index + 1).padStart(2, '0')}
-                  </div>
-                  <h3 className="text-xl font-light text-white mb-2">{item.phase}</h3>
-                  <p className="text-sm font-light text-white/60">{item.desc}</p>
-                </div>
+          </ol>
+          <section className="mt-24 grid gap-10 lg:grid-cols-12" aria-labelledby="process-title">
+            <h2 id="process-title" className="z-label lg:col-span-3">How we work</h2>
+            <ol className="grid gap-8 sm:grid-cols-2 lg:col-span-9 lg:grid-cols-4">
+              {process.map((p, i) => (
+                <li key={p.step}>
+                  <span className="z-label">0{i + 1}</span>
+                  <h3 className="mt-4 text-2xl font-medium tracking-[-0.03em] text-text-1">
+                    {p.step}
+                    <span className="text-volt">/</span>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-2">{p.detail}</p>
+                </li>
               ))}
-            </div>
-          </div>
-        </SectionContainer>
-
-        <SectionContainer className="py-20">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-light tracking-tight text-white mb-6">
-              Ready to get unstuck?
-            </h2>
-            <p className="text-lg font-light text-white/70 leading-relaxed mb-8">
-              Book a Founder Strategy Call. We&apos;ll align on your situation and next steps.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-block px-8 py-4 rounded-2xl bg-white text-black font-light tracking-tight hover:bg-white/90 transition-colors duration-300"
-            >
-              Book Founder Strategy Call
+            </ol>
+          </section>
+          <div className="mt-32 flex flex-col items-start gap-8 border-t border-line py-20 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="z-h2 max-w-xl text-text-1">Not sure which one you need?</h2>
+            <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
+              Book a call <span aria-hidden="true">/</span>
             </Link>
           </div>
-        </SectionContainer>
+        </div>
       </main>
       <Footer />
     </>

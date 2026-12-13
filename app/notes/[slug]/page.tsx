@@ -1,0 +1,99 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import Header from '@/components/ui/header';
+import Footer from '@/components/ui/footer';
+import ZRule from '@/components/zynra/z-rule';
+import NotionBlocks from '@/components/zynra/notion-blocks';
+import { generateMetadata as pageMetadata } from '@/lib/metadata';
+import { generateBreadcrumbSchema } from '@/lib/schema-generators';
+import { getArticle, getArticleBlocks, getArticles } from '@/lib/notion-articles';
+import { siteConfig } from '@/lib/seo-config';
+import { formatDate } from '@/lib/utils';
+
+export const revalidate = 900;
+export const dynamicParams = true;
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const articles = await getArticles();
+  return articles.map((a) => ({ slug: a.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await getArticle(slug);
+  if (!article) return pageMetadata({ title: 'Note not found', description: 'This note does not exist.', path: `/notes/${slug}`, noIndex: true });
+  const meta = pageMetadata({
+    title: article.title,
+    description: article.summary,
+    path: `/notes/${slug}`,
+    image: article.cover,
+    keywords: article.tags,
+  });
+  return {
+    ...meta,
+    openGraph: { ...meta.openGraph, type: 'article', publishedTime: article.date, modifiedTime: article.updated, tags: article.tags },
+  };
+}
+
+export default async function NotePage({ params }: PageProps) {
+  const { slug } = await params;
+  const article = await getArticle(slug);
+  if (!article) notFound();
+  const blocks = await getArticleBlocks(article.id);
+  const url = `${siteConfig.url}/notes/${slug}`;
+
+  const schema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.summary,
+      url,
+      mainEntityOfPage: url,
+      datePublished: article.date,
+      dateModified: article.updated,
+      keywords: article.tags.join(', '),
+      ...(article.cover && { image: article.cover }),
+      author: { '@type': article.author === siteConfig.name ? 'Organization' : 'Person', name: article.author },
+      publisher: { '@id': `${siteConfig.url}/#organization` },
+    },
+    generateBreadcrumbSchema([
+      { name: 'Home', url: siteConfig.url },
+      { name: 'Notes', url: `${siteConfig.url}/notes` },
+      { name: article.title, url },
+    ]),
+  ];
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <Header />
+      <main className="min-h-screen bg-ink-0 pt-32">
+        <article className="z-wrap">
+          <Link href="/notes" className="z-label hover:!text-text-1">
+            ← Notes
+          </Link>
+          <header className="mt-10 max-w-4xl">
+            <p className="z-label">
+              <time dateTime={article.date}>{formatDate(article.date)}</time>
+              {article.tags.length > 0 && ` · ${article.tags.join(' · ')}`}
+            </p>
+            <h1 className="z-display mt-6 text-[clamp(40px,5.4vw,80px)] text-text-1">{article.title}</h1>
+            {article.summary && <p className="mt-8 max-w-2xl text-xl leading-relaxed text-text-2">{article.summary}</p>}
+            <p className="z-label mt-8">By {article.author}</p>
+          </header>
+          <ZRule className="my-14" />
+          <div className="z-prose mx-auto max-w-[68ch] pb-24">
+            <NotionBlocks blocks={blocks} />
+          </div>
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
+}

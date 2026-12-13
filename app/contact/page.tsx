@@ -5,6 +5,7 @@ import { siteConfig } from '@/lib/seo-config';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import SectionContainer from '@/components/ui/section-container';
+import PageHero from '@/components/zynra/page-hero';
 import ContactSection from '@/components/ui/contact-section';
 
 export const metadata: Metadata = generateMetadata({
@@ -43,18 +44,8 @@ export default function ContactPage() {
         }}
       />
       <Header />
-      <main className="min-h-screen">
-        <SectionContainer id="contact-hero" className="pt-32 pb-20">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-light tracking-tight text-white mb-6">
-              Book a <span className="font-extralight text-white/50">Founder Strategy Call</span>
-            </h1>
-            <p className="text-xl md:text-2xl font-light text-white/60 leading-relaxed">
-              We&apos;ll align on your situation and whether we&apos;re a fit. 
-              No pitch — just a clear conversation. For early-stage AI founders.
-            </p>
-          </div>
-        </SectionContainer>
+      <main className="min-h-screen bg-ink-0">
+        <PageHero label="Contact" title="Let’s talk about your product" intro="A 30-minute call to understand where you are and whether we’re a fit. No pitch." />
 
         <ContactSection />
 
