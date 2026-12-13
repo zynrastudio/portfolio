@@ -79,13 +79,21 @@ function toArticle(page: PageObjectResponse): Article | null {
 export async function getArticles(): Promise<Article[]> {
   if (!articlesEnabled) return [];
   try {
-    const res = await notion().dataSources.query({
-      data_source_id: await getDataSourceId(),
-      filter: { property: 'Published', checkbox: { equals: true } },
-      sorts: [{ property: 'Date', direction: 'descending' }],
-      page_size: 100,
-    });
-    return res.results.filter(isFullPage).map(toArticle).filter((a): a is Article => a !== null);
+    const dataSourceId = await getDataSourceId();
+    const pages: PageObjectResponse[] = [];
+    let cursor: string | undefined;
+    do {
+      const res = await notion().dataSources.query({
+        data_source_id: dataSourceId,
+        filter: { property: 'Published', checkbox: { equals: true } },
+        sorts: [{ property: 'Date', direction: 'descending' }],
+        page_size: 100,
+        start_cursor: cursor,
+      });
+      pages.push(...res.results.filter(isFullPage));
+      cursor = res.has_more ? (res.next_cursor ?? undefined) : undefined;
+    } while (cursor);
+    return pages.map(toArticle).filter((a): a is Article => a !== null);
   } catch (error) {
     console.error('Failed to load articles from Notion:', error);
     return [];
