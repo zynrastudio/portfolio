@@ -1,6 +1,6 @@
 export default function Slash({ className = '' }: { className?: string }) {
   return (
-    <span className={`text-volt ${className}`} aria-hidden="true">
+    <span className={`z-slash-in text-volt ${className}`} aria-hidden="true">
       /
     </span>
   );

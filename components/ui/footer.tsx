@@ -63,7 +63,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-16 flex items-end justify-between gap-6 pb-6" aria-hidden="true">
-          <span className="select-none text-[clamp(88px,19vw,300px)] font-medium leading-[0.8] tracking-[-0.06em] text-ink-2">ZYNRA</span>
+          <span className="z-in-wipe select-none text-[clamp(88px,19vw,300px)] font-medium leading-[0.8] tracking-[-0.06em] text-ink-2">ZYNRA</span>
           <ZLogo className="mb-[2%] w-[14vw] max-w-[180px] text-volt" />
         </div>
       </div>

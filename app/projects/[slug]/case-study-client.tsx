@@ -18,7 +18,7 @@ export default function CaseStudyClient({ project }: { project: Project }) {
       <Header />
       <main className="min-h-screen bg-ink-0">
         <section className="relative flex h-[72vh] min-h-[520px] items-end overflow-hidden">
-          <ProjectArt palette={project.palette} seed={index} />
+          <ProjectArt palette={project.palette} seed={index} live />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-0 via-ink-0/20 to-transparent" />
           <div className="z-wrap relative pb-14">
             <Link href="/projects" className="z-label !text-white/70 hover:!text-white">

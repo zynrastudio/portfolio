@@ -8,7 +8,7 @@ interface ZFieldProps {
   radius?: number;
 }
 
-/** Grid of Z-angle ticks that light up in volt around the pointer. */
+/** Grid of Z-angle ticks that light up in volt around the pointer, tracing the Z mark when idle. */
 export default function ZField({ className = '', gap = 28, radius = 260 }: ZFieldProps) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -40,11 +40,40 @@ export default function ZField({ className = '', gap = 28, radius = 260 }: ZFiel
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    let ax = -999;
+    let ay = -999;
+    // Idle: the glow traces the Z mark (top bar, diagonal, bottom bar) across the field.
+    const zPoint = (p: number): [number, number] => {
+      const wide = w > 900;
+      const x0 = w * (wide ? 0.56 : 0.18);
+      const x1 = w * (wide ? 0.9 : 0.82);
+      const y0 = h * 0.16;
+      const y1 = h * (wide ? 0.58 : 0.42);
+      const pts: [number, number][] = [
+        [x0, y0],
+        [x1, y0],
+        [x0, y1],
+        [x1, y1],
+      ];
+      const seg = Math.min(2, Math.floor(p * 3));
+      const f = p * 3 - seg;
+      const e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      const [sx, sy] = pts[seg];
+      const [ex, ey] = pts[seg + 1];
+      return [sx + (ex - sx) * e, sy + (ey - sy) * e];
+    };
+
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      t += 0.008;
-      const ax = mx < 0 ? w * (0.72 + 0.12 * Math.sin(t)) : mx;
-      const ay = mx < 0 ? h * (0.38 + 0.1 * Math.cos(t * 1.3)) : my;
+      t = (t + 1 / 540) % 1;
+      const p = t < 0.5 ? t * 2 : 2 - t * 2;
+      const [tx, ty] = mx < 0 ? zPoint(p) : [mx, my];
+      if (ax < -900) {
+        ax = tx;
+        ay = ty;
+      }
+      ax += (tx - ax) * 0.08;
+      ay += (ty - ay) * 0.08;
       for (let y = gap / 2; y < h; y += gap) {
         for (let x = gap / 2; x < w; x += gap) {
           const k = Math.max(0, 1 - Math.hypot(x - ax, y - ay) / radius);
@@ -68,11 +97,18 @@ export default function ZField({ className = '', gap = 28, radius = 260 }: ZFiel
       const r = cv.getBoundingClientRect();
       mx = e.clientX - r.left;
       my = e.clientY - r.top;
-      if (reduce) draw();
+      if (reduce) {
+        ax = mx;
+        ay = my;
+        draw();
+      }
     };
     const onLeave = () => {
       mx = my = -999;
-      if (reduce) draw();
+      if (reduce) {
+        ax = ay = -999;
+        draw();
+      }
     };
     const onResize = () => {
       size();

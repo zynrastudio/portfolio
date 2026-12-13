@@ -258,10 +258,75 @@ body {
   .z-prose .callout { display: flex; gap: 12px; background: var(--z-ink-1); border: 1px solid var(--z-line); padding: 16px 20px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+/* Motion: everything moves along the Z diagonal (36.87deg). */
+@keyframes z-wipe {
+  from { clip-path: polygon(-10% -25%, -10% -25%, -50% 125%, -50% 125%); }
+  to { clip-path: polygon(-10% -25%, 150% -25%, 110% 125%, -50% 125%); }
+}
+@keyframes z-rise {
+  from { opacity: 0; transform: translate3d(-16px, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes z-slash {
+  from { opacity: 0; transform: translate(-0.3em, 0.225em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes z-draw-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes z-draw-path {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes z-grain-shift {
+  0% { background-position: 0 0; }
+  25% { background-position: -37px 61px; }
+  50% { background-position: 53px -29px; }
+  75% { background-position: -71px -43px; }
+  100% { background-position: 19px 83px; }
+}
+@keyframes z-band-drift {
+  from { translate: 0 0; }
+  to { translate: -24px -32px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .z-wipe-in { animation: z-wipe 1.1s var(--z-ease) both; animation-delay: calc(var(--i, 0) * 120ms + 80ms); }
+  .z-rise-in { animation: z-rise 0.9s var(--z-ease) both; animation-delay: calc(var(--i, 0) * 90ms + 300ms); }
+  .z-slash-in { display: inline-block; animation: z-slash 0.7s var(--z-ease) both; animation-delay: calc(var(--i, 0) * 120ms + 600ms); }
+
+  .z-band { transition: translate 1.1s var(--z-ease); }
+  .group:hover .z-band, .group:focus-visible .z-band { translate: -30px -40px; }
+  .group:hover .z-grain-live { animation: z-grain-shift 0.6s steps(5) infinite; }
+  .z-band-live { animation: z-band-drift 9s ease-in-out infinite alternate; }
+
+  .z-btn [aria-hidden='true'] { display: inline-block; transition: transform 200ms var(--z-ease); }
+  .z-btn:hover [aria-hidden='true'] { transform: translate(3px, -2.25px); }
+
+  .z-stagger > * { animation: z-rise 0.7s var(--z-ease) both; }
+  .z-stagger > :nth-child(2) { animation-delay: 60ms; }
+  .z-stagger > :nth-child(3) { animation-delay: 120ms; }
+  .z-stagger > :nth-child(4) { animation-delay: 180ms; }
+  .z-stagger > :nth-child(5) { animation-delay: 240ms; }
+  .z-stagger > :nth-child(n + 6) { animation-delay: 300ms; }
+
+  @supports (animation-timeline: view()) {
+    .z-in {
+      animation: z-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(55% + var(--i, 0) * 6%);
+    }
+    .z-in-wipe {
+      animation: z-wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    .z-rule { view-timeline-name: --z-rule; }
+    .z-rule-a, .z-rule-b { transform-origin: left; animation: z-draw-x linear both; animation-timeline: --z-rule; }
+    .z-rule-a { animation-range: entry 20% entry 60%; }
+    .z-rule-d { stroke-dasharray: 1; animation: z-draw-path linear both; animation-timeline: --z-rule; animation-range: entry 60% entry 75%; }
+    .z-rule-b { animation-range: entry 75% cover 40%; }
   }
 }
 

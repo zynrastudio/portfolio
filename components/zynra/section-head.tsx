@@ -13,7 +13,7 @@ export default function SectionHead({ index, label, title, aside, id }: SectionH
   return (
     <div className="mb-12 lg:mb-16">
       <ZRule className="mb-10" />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+      <div className="z-in grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
         <p className="z-label lg:col-span-3">
           {index} · {label}
         </p>

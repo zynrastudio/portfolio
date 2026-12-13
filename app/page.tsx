@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Header from '@/components/ui/header';
@@ -49,11 +50,13 @@ export default async function Home() {
           <ZField />
           <div className="z-wrap relative pb-10">
             <h1 className="z-display text-[clamp(52px,8.4vw,128px)] text-text-1">
-              We ship AI products
-              <br className="hidden sm:block" /> founders are proud of
-              <Slash />
+              <span className="z-wipe-in block">We ship AI products</span>
+              <span className="z-wipe-in block" style={{ '--i': 1 } as CSSProperties}>
+                founders are proud of
+                <Slash />
+              </span>
             </h1>
-            <div className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <div className="z-rise-in mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between" style={{ '--i': 2 } as CSSProperties}>
               <p className="max-w-md text-lg leading-relaxed text-text-2">
                 A 0→1 product studio for early AI founders. Design, build and launch, in weeks.
               </p>
@@ -66,7 +69,7 @@ export default async function Home() {
                 </Link>
               </div>
             </div>
-            <div className="mt-14 flex justify-between border-t border-line pt-5">
+            <div className="z-rise-in mt-14 flex justify-between border-t border-line pt-5" style={{ '--i': 4 } as CSSProperties}>
               <span className="z-label">0→1 Design + Engineering</span>
               <span className="z-label hidden sm:block">AI agents · Web · Mobile · GEO</span>
             </div>
@@ -101,8 +104,8 @@ export default async function Home() {
               <VideoReview {...videoReview} palette={reviewProject.palette} />
             </div>
             <ul className="flex flex-col lg:col-span-4">
-              {testimonials.map((t) => (
-                <li key={t.name} className="border-t border-line py-6 first:pt-0 first:border-t-0 lg:first:pt-6 lg:first:border-t">
+              {testimonials.map((t, i) => (
+                <li key={t.name} style={{ '--i': i } as CSSProperties} className="z-in border-t border-line py-6 first:pt-0 first:border-t-0 lg:first:pt-6 lg:first:border-t">
                   <blockquote className="text-base leading-relaxed text-text-1">“{t.quote}”</blockquote>
                   <p className="z-label mt-4">
                     {t.name} · {t.role}
@@ -132,7 +135,7 @@ export default async function Home() {
           />
           <ol>
             {capabilities.map((c, i) => (
-              <li key={c.title} className="grid gap-4 border-t border-line py-8 last:border-b lg:grid-cols-12 lg:items-baseline">
+              <li key={c.title} className="z-in grid gap-4 border-t border-line py-8 last:border-b lg:grid-cols-12 lg:items-baseline">
                 <span className="z-label lg:col-span-1">0{i + 1}</span>
                 <h3 className="flex items-center gap-3 text-[clamp(24px,2.4vw,36px)] font-medium tracking-[-0.03em] text-text-1 lg:col-span-5">
                   {c.title}
@@ -156,7 +159,7 @@ export default async function Home() {
             </div>
             <ol className="mt-16 grid gap-px bg-black/10 sm:grid-cols-2 lg:grid-cols-4">
               {process.map((p, i) => (
-                <li key={p.step} className="bg-paper-0 p-6 lg:p-8">
+                <li key={p.step} style={{ '--i': i } as CSSProperties} className="z-in bg-paper-0 p-6 lg:p-8">
                   <span className="font-mono text-xs text-paper-text-2">0{i + 1}</span>
                   <h3 className="mt-10 text-3xl font-medium tracking-[-0.03em]">
                     {p.step}
@@ -184,8 +187,8 @@ export default async function Home() {
               }
             />
             <ul className="grid gap-6 md:grid-cols-3">
-              {articles.map((a) => (
-                <li key={a.id}>
+              {articles.map((a, i) => (
+                <li key={a.id} style={{ '--i': i } as CSSProperties} className="z-in">
                   <Link href={`/notes/${a.slug}`} className="group block border-t border-line pt-6">
                     <time dateTime={a.date} className="z-label">
                       {formatDate(a.date)}
