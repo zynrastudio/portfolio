@@ -11,7 +11,12 @@ const MAX_REDIRECTS = 5;
 function isPrivateAddress(ip: string) {
   if (isIP(ip) === 6) {
     const v6 = ip.toLowerCase();
-    if (v6.startsWith('::ffff:')) return isPrivateAddress(v6.slice(7));
+    const mapped = v6.match(/^::ffff:(?:([\d.]+)|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/);
+    if (mapped) {
+      if (mapped[1]) return isPrivateAddress(mapped[1]);
+      const [hi, lo] = [parseInt(mapped[2], 16), parseInt(mapped[3], 16)];
+      return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
     return v6 === '::1' || v6 === '::' || /^f[cd]/.test(v6) || /^fe[89ab]/.test(v6);
   }
   const [a, b] = ip.split('.').map(Number);
