@@ -63,12 +63,6 @@ export const testimonials: Testimonial[] = [
     quote:
       'Zynra Studio built our Web3 splitting platform from the ground up. A secure, transparent platform that our community trusts.',
   },
-  {
-    name: 'James Milton',
-    role: 'CEO, Project Sync',
-    quote:
-      'Their UI/UX design and development skills created a product our users love. The attention to detail is unmatched.',
-  },
 ];
 
 export const process = [

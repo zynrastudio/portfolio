@@ -12,7 +12,7 @@ export interface Project {
   fullDescription: string;
   image?: string;
   year: string;
-  status: 'Live' | 'In build';
+  status: 'Live' | 'Live · Ongoing' | 'In build';
   stack: string;
   palette: ProjectPalette;
   videoUrl?: string;
@@ -69,7 +69,7 @@ export const projects: Project[] = [
     title: 'LOOMCINE',
     slug: 'loomcine',
     year: '2026',
-    status: 'Live',
+    status: 'Live · Ongoing',
     stack: 'Next.js · Supabase · BullMQ',
     palette: { base: '#0e0b24', a: '#4f46e5', b: '#f5b971' },
     category: 'AI Video Production',
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     demoUrl: 'https://app.loomcine.com',
     codeUrl: '#',
     client: 'LOOMCINE',
-    date: 'December 2026',
+    date: 'Ongoing',
     role: 'Product Design & Full-Stack Engineering',
     challenges: [
       'Keeping characters, locations and style consistent across shots, not just within one clip.',
@@ -103,7 +103,7 @@ export const projects: Project[] = [
     title: 'Krabs AI',
     slug: 'krabs-ai',
     year: '2026',
-    status: 'Live',
+    status: 'Live · Ongoing',
     stack: 'Next.js · Supabase · Three.js',
     palette: { base: '#071a2b', a: '#ff6b4a', b: '#7dd3fc' },
     category: 'AI Scouting & Freelance',
@@ -115,7 +115,7 @@ export const projects: Project[] = [
     demoUrl: 'https://krabs.zynra.studio',
     codeUrl: '#',
     client: 'Zynra Studio (in-house)',
-    date: 'December 2026',
+    date: 'Ongoing',
     role: 'Product, Design & Engineering',
     challenges: [
       'Collecting a rich freelancer profile without it feeling like a form.',
