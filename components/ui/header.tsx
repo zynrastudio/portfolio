@@ -31,7 +31,7 @@ export default function Header() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isActive(item.href) ? 'page' : undefined}
+              aria-current={pathname === item.href ? 'page' : isActive(item.href) ? 'true' : undefined}
               className={`z-label transition-colors hover:!text-text-1 ${isActive(item.href) ? '!text-text-1' : ''}`}
             >
               {item.label}
@@ -65,7 +65,7 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-current={pathname === item.href ? 'page' : isActive(item.href) ? 'true' : undefined}
                 className={`border-b border-line py-4 text-2xl font-medium tracking-[-0.02em] ${isActive(item.href) ? 'text-volt' : 'text-text-1'}`}
               >
                 {item.label}
