@@ -86,13 +86,32 @@ export async function runProspecting(opts: RunOptions = {}) {
   const log = opts.log ?? (() => {});
   const limit = opts.limit ?? Number(process.env.PROSPECT_DAILY_LIMIT || 10);
   const minScore = opts.minScore ?? Number(process.env.PROSPECT_MIN_SCORE || 45);
-  const deadline = Date.now() + (opts.budgetMs ?? 240000);
+  // Leaves room under the route's 300s limit for one last batch (site checks + 60s LLM timeout) and the digest.
+  const deadline = Date.now() + (opts.budgetMs ?? 170000);
   if (!llmConfigured()) throw new Error('DEEPSEEK_API_KEY is not set');
 
   const { candidates, notes } = await collectCandidates(log);
   const saved: { prospect: Prospect; url?: string }[] = [];
   const skipped: Record<string, number> = {};
   const skip = (reason: string) => (skipped[reason] = (skipped[reason] ?? 0) + 1);
+
+  // Saves run one at a time so the daily cap and the duplicate checks see every earlier save.
+  const savedDomains = new Set<string>();
+  let saveQueue: Promise<unknown> = Promise.resolve();
+  const saveOnce = (prospect: Prospect) => {
+    const task = saveQueue.then(async () => {
+      if (saved.length >= limit) return skip('over daily limit');
+      const key = prospect.domain ?? prospect.company.toLowerCase();
+      if (savedDomains.has(key)) return skip('duplicate');
+      if (!opts.dryRun && (await alreadyKnown(prospect.domain, prospect.company))) return skip('already in Notion');
+      const url = opts.dryRun ? undefined : await saveProspect(prospect);
+      savedDomains.add(key);
+      saved.push({ prospect, url });
+      log(`+ ${prospect.company} (${prospect.score}) ${prospect.region} ${prospect.channel}`);
+    });
+    saveQueue = task.catch(() => {});
+    return task;
+  };
 
   let i = 0;
   while (i < candidates.length && saved.length < limit && Date.now() < deadline) {
@@ -103,11 +122,7 @@ export async function runProspecting(opts: RunOptions = {}) {
         if (!opts.dryRun && (await alreadyKnown(domainOf(c.website), c.company))) return skip('already in Notion');
         const { prospect, skip: reason } = await evaluate(c, minScore);
         if (!prospect) return skip(reason ?? 'unknown');
-        if (saved.length >= limit) return skip('over daily limit');
-        if (!opts.dryRun && (await alreadyKnown(prospect.domain, prospect.company))) return skip('already in Notion');
-        const url = opts.dryRun ? undefined : await saveProspect(prospect);
-        saved.push({ prospect, url });
-        log(`+ ${prospect.company} (${prospect.score}) ${prospect.region} ${prospect.channel}`);
+        await saveOnce(prospect);
       } catch (err) {
         skip('error');
         log(`! ${c.company}: ${String(err).slice(0, 160)}`);
