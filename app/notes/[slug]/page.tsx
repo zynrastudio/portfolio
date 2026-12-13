@@ -88,8 +88,18 @@ export default async function NotePage({ params }: PageProps) {
             <p className="z-label mt-8">By {article.author}</p>
           </header>
           <ZRule className="my-14" />
-          <div className="z-prose mx-auto max-w-[68ch] pb-24">
+          <div className="z-prose mx-auto max-w-[68ch]">
             <NotionBlocks blocks={blocks} />
+          </div>
+          <div className="mx-auto max-w-[68ch] pb-24">
+            <aside className="z-cut mt-16 bg-ink-1 p-6">
+              <p className="z-label">Free tool</p>
+              <p className="mt-3 text-lg text-text-1">Is your AI product launch-ready?</p>
+              <p className="mt-2 text-text-2">Paste your URL and get a score in about 15 seconds: speed, schema, llms.txt, AI-crawler access and more.</p>
+              <Link href="/check" className="z-btn z-btn-primary z-cut-sm mt-5 inline-flex">
+                Run the free check <span aria-hidden="true">/</span>
+              </Link>
+            </aside>
           </div>
         </article>
       </main>

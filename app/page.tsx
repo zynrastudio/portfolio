@@ -236,6 +236,10 @@ export default async function Home() {
                 Free AI product audit
               </Link>
             </div>
+            <p className="mt-6 text-sm text-text-2">
+              Not ready to talk?{' '}
+              <Link href="/check" className="text-text-1 underline hover:text-volt">Get an instant launch-readiness score</Link>.
+            </p>
           </div>
         </section>
       </main>

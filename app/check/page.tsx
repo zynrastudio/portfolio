@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
-import { generateBreadcrumbSchema } from '@/lib/schema-generators';
+import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
+import { getArticle } from '@/lib/notion-articles';
 import { siteConfig } from '@/lib/seo-config';
 import { jsonLd } from '@/lib/utils';
 import { CHECKS } from '@/lib/check/checks';
@@ -18,7 +19,45 @@ export const metadata: Metadata = generatePageMetadata({
   keywords: ['launch readiness check', 'AI SEO checker', 'llms.txt checker', 'GEO audit', 'AI crawler check', 'free website audit'],
 });
 
-export default function CheckPage() {
+export const revalidate = 900;
+
+const GUIDE_SLUG = 'ai-product-launch-readiness-checklist';
+
+const faqs = [
+  {
+    question: 'What does the launch-readiness check test?',
+    answer:
+      'Eight things that decide whether people, Google and AI assistants can find and understand your product: AI-crawler access in robots.txt, homepage speed, schema.org structured data, meta description, social preview image, llms.txt, sitemap, and whether the site explains the product beyond a waitlist.',
+  },
+  {
+    question: 'How is the score calculated?',
+    answer:
+      'Each check is weighted by impact and the weights add up to 100. AI-crawler access is worth 20 points, speed and structured data 15 each, and the other five checks 10 each. A passed check earns its full weight.',
+  },
+  {
+    question: 'How do I know if ChatGPT and Perplexity can read my site?',
+    answer:
+      'Their search and answer bots (OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot and Claude-User) follow your robots.txt. If it disallows them, or disallows everything, those assistants cannot read or cite your pages. The check reads your robots.txt and flags any block. Blocking training bots such as GPTBot is a separate choice and does not count against you.',
+  },
+  {
+    question: 'What is llms.txt and do I need one?',
+    answer:
+      'llms.txt is a plain-text file at the root of your site that summarises what your product is and links to your key pages, so AI tools can describe you accurately. It takes about ten minutes to write and is a cheap signal of an AI-ready site.',
+  },
+  {
+    question: 'Is the check free? What happens to my data?',
+    answer:
+      'The score is free and needs no sign-up. We only fetch public pages of the site you enter. If you ask for the full report we keep your email, name and results to send it and one follow-up; reply "stop" and we will not email again.',
+  },
+  {
+    question: 'Does it work with Lovable, Bolt, Webflow or Framer sites?',
+    answer:
+      'Yes. The check reads your public site the way a crawler does, so it works with any stack. The full report tailors fixes to the builder when the page makes it obvious.',
+  },
+];
+
+export default async function CheckPage() {
+  const guide = await getArticle(GUIDE_SLUG);
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: siteConfig.url },
     { name: 'Free check', url: `${siteConfig.url}/check` },
@@ -37,6 +76,7 @@ export default function CheckPage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(generateFAQPageSchema(faqs)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(appSchema) }} />
       <Header />
@@ -66,11 +106,34 @@ export default function CheckPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-10 max-w-2xl leading-relaxed text-text-2">
+          {guide && (
+            <p className="mt-10 max-w-2xl leading-relaxed text-text-2">
+              How to fix each one:{' '}
+              <a href={`/notes/${guide.slug}`} className="text-text-1 underline hover:text-volt">{guide.title}</a>.
+            </p>
+          )}
+          <p className="mt-6 max-w-2xl leading-relaxed text-text-2">
             Want a human look at onboarding, product clarity and AI-search visibility too?{' '}
             <a href="/audit" className="text-text-1 underline hover:text-volt">Apply for the free video audit</a> or{' '}
             <a href="/contact" className="text-text-1 underline hover:text-volt">book a call</a>.
           </p>
+        </section>
+
+        <section className="z-wrap pb-24 lg:pb-32" aria-labelledby="faq-title">
+          <SectionHead id="faq-title" index="02" label="FAQ" title={<>About the check.</>} />
+          <div className="lg:ml-[25%]">
+            {faqs.map((f) => (
+              <details key={f.question} className="group border-t border-line py-6 last:border-b">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-xl font-medium tracking-[-0.02em] text-text-1 [&::-webkit-details-marker]:hidden">
+                  <h3>{f.question}</h3>
+                  <span className="text-volt transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-4 max-w-2xl leading-relaxed text-text-2">{f.answer}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
       <Footer />
