@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDown, CheckCircle2, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import CheckResults from './check-results';
@@ -35,9 +35,18 @@ export default function CheckTool() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [reportError, setReportError] = useState('');
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const ready = result !== null && url === checkedUrl;
+
+  const showResults = () => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  useEffect(() => {
+    if (result) showResults();
+  }, [result]);
 
   const runCheck = async (e: FormEvent) => {
     e.preventDefault();
+    if (ready) return showResults();
     setChecking(true);
     setError('');
     setResult(null);
@@ -85,6 +94,11 @@ export default function CheckTool() {
           required
           className="!h-12 text-base"
         />
+        {ready ? (
+          <button type="button" onClick={showResults} className="z-btn z-btn-primary z-cut-sm !h-12 justify-center !bg-volt !text-volt-ink">
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Report ready below <ArrowDown className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ) : (
         <button type="submit" disabled={checking} className="z-btn z-btn-primary z-cut-sm !h-12 justify-center disabled:opacity-60">
           {checking ? (
             <>
@@ -96,12 +110,13 @@ export default function CheckTool() {
             </>
           )}
         </button>
+        )}
         <p id="check-help" className="z-label sm:col-span-2">Free · about 15 seconds · we only read public pages</p>
         {error && <p role="alert" className="text-sm text-red-400 sm:col-span-2">{error}</p>}
       </form>
 
       {result && (
-        <div aria-live="polite" className="space-y-10">
+        <div ref={resultsRef} aria-live="polite" className="scroll-mt-24 space-y-10">
           <CheckResults domain={result.domain} score={result.score} verdict={verdict(result.score)} checks={result.checks} />
 
           {shareable && (
