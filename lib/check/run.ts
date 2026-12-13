@@ -5,8 +5,7 @@ import { cached, DAY } from './limits';
 import { scoreChecks, type CheckResult } from './checks';
 
 export async function runCheck(url: URL): Promise<{ result: CheckResult; site: SiteCheck } | null> {
-  const key = `${url.hostname.replace(/^www\./, '')}${url.pathname.replace(/\/$/, '')}`.toLowerCase();
-  const site = await cached(`site:${key}`, DAY, () => checkSite(url.toString()));
+  const site = await cached(`site:${url.origin}${url.pathname}${url.search}`, DAY, () => checkSite(url.toString()), (s) => s.ok);
   if (!site.ok || !site.finalUrl) return null;
   const domain = domainOf(site.finalUrl) ?? url.hostname;
   return { result: scoreChecks(site.finalUrl, domain, site.gaps, site.loadMs), site };

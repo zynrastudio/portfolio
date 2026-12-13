@@ -20,11 +20,12 @@ export function clientIp(request: Request) {
 
 const cache = new Map<string, { value: unknown; expiresAt: number }>();
 
-export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>, keep: (value: T) => boolean = () => true): Promise<T> {
   const now = Date.now();
   const hit = cache.get(key);
   if (hit && hit.expiresAt > now) return hit.value as T;
   const value = await fn();
+  if (!keep(value)) return value;
   if (cache.size > 1000) cache.clear();
   cache.set(key, { value, expiresAt: now + ttlMs });
   return value;
