@@ -231,7 +231,10 @@ ${items.map((i, n) => `${n}. ${i.title}`).join('\n')}`,
 
 /* ---------- Founding roles (Hacker News "Who is hiring?" thread) ---------- */
 
-const FOUNDING_ROLE_RE = /\b(founding|first)\s+(full[- ]stack\s+|front[- ]?end\s+|product\s+|software\s+|design\s+)?(engineer|designer|developer|hire)|\bco-?founder\b/i;
+const FOUNDING_ROLE_RE = /\b(founding|first)\s+(full[- ]stack\s+|front[- ]?end\s+|product\s+|software\s+|design\s+)?(engineer|designer|developer|hire)\b/i;
+// "Co-founder" only counts in the role line; in the body it usually describes the existing team.
+const COFOUNDER_RE = /\bco-?founder\b/i;
+const isFoundingRole = (s: string) => FOUNDING_ROLE_RE.test(s) || COFOUNDER_RE.test(s);
 const JOB_BOARDS = [
   'ycombinator.com', 'workatastartup.com', 'lever.co', 'greenhouse.io', 'ashbyhq.com', 'wellfound.com', 'linkedin.com',
   'notion.so', 'docs.google.com', 'forms.gle', 'calendly.com', 'workable.com', 'rippling.com', 'breezy.hr',
@@ -271,7 +274,7 @@ export async function fromHiring(): Promise<Candidate[]> {
       const html = h.comment_text!;
       const text = decodeEntities(html.replace(/<p>/g, '\n').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ');
       const header = text.split('\n')[0];
-      if (!FOUNDING_ROLE_RE.test(text) || !AI_RE.test(text)) return [];
+      if (!(FOUNDING_ROLE_RE.test(text) || COFOUNDER_RE.test(header)) || !AI_RE.test(text)) return [];
       const links = [...html.matchAll(/href="([^"]+)"/g)].map(([, u]) => decodeEntities(u));
       const inHeader = header.match(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/\S*)?/i)?.[1];
       const website = [...links, ...(inHeader ? [inHeader.startsWith('http') ? inHeader : `https://${inHeader}`] : [])].find(
@@ -280,7 +283,7 @@ export async function fromHiring(): Promise<Candidate[]> {
       const company = header.split('|')[0].replace(/\(.*?\)/g, '').trim().slice(0, 60);
       if (!website || !company) return [];
       const origin = new URL(website).origin;
-      const role = header.split('|').find((part) => FOUNDING_ROLE_RE.test(part))?.trim() ?? 'a founding role';
+      const role = header.split('|').find(isFoundingRole)?.trim() ?? 'a founding role';
       return [
         {
           company,
