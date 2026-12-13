@@ -2,14 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-      },
-    ],
+    remotePatterns: [],
   },
   // Site configuration
   env: {
@@ -19,6 +12,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Optimize production builds
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/projects/project-sync', destination: '/projects', permanent: true }];
+  },
   // Bundle optimization
   compiler: {
     // Remove console logs in production (except errors and warnings)
@@ -34,8 +30,6 @@ const nextConfig: NextConfig = {
       'gsap',
       'framer-motion',
       'lucide-react',
-      '@react-three/fiber',
-      '@react-three/drei',
     ],
   },
 };

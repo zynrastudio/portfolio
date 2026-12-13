@@ -3,11 +3,11 @@ import { z } from "zod"
 export const auditSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   whatBuilding: z.string().min(1, "Required"),
-  stage: z.enum(["idea", "mvp-built", "launched-low-traction", "generating-revenue"]),
+  stage: z.enum(["idea", "mvp-built", "launched-low-traction", "generating-revenue"], "Choose your stage"),
   productType: z.array(z.string()).min(1, "Select at least one"),
   biggestBottleneck: z.string().min(1, "Required"),
-  timeline: z.enum(["immediately", "1-3-months", "exploring", "not-sure"]),
-  investingIntent: z.enum(["yes", "maybe", "just-exploring"]),
+  timeline: z.enum(["immediately", "1-3-months", "exploring", "not-sure"], "Choose a timeline"),
+  investingIntent: z.enum(["yes", "maybe", "just-exploring"], "Choose an option"),
   websiteUrl: z.string().url("Enter a valid URL"),
 })
 

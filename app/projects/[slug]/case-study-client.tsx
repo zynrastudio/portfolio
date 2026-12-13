@@ -1,270 +1,113 @@
-'use client';
-
-import { useRef } from 'react';
-import { 
-  ArrowLeft, 
-  CheckCircle2, 
-  Calendar, 
-  User, 
-  Tag,
-  ArrowRight
-} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
-import VimeoEmbed from '@/components/ui/vimeo-embed';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Project } from '@/lib/projects-data';
+import ProjectArt from '@/components/zynra/project-art';
+import VideoReview from '@/components/zynra/video-review';
+import ZRule from '@/components/zynra/z-rule';
+import { projects, type Project } from '@/lib/projects-data';
+import { videoReview } from '@/lib/site-content';
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface CaseStudyClientProps {
-  project: Project;
-}
-
-export default function CaseStudyClient({ project }: CaseStudyClientProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(() => {
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-    tl.from('.hero-content > *', {
-      y: 40,
-      opacity: 0,
-      stagger: 0.1,
-      duration: 1,
-      delay: 0.5
-    });
-
-    tl.from('.hero-image', {
-      scale: 1.1,
-      opacity: 0,
-      duration: 1.5
-    }, 0.2);
-
-    gsap.from('.section-animate', {
-      y: 40,
-      opacity: 0,
-      stagger: 0.2,
-      duration: 1,
-      scrollTrigger: {
-        trigger: '.content-wrapper',
-        start: 'top 80%',
-      }
-    });
-  }, { scope: containerRef });
+export default function CaseStudyClient({ project }: { project: Project }) {
+  const index = projects.findIndex((p) => p.slug === project.slug);
+  const next = projects[(index + 1) % projects.length];
+  const hasReview = project.videoId && videoReview.projectSlug === project.slug;
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-black text-white selection:bg-white selection:text-black">
+    <>
       <Header />
-      
-      {/* Hero Section */}
-      <section className="relative h-[80vh] w-full overflow-hidden flex items-end pb-20">
-        <div className="hero-image absolute inset-0 -z-10">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover opacity-60"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-        </div>
-
-        <div className="hero-content relative mx-auto w-full max-w-7xl px-6 md:px-10 lg:px-16 z-10">
-          <Link 
-            href="/projects" 
-            className="mb-8 inline-flex items-center gap-2 text-sm font-light tracking-tight text-white/50 hover:text-white transition-all duration-300"
-          >
-            <ArrowLeft size={16} />
-            Back to Projects
-          </Link>
-          <div className="space-y-4">
-            <span className="text-[10px] font-light uppercase tracking-[0.2em] text-white/60">
-              {project.category}
-            </span>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-extralight tracking-tighter leading-[1.1]">
-              {project.title}
-            </h1>
-            <p className="max-w-2xl text-lg font-light leading-relaxed tracking-tight text-white/60 sm:text-xl">
-              {project.description}
+      <main className="min-h-screen bg-ink-0">
+        <section className="relative flex h-[72vh] min-h-[520px] items-end overflow-hidden">
+          <ProjectArt palette={project.palette} seed={index} live />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-0 via-ink-0/20 to-transparent" />
+          <div className="z-wrap relative pb-14">
+            <Link href="/projects" className="z-label !text-white/70 hover:!text-white">
+              ← All work
+            </Link>
+            <p className="z-label mt-10 !text-white/70">
+              {project.category} · {project.year}
             </p>
+            <h1 className="z-display mt-4 text-[clamp(52px,8.4vw,128px)] text-white">{project.title}</h1>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Project Meta Info */}
-      <section className="border-y border-white/5 bg-white/[0.01] backdrop-blur-sm py-12">
-        <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-16">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-white/30">
-                <User size={14} />
-                <span className="text-[10px] font-light uppercase tracking-widest">Client</span>
+        <div className="z-wrap">
+          <dl className="grid grid-cols-2 gap-6 border-b border-line py-8 lg:grid-cols-5">
+            {[
+              ['Client', project.client],
+              ['Role', project.role],
+              ['Stack', project.stack],
+              ['Year', project.date],
+              ['Impact', project.impact],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="z-label">{k}</dt>
+                <dd className="mt-2 text-sm text-text-1">{v}</dd>
               </div>
-              <p className="text-sm font-light text-white/80">{project.client}</p>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-white/30">
-                <Calendar size={14} />
-                <span className="text-[10px] font-light uppercase tracking-widest">Date</span>
-              </div>
-              <p className="text-sm font-light text-white/80">{project.date}</p>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-white/30">
-                <Tag size={14} />
-                <span className="text-[10px] font-light uppercase tracking-widest">Role</span>
-              </div>
-              <p className="text-sm font-light text-white/80">{project.role}</p>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-white/30">
-                <CheckCircle2 size={14} />
-                <span className="text-[10px] font-light uppercase tracking-widest">Impact</span>
-              </div>
-              <p className="text-sm font-light text-white/80">{project.impact}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+            ))}
+          </dl>
 
-      {/* Main Content */}
-      <div className="content-wrapper mx-auto max-w-7xl px-6 md:px-10 lg:px-16 py-24 space-y-32">
-        
-        {/* Overview */}
-        <div className="section-animate grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-4">
-            <h2 className="text-2xl font-light tracking-tight text-white">Project Overview</h2>
-          </div>
-          <div className="lg:col-span-8">
-            <p className="text-lg font-light leading-relaxed text-white/60">
-              {project.fullDescription}
-            </p>
-          </div>
-        </div>
-
-        {/* Challenges & Solutions */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24">
-          <div className="section-animate space-y-8">
-            <h2 className="text-2xl font-light tracking-tight text-white">The Challenges</h2>
-            <ul className="space-y-6">
-              {project.challenges.map((challenge, i) => (
-                <li key={i} className="flex gap-4 group">
-                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-white/20 transition-all duration-300 group-hover:bg-white/60" />
-                  <p className="text-base font-light leading-relaxed text-white/60 group-hover:text-white/80 transition-colors">
-                    {challenge}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="section-animate space-y-8">
-            <h2 className="text-2xl font-light tracking-tight text-white">Our Solutions</h2>
-            <ul className="space-y-6">
-              {project.solutions.map((solution, i) => (
-                <li key={i} className="flex gap-4 group">
-                  <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-white/20 transition-all duration-300 group-hover:bg-white/60" />
-                  <p className="text-base font-light leading-relaxed text-white/60 group-hover:text-white/80 transition-colors">
-                    {solution}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Results */}
-        <div className="section-animate rounded-[2.5rem] border border-white/10 bg-white/[0.02] p-12 lg:p-20 backdrop-blur-md">
-          <div className="flex flex-col items-center text-center space-y-12">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-light tracking-tight text-white">The Results</h2>
-              <p className="text-base font-light text-white/50 max-w-xl">
-                The impact delivered through this collaboration exceeded expectations.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 w-full">
-              {project.results.map((result, i) => (
-                <div key={i} className="space-y-4">
-                  <div className="h-px w-8 bg-white/20 mx-auto" />
-                  <p className="text-lg font-light text-white/80">{result}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Founder Video Review */}
-        {(project.videoId || project.videoUrl) && (
-          <div className="section-animate space-y-12">
-            <div className="flex flex-col items-center gap-4">
-              <h2 className="text-xl font-light tracking-tight text-white/40 uppercase tracking-[0.2em]">Founder Review</h2>
-              <div className="h-px w-12 bg-white/10" />
-            </div>
-            <div className="relative mx-auto max-w-4xl rounded-[2.5rem] overflow-hidden border border-white/10 bg-white/[0.02] shadow-2xl">
-              {project.videoId ? (
-                <VimeoEmbed
-                  videoId={project.videoId}
-                  className="rounded-[2.5rem]"
-                  title={`Founder review for ${project.title}`}
-                />
-              ) : (
-                <div className="relative aspect-video">
-                  <iframe
-                    src={project.videoUrl}
-                    title={`Founder review for ${project.title}`}
-                    className="absolute inset-0 w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
+          <section className="grid gap-10 py-20 lg:grid-cols-12">
+            <h2 className="z-label lg:col-span-3">Overview</h2>
+            <div className="lg:col-span-8">
+              <p className="text-[clamp(22px,2.2vw,30px)] leading-snug tracking-[-0.02em] text-text-1">{project.description}</p>
+              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-text-2">{project.fullDescription}</p>
+              {project.demoUrl && project.demoUrl !== '#' && (
+                <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="z-btn z-btn-ghost mt-10">
+                  Visit site ↗
+                </a>
               )}
             </div>
-          </div>
-        )}
+          </section>
 
-        {/* Tech Stack used */}
-        <div className="section-animate space-y-12">
-          <div className="flex flex-col items-center gap-4">
-            <h2 className="text-xl font-light tracking-tight text-white/40 uppercase tracking-[0.2em]">Tech Stack Used</h2>
-            <div className="h-px w-12 bg-white/10" />
-          </div>
-          <div className="flex flex-wrap justify-center gap-4">
-            {project.tags.map((tag, i) => (
-              <span key={i} className="rounded-full border border-white/5 bg-white/[0.02] px-6 py-2 text-sm font-light tracking-tight text-white/60 backdrop-blur-sm">
-                {tag}
-              </span>
+          {project.image && (
+            <div className="z-cut overflow-hidden border border-line bg-ink-1">
+              <Image src={project.image} alt={`${project.title} product screenshot`} width={2400} height={1500} className="h-auto w-full" sizes="(min-width: 1360px) 1280px, 100vw" priority />
+            </div>
+          )}
+
+          <section className="grid gap-12 py-24 md:grid-cols-3">
+            {[
+              ['Challenge', project.challenges],
+              ['Build', project.solutions],
+              ['Result', project.results],
+            ].map(([k, list]) => (
+              <div key={k as string}>
+                <ZRule className="mb-6" />
+                <h2 className="z-label !text-text-1">{k as string}</h2>
+                <ul className="mt-5 space-y-4 leading-relaxed text-text-2">
+                  {(list as string[]).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </div>
-          <div className="text-center pt-4">
-            <Link
-              href="/services"
-              className="inline-block text-sm font-light text-white/60 hover:text-white underline"
-            >
-              Interested in similar technology? View our services →
-            </Link>
-          </div>
-        </div>
+          </section>
 
-        {/* Next Project Link */}
-        <div className="section-animate pt-12 text-center">
-          <div className="inline-flex flex-col items-center gap-8">
-            <p className="text-[10px] font-light uppercase tracking-[0.3em] text-white/30">Next Project</p>
-            <Link 
-              href="/projects" 
-              className="group flex items-center gap-4 text-3xl font-light tracking-tighter text-white/60 hover:text-white transition-all duration-500"
-            >
-              Explore More Work
-              <ArrowRight size={24} className="transition-transform duration-500 group-hover:translate-x-2" />
-            </Link>
-          </div>
-        </div>
-      </div>
+          {hasReview && (
+            <section className="pb-24">
+              <h2 className="z-label mb-8">Client review</h2>
+              <VideoReview {...videoReview} palette={project.palette} />
+            </section>
+          )}
 
+          <section className="border-t border-line py-10">
+            <h2 className="z-label">Built with</h2>
+            <p className="mt-4 text-text-2">{project.tags.join(' · ')}</p>
+          </section>
+
+          <Link href={`/projects/${next.slug}`} className="group relative mb-24 mt-10 block overflow-hidden">
+            <div className="z-cut relative h-[260px]">
+              <ProjectArt palette={next.palette} seed={(index + 1) % projects.length} className="transition-transform duration-700 group-hover:scale-[1.04]" />
+              <div className="absolute inset-0 flex flex-col justify-end p-8">
+                <span className="z-label !text-white/70">Next project</span>
+                <span className="mt-3 text-[clamp(36px,5vw,72px)] font-medium leading-none tracking-[-0.04em] text-white">{next.title} →</span>
+              </div>
+            </div>
+          </Link>
+        </div>
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }

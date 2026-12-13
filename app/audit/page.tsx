@@ -1,127 +1,111 @@
-import type { Metadata } from "next";
-import { generateMetadata as generatePageMetadata } from "@/lib/metadata";
-import { generateBreadcrumbSchema } from "@/lib/schema-generators";
-import { siteConfig } from "@/lib/seo-config";
-import Header from "@/components/ui/header";
-import Footer from "@/components/ui/footer";
-import SectionContainer, { SectionHeading } from "@/components/ui/section-container";
-import AuditForm from "@/components/ui/audit-form";
+import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
+import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
+import { generateBreadcrumbSchema } from '@/lib/schema-generators';
+import { siteConfig } from '@/lib/seo-config';
+import { jsonLd } from '@/lib/utils';
+import Header from '@/components/ui/header';
+import Footer from '@/components/ui/footer';
+import PageHero from '@/components/zynra/page-hero';
+import SectionHead from '@/components/zynra/section-head';
+import AuditForm from '@/components/ui/audit-form';
 
 export const metadata: Metadata = generatePageMetadata({
-  title: "Get a Free AI Product Activation Audit",
+  title: 'Get a Free AI Product Activation Audit',
   description:
-    "Apply for a free AI product activation audit. We review your product and send a personalized 5–8 minute breakdown on clarity, AI workflow UX, and GEO opportunities.",
-  path: "/audit",
-  keywords: [
-    "free AI audit",
-    "AI product audit",
-    "product activation",
-    "GEO audit",
-    "AI founder",
-  ],
+    'Apply for a free AI product activation audit. We review your product and send a personalized 5–8 minute breakdown on clarity, AI workflow UX, and GEO opportunities.',
+  path: '/audit',
+  keywords: ['free AI audit', 'AI product audit', 'product activation', 'GEO audit', 'AI founder'],
 });
+
+const covers = [
+  { title: 'Product clarity & positioning', detail: 'Is your value clear in five seconds? Who it’s for and why it matters.' },
+  { title: 'AI workflow UX friction', detail: 'Where users get stuck between prompt and result, and how to simplify the flow.' },
+  { title: 'Activation & GEO opportunities', detail: 'Conversion quick wins, and how visible you are in ChatGPT, Perplexity and Google.' },
+];
+
+const steps = [
+  { step: 'Apply', detail: 'Fill in the short form below. It takes about two minutes.' },
+  { step: 'Review', detail: 'We read every request and check we can genuinely help.' },
+  { step: 'Receive', detail: 'If it’s a fit, your personalised video audit lands within 48 hours.' },
+];
 
 export default function AuditPage() {
   const breadcrumbSchema = generateBreadcrumbSchema([
-    { name: "Home", url: siteConfig.url },
-    { name: "Free Audit", url: `${siteConfig.url}/audit` },
+    { name: 'Home', url: siteConfig.url },
+    { name: 'Free Audit', url: `${siteConfig.url}/audit` },
   ]);
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <Header />
-      <main className="min-h-screen">
-        <SectionContainer id="audit-hero" className="pt-32 pb-20 relative overflow-hidden">
-          <div className="absolute top-1/4 right-0 -z-10 h-[400px] w-[400px] rounded-full bg-white/[0.02] blur-[120px]" />
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-light tracking-tight text-white mb-6">
-              Get a Free <span className="font-extralight text-white/50">AI Product Activation Audit</span>
-            </h1>
-            <p className="text-xl font-light text-white/60 leading-relaxed mb-4">
-              Building an AI product is hard. Making it clear, usable, and visible is harder.
-            </p>
-            <p className="text-lg font-light text-white/60 leading-relaxed mb-6">
-              We&apos;ll review your product and send a personalized 5–8 minute breakdown covering:
-            </p>
-            <ul className="space-y-2 text-base font-light text-white/70 mb-6">
-              <li className="flex items-center gap-3">
-                <span className="h-1 w-1 rounded-full bg-white/50 shrink-0" />
-                Product clarity & positioning
+      <main className="min-h-screen bg-ink-0">
+        <PageHero
+          label="Free audit"
+          title="A free AI product activation audit"
+          intro="Building an AI product is hard. Making it clear, usable and visible is harder. We review your product and send a personalised 5–8 minute video breakdown."
+        >
+          <a href="#audit-form" className="z-btn z-btn-primary z-cut-sm">
+            Apply for the audit <span aria-hidden="true">/</span>
+          </a>
+          <span className="z-label self-center">No generic advice. No fluff.</span>
+        </PageHero>
+
+        <section className="z-wrap py-24 lg:py-32" aria-labelledby="covers-title">
+          <SectionHead id="covers-title" index="01" label="What you get" title={<>Three things, tailored to your product.</>} />
+          <ol>
+            {covers.map((c, i) => (
+              <li key={c.title} className="z-in grid gap-4 border-t border-line py-8 last:border-b lg:grid-cols-12 lg:items-baseline">
+                <span className="z-label lg:col-span-1">0{i + 1}</span>
+                <h3 className="text-[clamp(24px,2.4vw,36px)] font-medium tracking-[-0.03em] text-text-1 lg:col-span-5">{c.title}</h3>
+                <p className="text-base leading-relaxed text-text-2 lg:col-span-6">{c.detail}</p>
               </li>
-              <li className="flex items-center gap-3">
-                <span className="h-1 w-1 rounded-full bg-white/50 shrink-0" />
-                AI workflow UX friction
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="h-1 w-1 rounded-full bg-white/50 shrink-0" />
-                Activation & GEO opportunities
-              </li>
-            </ul>
-            <p className="text-base font-light text-white/50">
-              No generic advice. No fluff.
-            </p>
+            ))}
+          </ol>
+        </section>
+
+        <section className="bg-paper-0 py-24 text-paper-text-1 lg:py-32" aria-labelledby="steps-title">
+          <div className="z-wrap">
+            <div className="grid gap-6 lg:grid-cols-12">
+              <p className="z-label !text-paper-text-2 lg:col-span-3">02 · What happens next</p>
+              <div className="lg:col-span-6">
+                <h2 id="steps-title" className="z-h2">
+                  Apply today. Your audit in 48 hours.
+                </h2>
+                <p className="mt-6 max-w-xl leading-relaxed text-paper-text-2">
+                  For early-stage AI founders, pre-launch to early traction, who want to improve clarity, completion or
+                  activation. Solo founders and small teams welcome.
+                </p>
+              </div>
+            </div>
+            <ol className="mt-16 grid gap-px bg-black/10 md:grid-cols-3">
+              {steps.map((s, i) => (
+                <li key={s.step} style={{ '--i': i } as CSSProperties} className="z-in bg-paper-0 p-6 lg:p-8">
+                  <span className="font-mono text-xs text-paper-text-2">0{i + 1}</span>
+                  <h3 className="mt-10 text-3xl font-medium tracking-[-0.03em]">
+                    {s.step}
+                    <span className="text-[#8aa800]">/</span>
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-paper-text-2">{s.detail}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </SectionContainer>
+        </section>
 
-        <SectionContainer variant="dark" className="py-20 lg:py-28 overflow-hidden">
-          <div className="absolute bottom-0 left-0 -z-10 h-[300px] w-[300px] bg-white/[0.02] blur-[100px] rounded-full" />
-          <SectionHeading
-            badge="What you get"
-            title="What this audit covers"
-            subtitle="A short, actionable breakdown tailored to your product — not a generic checklist."
-            align="center"
-          />
-          <ul className="max-w-2xl mx-auto space-y-3 text-base font-light text-white/80">
-            <li className="flex items-start gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/50 mt-2 shrink-0" />
-              <span><strong className="text-white/90">Product clarity & positioning</strong> — Is your value clear? Who it&apos;s for and why it matters.</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/50 mt-2 shrink-0" />
-              <span><strong className="text-white/90">AI workflow UX friction</strong> — Where users get stuck, and how to simplify the flow.</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/50 mt-2 shrink-0" />
-              <span><strong className="text-white/90">Activation & GEO opportunities</strong> — Conversion and discoverability in AI search (ChatGPT, Perplexity).</span>
-            </li>
-          </ul>
-        </SectionContainer>
-
-        <SectionContainer className="py-20 lg:py-28">
-          <SectionHeading
-            badge="Audience"
-            title="Who it's for"
-            subtitle="Early-stage AI founders (pre-launch to early traction) who want to improve clarity, completion, or activation. Solo founders and small teams building AI products."
-            align="center"
-          />
-        </SectionContainer>
-
-        <SectionContainer variant="dark" className="py-20 lg:py-28 overflow-hidden">
-          <SectionHeading
-            badge="Process"
-            title="What happens next"
-            subtitle="Submit the form below. We review each request. If approved, you'll receive your personalized audit within 48 hours — no generic advice, tailored to your product."
-            align="center"
-          />
-        </SectionContainer>
-
-        <SectionContainer id="audit-form" className="py-20 lg:py-28">
-          <SectionHeading
-            badge="Apply"
-            title="Request your audit"
-            subtitle="Fill out the short form. We use it to qualify fit and tailor the audit."
-            align="center"
-          />
-          <div className="mt-12">
-            <AuditForm />
+        <section id="audit-form" className="z-wrap scroll-mt-16 py-24 lg:py-32" aria-labelledby="apply-title">
+          <SectionHead id="apply-title" index="03" label="Apply" title={<>Request your audit.</>} />
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="z-in space-y-4 text-text-2 lg:col-span-4">
+              <p className="leading-relaxed">We use your answers to check fit and tailor the audit to your product.</p>
+              <p className="z-label">Takes ~2 minutes · Reply within 48 hours</p>
+            </div>
+            <div className="z-in z-cut bg-ink-1 p-6 lg:col-span-8 lg:p-10">
+              <AuditForm />
+            </div>
           </div>
-        </SectionContainer>
+        </section>
       </main>
       <Footer />
     </>

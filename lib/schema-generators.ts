@@ -103,7 +103,7 @@ export function generateArticleSchema(
       ? image.startsWith('http')
         ? image
         : `${siteConfig.url}${image}`
-      : `${siteConfig.url}/og-image.png`,
+      : `${siteConfig.url}/opengraph-image`,
     datePublished: datePublished || new Date().toISOString(),
     dateModified: dateModified || new Date().toISOString(),
     author: {
@@ -155,19 +155,7 @@ export function generateWebSiteSchema() {
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
-    publisher: {
-      '@type': 'Organization',
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteConfig.url}/projects?search={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
+    publisher: { '@id': `${siteConfig.url}/#organization` },
   };
 }
 
@@ -220,5 +208,47 @@ export function generateLocalBusinessSchema(
       siteConfig.links.github,
       siteConfig.links.linkedin,
     ],
+  };
+}
+
+/**
+ * Generate VideoObject schema for a Vimeo-hosted video
+ */
+export function generateVimeoVideoSchema(video: {
+  name: string;
+  description: string;
+  vimeoId: string;
+  uploadDate: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.name,
+    description: video.description,
+    uploadDate: video.uploadDate,
+    thumbnailUrl: `https://vumbnail.com/${video.vimeoId}.jpg`,
+    embedUrl: `https://player.vimeo.com/video/${video.vimeoId}`,
+    contentUrl: `https://vimeo.com/${video.vimeoId}`,
+    publisher: { '@id': `${siteConfig.url}/#organization` },
+  };
+}
+
+/**
+ * Generate an OfferCatalog of services for the organization
+ */
+export function generateServiceCatalogSchema(services: Array<{ title: string; summary: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: `${siteConfig.name} services`,
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: s.title,
+        description: s.summary,
+        provider: { '@id': `${siteConfig.url}/#organization` },
+      },
+    })),
   };
 }

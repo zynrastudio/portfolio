@@ -1,0 +1,36 @@
+import { siteConfig } from '@/lib/seo-config';
+import { projects } from '@/lib/projects-data';
+import { capabilities } from '@/lib/site-content';
+import { faqs } from '@/lib/faq-data';
+import { getArticles } from '@/lib/notion-articles';
+
+export const revalidate = 900;
+
+export async function GET() {
+  const articles = await getArticles();
+  const lines = [
+    `# ${siteConfig.name}`,
+    '',
+    `> ${siteConfig.description}`,
+    '',
+    'Zynra Studio is a product design and engineering studio for early-stage AI founders. We design, build and launch web and mobile products, AI agents, and make products visible in AI search engines (GEO).',
+    '',
+    '## Services',
+    ...capabilities.map((c) => `- ${c.title}: ${c.summary}`),
+    '',
+    '## Work',
+    ...projects.map((p) => `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${p.category}, ${p.year}. ${p.description}`),
+    '',
+    '## Notes',
+    ...(articles.length ? articles.map((a) => `- [${a.title}](${siteConfig.url}/notes/${a.slug}): ${a.summary}`) : ['- No notes published yet.']),
+    '',
+    '## FAQ',
+    ...faqs.flatMap((f) => [`### ${f.question}`, f.answer, '']),
+    '## Contact',
+    `- Email: ${siteConfig.links.email}`,
+    `- Book a call: ${siteConfig.url}/contact`,
+    `- Free AI product audit: ${siteConfig.url}/audit`,
+    '',
+  ];
+  return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

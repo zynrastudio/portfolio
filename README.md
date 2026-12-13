@@ -71,6 +71,9 @@ NOTION_API_KEY=
 NOTION_LEADS_DATABASE_ID=91ba6dd0506a49e4b7f7706db990d872
 NOTION_EMAIL_TEMPLATES_DATABASE_ID=b98e9d2eeeb44444bf58a71f62f95f3b
 NOTION_CONTRACTS_PARENT_PAGE_ID=2ee13f3ae6f3816f92f5e797392ec4bc
+# Notes (articles CMS). Create the database with scripts/setup-notion-articles.ts
+NOTION_ARTICLES_DATABASE_ID=   # defaults to the "Zynra Notes" database
+NOTION_ARTICLES_API_KEY=       # integration connected to Zynra Notes (falls back to NOTION_API_KEY)
 
 # Webhooks (Optional - for custom webhook receiver)
 MAKE_WEBHOOK_URL=

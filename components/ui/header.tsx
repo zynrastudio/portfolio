@@ -1,174 +1,79 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
 import Link from 'next/link';
+import ZLogo from '@/components/zynra/z-logo';
 
 const navItems = [
-  { label: 'For Founders', href: '/for-founders' },
+  { label: 'Work', href: '/projects' },
   { label: 'Services', href: '/services' },
-  { label: 'Projects', href: '/projects' },
+  { label: 'Notes', href: '/notes' },
   { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
 ];
 
 export default function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const headerRef = useRef<HTMLElement | null>(null);
-  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
 
-  useGSAP(
-    () => {
-      if (!headerRef.current) return;
-
-      gsap.from(headerRef.current, {
-        y: -20,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        force3D: true, // Force GPU acceleration
-        delay: 0.1,
-      });
-    },
-    { scope: headerRef }
-  );
-
-  useGSAP(
-    () => {
-      if (!mobileMenuOpen || !mobileMenuRef.current) return;
-
-      gsap.fromTo(
-        mobileMenuRef.current,
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }
-      );
-
-      gsap.from(mobileMenuRef.current.querySelectorAll('a'), {
-        x: -10,
-        opacity: 0,
-        stagger: 0.05,
-        duration: 0.4,
-        ease: 'power3.out',
-      });
-    },
-    { dependencies: [mobileMenuOpen], scope: mobileMenuRef }
-  );
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    // Only prevent default and scroll for hash links
-    if (href.startsWith('#') || href.includes('/#')) {
-      e.preventDefault();
-      
-      // Extract the hash from the href
-      const hash = href.includes('/#') ? href.split('/#')[1] : href.substring(1);
-      const element = document.querySelector(`#${hash}`);
-      
-      if (element) {
-        const offset = 80;
-        const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: 'smooth',
-        });
-      }
-    }
-    // For regular routes, let Next.js handle navigation
-    setMobileMenuOpen(false);
-  };
-
-  // Check if a nav item is active based on current pathname
-  const isActive = (href: string) => {
-    return pathname === href;
-  };
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      ref={headerRef}
-      className="fixed top-0 left-0 right-0 z-50 bg-black/20 backdrop-blur-xl border-b border-white/5 will-change-transform"
-    >
-      <nav className="mx-auto flex h-16 lg:h-20 max-w-7xl items-center justify-between px-6 md:px-10 lg:px-16">
-        {/* Logo */}
-        <Link
-          href="/"
-          className="text-lg font-light tracking-tighter text-white transition-all duration-500 hover:opacity-70"
-        >
-          Zynra <span className="font-extralight text-white/50">Studio</span>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink-0/80 backdrop-blur-xl">
+      <nav className="z-wrap flex h-16 items-center justify-between" aria-label="Main">
+        <Link href="/" className="flex items-center gap-2.5 text-[15px] font-medium tracking-[-0.02em] text-text-1">
+          <ZLogo className="h-4 w-5" />
+          Zynra
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-10">
+        <div className="hidden items-center gap-8 md:flex">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              onClick={(e) => handleNavClick(e, item.href)}
-              className={`text-[13px] font-light uppercase tracking-[0.1em] transition-all duration-500 relative py-2 ${
-                isActive(item.href)
-                  ? 'text-white'
-                  : 'text-white/40 hover:text-white'
-              }`}
+              aria-current={pathname === item.href ? 'page' : isActive(item.href) ? 'true' : undefined}
+              className={`z-label transition-colors hover:!text-text-1 ${isActive(item.href) ? '!text-text-1' : ''}`}
             >
               {item.label}
-              <span className={`absolute bottom-0 left-0 h-px bg-white transition-all duration-500 ${
-                isActive(item.href) ? 'w-full opacity-100' : 'w-0 opacity-0'
-              }`} />
             </Link>
           ))}
-          
-          {/* Desktop CTA Button */}
-          <Link
-            href="/contact"
-            className="px-6 py-2.5 rounded-full bg-white text-black text-[13px] font-light tracking-tight hover:bg-white/90 transition-all duration-300 hover:scale-105"
-          >
-            Book a Call
+          <span className="z-label hidden items-center gap-2 lg:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+            Taking new projects
+          </span>
+          <Link href="/contact" className="z-btn z-btn-primary z-cut-sm !h-9 !px-4">
+            Book a call <span aria-hidden="true">/</span>
           </Link>
         </div>
 
-        {/* Mobile: CTA + Menu Button */}
-        <div className="md:hidden flex items-center gap-4">
-          <Link
-            href="/contact"
-            className="px-5 py-2 rounded-full bg-white text-black text-xs font-light tracking-tight hover:bg-white/90 transition-all duration-300"
-          >
-            Book a Call
-          </Link>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-white/80 hover:text-white transition-colors duration-300"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="z-label !text-text-1 md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+        >
+          {open ? 'Close' : 'Menu'}
+        </button>
       </nav>
 
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div
-          ref={mobileMenuRef}
-          className="md:hidden bg-black/95 backdrop-blur-lg border-b border-white/10"
-        >
-          <div className="flex flex-col gap-1 px-6 py-4">
+      {open && (
+        <div id="mobile-menu" className="h-[calc(100svh-57px)] overflow-y-auto border-t border-line bg-ink-0 md:hidden">
+          <div className="z-wrap flex flex-col py-4">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
-                className={`py-3 px-4 rounded-xl text-sm font-light tracking-tight transition-colors duration-300 ${
-                  isActive(item.href)
-                    ? 'text-white bg-white/10'
-                    : 'text-white/80 hover:text-white hover:bg-white/5'
-                }`}
+                onClick={() => setOpen(false)}
+                aria-current={pathname === item.href ? 'page' : isActive(item.href) ? 'true' : undefined}
+                className={`border-b border-line py-4 text-2xl font-medium tracking-[-0.02em] ${isActive(item.href) ? 'text-volt' : 'text-text-1'}`}
               >
                 {item.label}
               </Link>
             ))}
+            <Link href="/contact" onClick={() => setOpen(false)} className="z-btn z-btn-primary z-cut-sm mt-6 justify-center">
+              Book a call <span aria-hidden="true">/</span>
+            </Link>
           </div>
         </div>
       )}
