@@ -12,7 +12,7 @@ export async function GET() {
       (a) => `    <item>
       <title>${esc(a.title)}</title>
       <link>${esc(`${siteConfig.url}/insights/${a.slug}`)}</link>
-      <guid>${esc(`${siteConfig.url}/insights/${a.slug}`)}</guid>
+      <guid isPermaLink="false">${esc(`${siteConfig.url}/notes/${a.slug}`)}</guid>
       <pubDate>${new Date(a.date).toUTCString()}</pubDate>
       <description>${esc(a.summary)}</description>
     </item>`,
