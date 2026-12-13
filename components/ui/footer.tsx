@@ -27,6 +27,7 @@ const columns = [
     links: [
       { label: siteConfig.links.email, href: `mailto:${siteConfig.links.email}` },
       { label: 'Book a call', href: '/contact' },
+      { label: 'Privacy', href: '/privacy' },
     ],
   },
 ];
