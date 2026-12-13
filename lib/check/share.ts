@@ -24,7 +24,7 @@ const load = (domain: string) =>
   unstable_cache(
     async (): Promise<SharedResult> => {
       if (!allow('share:all', 2000, DAY)) throw new Error('Share check cap reached');
-      const checked = (await runCheck(new URL(`https://${domain}/`))) ?? (await runCheck(new URL(`https://www.${domain}/`)));
+      const checked = (await runCheck(new URL(`https://${domain}/`), true)) ?? (await runCheck(new URL(`https://www.${domain}/`), true));
       if (!checked) throw new Error(`Couldn't load ${domain}`);
       return { ...checked.result, checkedAt: new Date().toISOString() };
     },
