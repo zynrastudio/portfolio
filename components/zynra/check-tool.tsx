@@ -46,6 +46,7 @@ export default function CheckTool() {
 
   const runCheck = async (e: FormEvent) => {
     e.preventDefault();
+    if (ready) return showResults();
     setChecking(true);
     setError('');
     setResult(null);
