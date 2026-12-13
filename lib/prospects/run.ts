@@ -6,7 +6,7 @@ import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
 import { scoreProspect } from './score';
 import { postDigest } from './telegram';
-import { fromFundingNews, fromShowHn, fromYc } from './sources';
+import { fromBetaList, fromFundingNews, fromHiring, fromProductHunt, fromShowHn, fromYc } from './sources';
 import type { Candidate, Prospect } from './types';
 
 export interface RunOptions {
@@ -18,8 +18,16 @@ export interface RunOptions {
 }
 
 export async function collectCandidates(log: (msg: string) => void) {
-  const names = ['Funding news', 'YC', 'Show HN'];
-  const results = await Promise.allSettled([fromFundingNews(), fromYc(), fromShowHn()]);
+  // YC goes last so a company's fresher launch, hiring or funding signal wins the de-duplication below.
+  const names = ['Funding news', 'Show HN', 'Product Hunt', 'Hiring', 'BetaList', 'YC'];
+  const results = await Promise.allSettled([
+    fromFundingNews(),
+    fromShowHn(),
+    fromProductHunt(),
+    fromHiring(),
+    fromBetaList(),
+    fromYc(),
+  ]);
   const notes: string[] = [];
   const all: Candidate[] = [];
   results.forEach((r, i) => {
@@ -30,20 +38,29 @@ export async function collectCandidates(log: (msg: string) => void) {
       notes.push(`${names[i]} failed: ${String(r.reason).slice(0, 120)}`);
     }
   });
-  const seen = new Set<string>();
-  const unique = all.filter((c) => {
+  // Keep the first (freshest) candidate per company, but fill in facts a later source knows, like YC's country and team size.
+  const byKey = new Map<string, Candidate>();
+  for (const c of all) {
     const key = domainOf(c.website) ?? c.company.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  // Shuffle YC so each daily run reviews different companies from the cohort.
-  const yc = unique.filter((c) => c.source === 'YC').sort(() => Math.random() - 0.5);
+    const kept = byKey.get(key);
+    if (!kept) byKey.set(key, { ...c });
+    else {
+      kept.country ||= c.country;
+      kept.teamSize ??= c.teamSize;
+      kept.description ||= c.description;
+    }
+  }
+  const unique = [...byKey.values()];
+  // Strongest timing signals first; shuffle the slower-moving lists so each run reviews different companies.
+  const shuffled = (source: Candidate['source']) =>
+    unique.filter((c) => c.source === source).sort(() => Math.random() - 0.5);
   return {
     candidates: [
-      ...unique.filter((c) => c.source === 'Funding news'),
-      ...unique.filter((c) => c.source === 'Show HN'),
-      ...yc,
+      ...unique.filter((c) => c.source === 'Funding news' || c.source === 'Accelerator'),
+      ...unique.filter((c) => c.source === 'Show HN' || c.source === 'Product Hunt'),
+      ...shuffled('Hiring'),
+      ...unique.filter((c) => c.source === 'BetaList'),
+      ...shuffled('YC'),
     ],
     notes,
   };

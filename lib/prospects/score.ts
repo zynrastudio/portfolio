@@ -1,6 +1,14 @@
 import type { Gap, Source } from './types';
 
-const SOURCE_POINTS: Record<Source, number> = { 'Funding news': 40, YC: 35, 'Show HN': 25 };
+const SOURCE_POINTS: Record<Source, number> = {
+  'Funding news': 40,
+  YC: 35,
+  Accelerator: 35,
+  Hiring: 30,
+  'Show HN': 25,
+  'Product Hunt': 25,
+  BetaList: 20,
+};
 
 export function scoreProspect(input: { source: Source; gaps: Gap[]; teamSize?: number; founder: string | null }) {
   const gapPoints = input.gaps.reduce((sum, g) => sum + (g === 'Waitlist only' ? 14 : 7), 0);
