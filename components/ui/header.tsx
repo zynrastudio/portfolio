@@ -61,7 +61,13 @@ export default function Header() {
         <div id="mobile-menu" className="h-[calc(100svh-57px)] overflow-y-auto border-t border-line bg-ink-0 md:hidden">
           <div className="z-wrap flex flex-col py-4">
             {navItems.map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="border-b border-line py-4 text-2xl font-medium tracking-[-0.02em] text-text-1">
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                className={`border-b border-line py-4 text-2xl font-medium tracking-[-0.02em] ${isActive(item.href) ? 'text-volt' : 'text-text-1'}`}
+              >
                 {item.label}
               </Link>
             ))}
