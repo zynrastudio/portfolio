@@ -5,7 +5,7 @@ import type { BlockObjectResponse, PageObjectResponse, RichTextItemResponse } fr
  * Articles CMS backed by a Notion database.
  * Expected properties: Title (title), Slug (rich text), Summary (rich text), Published (checkbox),
  * Date (date), Tags (multi-select), Author (rich text), Cover (files, optional).
- * Defaults to the "Zynra Notes" database; NOTION_ARTICLES_API_KEY must be an integration connected to it.
+ * Defaults to the "Zynra Insights" database; NOTION_ARTICLES_API_KEY must be an integration connected to it.
  */
 
 export interface Article {
