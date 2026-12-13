@@ -97,14 +97,22 @@ interface HnHit {
   objectID: string;
 }
 
-const NOT_A_PRODUCT_SITE = /github\.com|gitlab\.com|youtube\.com|youtu\.be|medium\.com|substack\.com|x\.com|twitter\.com|reddit\.com|huggingface\.co|arxiv\.org|apps\.apple\.com|play\.google\.com|chromewebstore|notion\.site|vercel\.app|netlify\.app|github\.io/i;
+const NOT_A_PRODUCT_SITE = [
+  'github.com', 'gitlab.com', 'youtube.com', 'youtu.be', 'medium.com', 'substack.com', 'x.com', 'twitter.com',
+  'reddit.com', 'huggingface.co', 'arxiv.org', 'apps.apple.com', 'play.google.com', 'chromewebstore.google.com',
+  'notion.site', 'vercel.app', 'netlify.app', 'github.io',
+];
+const isProductSite = (url: string) => {
+  const host = domainOf(url);
+  return Boolean(host) && !NOT_A_PRODUCT_SITE.some((d) => host === d || host!.endsWith(`.${d}`));
+};
 
 export async function fromShowHn(days = 3, minPoints = 3): Promise<Candidate[]> {
   const since = Math.floor(Date.now() / 1000) - days * 86400;
   const url = `https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=created_at_i>${since},points>=${minPoints}&hitsPerPage=200`;
   const { hits } = await fetchJson<{ hits: HnHit[] }>(url);
   return hits
-    .filter((h) => h.url && !NOT_A_PRODUCT_SITE.test(h.url) && AI_RE.test(h.title))
+    .filter((h) => h.url && isProductSite(h.url) && AI_RE.test(h.title))
     .map((h) => {
       const title = h.title.replace(/^Show HN:\s*/i, '');
       const name = title.split(/\s[–—-]\s|:\s|,\s/)[0].trim().slice(0, 60);
