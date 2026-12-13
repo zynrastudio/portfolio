@@ -11,8 +11,8 @@ export async function GET() {
     .map(
       (a) => `    <item>
       <title>${esc(a.title)}</title>
-      <link>${esc(`${siteConfig.url}/notes/${a.slug}`)}</link>
-      <guid>${esc(`${siteConfig.url}/notes/${a.slug}`)}</guid>
+      <link>${esc(`${siteConfig.url}/insights/${a.slug}`)}</link>
+      <guid isPermaLink="false">${esc(`${siteConfig.url}/notes/${a.slug}`)}</guid>
       <pubDate>${new Date(a.date).toUTCString()}</pubDate>
       <description>${esc(a.summary)}</description>
     </item>`,
@@ -21,8 +21,8 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>${esc(siteConfig.name)} Notes</title>
-    <link>${siteConfig.url}/notes</link>
+    <title>${esc(siteConfig.name)} Insights</title>
+    <link>${siteConfig.url}/insights</link>
     <description>${esc(siteConfig.description)}</description>
 ${items}
   </channel>

@@ -60,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     },
     {
-      url: `${baseUrl}/notes`,
+      url: `${baseUrl}/insights`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.8,
@@ -83,7 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articles = await getArticles();
   const noteRoutes: MetadataRoute.Sitemap = articles.map((a) => ({
-    url: `${baseUrl}/notes/${a.slug}`,
+    url: `${baseUrl}/insights/${a.slug}`,
     lastModified: a.updated,
     changeFrequency: 'monthly' as const,
     priority: 0.7,

@@ -106,10 +106,10 @@ export default async function AboutPage() {
 
               {note && (
                 <Link
-                  href={`/notes/${note.slug}`}
+                  href={`/insights/${note.slug}`}
                   className="z-in z-cut group mt-12 block bg-ink-1 p-6 transition-colors duration-300 hover:bg-ink-2 lg:p-8"
                 >
-                  <p className="z-label">Featured note · {formatDate(note.date)}</p>
+                  <p className="z-label">Featured insight · {formatDate(note.date)}</p>
                   <h3 className="mt-6 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{note.title}</h3>
                   <p className="mt-3 max-w-lg leading-relaxed text-text-2">{note.summary}</p>
                   <p className="z-label mt-8 !text-text-1">

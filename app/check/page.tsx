@@ -110,7 +110,7 @@ export default async function CheckPage() {
           {guide && (
             <p className="mt-10 max-w-2xl leading-relaxed text-text-2">
               How to fix each one:{' '}
-              <a href={`/notes/${guide.slug}`} className="text-text-1 underline hover:text-volt">{guide.title}</a>.
+              <a href={`/insights/${guide.slug}`} className="text-text-1 underline hover:text-volt">{guide.title}</a>.
             </p>
           )}
           <p className="mt-6 max-w-2xl leading-relaxed text-text-2">

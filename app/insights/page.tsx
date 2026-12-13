@@ -13,28 +13,28 @@ import { formatDate, jsonLd } from '@/lib/utils';
 export const revalidate = 900;
 
 export const metadata: Metadata = generateMetadata({
-  title: 'Notes',
-  description: 'Field notes from Zynra Studio on shipping AI products: design, engineering, activation and AI search visibility.',
-  path: '/notes',
-  keywords: ['AI product notes', 'AI startup blog', 'GEO', 'AI UX', 'product engineering'],
+  title: 'Insights',
+  description: 'Insights from Zynra Studio on shipping AI products: design, engineering, activation and AI search visibility.',
+  path: '/insights',
+  keywords: ['AI product insights', 'AI startup blog', 'GEO', 'AI UX', 'product engineering'],
 });
 
-export default async function NotesPage() {
+export default async function InsightsPage() {
   const articles = await getArticles();
   const breadcrumb = generateBreadcrumbSchema([
     { name: 'Home', url: siteConfig.url },
-    { name: 'Notes', url: `${siteConfig.url}/notes` },
+    { name: 'Insights', url: `${siteConfig.url}/insights` },
   ]);
   const blog = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: `${siteConfig.name} Notes`,
-    url: `${siteConfig.url}/notes`,
+    name: `${siteConfig.name} Insights`,
+    url: `${siteConfig.url}/insights`,
     publisher: { '@id': `${siteConfig.url}/#organization` },
     blogPost: articles.map((a) => ({
       '@type': 'BlogPosting',
       headline: a.title,
-      url: `${siteConfig.url}/notes/${a.slug}`,
+      url: `${siteConfig.url}/insights/${a.slug}`,
       datePublished: a.date,
     })),
   };
@@ -45,18 +45,18 @@ export default async function NotesPage() {
       <Header />
       <main className="min-h-screen bg-ink-0 pt-32">
         <div className="z-wrap">
-          <p className="z-label">Notes</p>
+          <p className="z-label">Insights</p>
           <h1 className="z-display mt-6 max-w-4xl text-[clamp(44px,6vw,88px)] text-text-1">
             What we learn shipping AI products<Slash />
           </h1>
           <ZRule className="mb-4 mt-16" />
           {articles.length === 0 ? (
-            <p className="py-24 text-text-2">First notes are on the way.</p>
+            <p className="py-24 text-text-2">First insights are on the way.</p>
           ) : (
             <ul>
               {articles.map((a) => (
                 <li key={a.id} className="border-b border-line">
-                  <Link href={`/notes/${a.slug}`} className="group grid gap-3 py-8 lg:grid-cols-12 lg:items-baseline">
+                  <Link href={`/insights/${a.slug}`} className="group grid gap-3 py-8 lg:grid-cols-12 lg:items-baseline">
                     <time dateTime={a.date} className="z-label lg:col-span-2">
                       {formatDate(a.date)}
                     </time>

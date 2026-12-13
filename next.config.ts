@@ -13,7 +13,11 @@ const nextConfig: NextConfig = {
   // Optimize production builds
   poweredByHeader: false,
   async redirects() {
-    return [{ source: '/projects/project-sync', destination: '/projects', permanent: true }];
+    return [
+      { source: '/projects/project-sync', destination: '/projects', permanent: true },
+      { source: '/notes', destination: '/insights', permanent: true },
+      { source: '/notes/:path*', destination: '/insights/:path*', permanent: true },
+    ];
   },
   // Bundle optimization
   compiler: {
