@@ -31,7 +31,7 @@ async function assertPublicUrl(url: URL) {
 }
 
 async function readCapped(res: Response) {
-  if (!res.body) return '';
+  if (!res.body) return { text: '', truncated: false };
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -42,7 +42,8 @@ async function readCapped(res: Response) {
     size += value.byteLength;
   }
   await reader.cancel().catch(() => {});
-  return new TextDecoder().decode(Buffer.concat(chunks).subarray(0, MAX_BYTES));
+  const text = new TextDecoder().decode(Buffer.concat(chunks).subarray(0, MAX_BYTES));
+  return { text, truncated: size >= MAX_BYTES };
 }
 
 // Fetches untrusted public URLs: only public addresses, redirects re-checked hop by hop, body capped at 2 MB.
@@ -63,7 +64,7 @@ export async function fetchText(url: string, timeoutMs = 12000, headers: Record<
       current = new URL(location, current);
       continue;
     }
-    return { res, url: current.toString(), text: await readCapped(res) };
+    return { res, url: current.toString(), ...(await readCapped(res)) };
   }
   throw new Error(`Too many redirects for ${url}`);
 }

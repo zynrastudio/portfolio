@@ -49,11 +49,13 @@ export async function checkSite(website: string): Promise<SiteCheck> {
   const start = Date.now();
   let html: string;
   let finalUrl: string;
+  let truncated: boolean;
   try {
-    const { res, url, text } = await fetchText(website, 15000, { accept: 'text/html' });
+    const { res, url, text, truncated: cut } = await fetchText(website, 15000, { accept: 'text/html' });
     if (!res.ok || !/<html|<head|<body/i.test(text)) return { ok: false, gaps: [], excerpt: '' };
     html = text;
     finalUrl = url;
+    truncated = cut;
   } catch {
     return { ok: false, gaps: [], excerpt: '' };
   }
@@ -75,7 +77,7 @@ export async function checkSite(website: string): Promise<SiteCheck> {
   if (loadMs > 3000) gaps.push('Slow site');
   if (!/<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(head)) gaps.push('No meta description');
   if (!/<meta[^>]+property=["']og:image["']/i.test(head)) gaps.push('No social preview');
-  if (!/application\/ld\+json/i.test(html)) gaps.push('No schema');
+  if (!truncated && !/application\/ld\+json/i.test(html)) gaps.push('No schema');
   if (!llms || /<html/i.test(llms)) gaps.push('No llms.txt');
   if (robots && blocksAiCrawlers(robots)) gaps.push('Blocks AI crawlers');
   if (!(sitemap && /<(urlset|sitemapindex)/i.test(sitemap)) && !/^\s*sitemap:/im.test(robots ?? '')) gaps.push('No sitemap');
