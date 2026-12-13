@@ -16,6 +16,7 @@ export const metadata: Metadata = generatePageMetadata({
   description:
     'Paste your URL and get a free launch-readiness score in seconds: speed, metadata, structured data, llms.txt, AI-crawler access and sitemap. Built by Zynra Studio for AI founders.',
   path: '/check',
+  image: `${siteConfig.url}/check/opengraph-image`,
   keywords: ['launch readiness check', 'AI SEO checker', 'llms.txt checker', 'GEO audit', 'AI crawler check', 'free website audit'],
 });
 
