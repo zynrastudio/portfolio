@@ -38,13 +38,19 @@ export async function collectCandidates(log: (msg: string) => void) {
       notes.push(`${names[i]} failed: ${String(r.reason).slice(0, 120)}`);
     }
   });
-  const seen = new Set<string>();
-  const unique = all.filter((c) => {
+  // Keep the first (freshest) candidate per company, but fill in facts a later source knows, like YC's country and team size.
+  const byKey = new Map<string, Candidate>();
+  for (const c of all) {
     const key = domainOf(c.website) ?? c.company.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+    const kept = byKey.get(key);
+    if (!kept) byKey.set(key, { ...c });
+    else {
+      kept.country ||= c.country;
+      kept.teamSize ??= c.teamSize;
+      kept.description ||= c.description;
+    }
+  }
+  const unique = [...byKey.values()];
   // Strongest timing signals first; shuffle the slower-moving lists so each run reviews different companies.
   const shuffled = (source: Candidate['source']) =>
     unique.filter((c) => c.source === source).sort(() => Math.random() - 0.5);
