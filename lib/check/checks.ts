@@ -29,7 +29,7 @@ export const CHECKS: CheckDef[] = [
     label: 'Structured data',
     weight: 15,
     pass: 'Your homepage has schema.org structured data.',
-    fail: 'No schema.org structured data, so search engines and AI answers have to guess what you are.',
+    fail: 'No schema.org structured data, so search engines have to infer who you are and what your product does.',
   },
   {
     gap: 'No meta description',
