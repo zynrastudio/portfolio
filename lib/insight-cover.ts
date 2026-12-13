@@ -9,21 +9,29 @@ function hash(input: string) {
   return h;
 }
 
-/** Each tag gets its own position for the highlighted part of the tick field. */
-export function coverHotspot(tag: string) {
-  const spots = [
-    { x: 16, y: 4 },
-    { x: 19, y: 9 },
-    { x: 11, y: 3 },
-    { x: 14, y: 11 },
-    { x: 20, y: 2 },
-  ];
-  return spots[hash(tag.toLowerCase()) % spots.length];
+export type CoverPattern = 'ticks' | 'dots' | 'crosses' | 'dashes';
+export type CoverStyle = { accent: string; rgb: string; pattern: CoverPattern; spot: { x: number; y: number } };
+
+const styles: CoverStyle[] = [
+  { accent: '#d4ff3f', rgb: '212,255,63', pattern: 'ticks', spot: { x: 16, y: 4 } },
+  { accent: '#6fe3ff', rgb: '111,227,255', pattern: 'dots', spot: { x: 18, y: 9 } },
+  { accent: '#ffb547', rgb: '255,181,71', pattern: 'crosses', spot: { x: 12, y: 4 } },
+  { accent: '#b9a3ff', rgb: '185,163,255', pattern: 'dashes', spot: { x: 15, y: 10 } },
+  { accent: '#ff8a6b', rgb: '255,138,107', pattern: 'ticks', spot: { x: 20, y: 3 } },
+  { accent: '#7dffb0', rgb: '125,255,176', pattern: 'dots', spot: { x: 13, y: 8 } },
+];
+
+const tagStyles: Record<string, number> = { geo: 0, ai: 1, studio: 2 };
+
+/** Same tag, same accent and pattern; unknown tags fall back to a stable pick. */
+export function coverStyle(tag: string): CoverStyle {
+  const key = tag.toLowerCase();
+  return styles[tagStyles[key] ?? hash(key) % styles.length];
 }
 
 /** Generated cover path, versioned by title and tag so updated covers bypass caches. */
 export function generatedCoverPath(article: Pick<Article, 'slug' | 'title' | 'tags'>) {
-  return `/insights/${article.slug}/cover?v=${hash(`${article.title}|${mainTag(article)}`).toString(36)}`;
+  return `/insights/${article.slug}/cover?v=${hash(`${article.title}|${mainTag(article)}|2`).toString(36)}`;
 }
 
 export function coverUrl(article: Pick<Article, 'slug' | 'title' | 'tags' | 'cover'>) {

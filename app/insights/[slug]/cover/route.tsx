@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { getArticle, getArticles } from '@/lib/notion-articles';
-import { coverHotspot, mainTag } from '@/lib/insight-cover';
+import { coverStyle, mainTag, type CoverPattern } from '@/lib/insight-cover';
 
 export const revalidate = 900;
 
@@ -19,6 +19,28 @@ function titleSize(title: string) {
   return 58;
 }
 
+function Mark({ pattern, cx, cy, k, color }: { pattern: CoverPattern; cx: number; cy: number; k: number; color: string }) {
+  const line = (w: number, h: number, rotate = 0) => (
+    <div style={{ position: 'absolute', left: cx - w / 2, top: cy - h / 2, width: w, height: h, background: color, transform: `rotate(${rotate}deg)` }} />
+  );
+  if (pattern === 'dots') {
+    const d = 3 + k * 5;
+    return <div style={{ position: 'absolute', left: cx - d / 2, top: cy - d / 2, width: d, height: d, borderRadius: d, background: color }} />;
+  }
+  if (pattern === 'crosses') {
+    const w = 8 + k * 8;
+    const h = 1.5 + k * 1.2;
+    return (
+      <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0 }}>
+        {line(w, h)}
+        {line(h, w)}
+      </div>
+    );
+  }
+  if (pattern === 'dashes') return line(10 + k * 12, 1.5 + k * 1.2);
+  return line(12 + k * 10, 1.5 + k * 1.2, -36.87);
+}
+
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const article = await getArticle(slug);
@@ -30,25 +52,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   ]);
 
   const tag = mainTag(article);
-  const spot = coverHotspot(tag);
-  const ticks = [];
+  const style = coverStyle(tag);
+  const marks = [];
   for (let y = 0; y < 14; y++) {
     for (let x = 0; x < 22; x++) {
-      const k = Math.max(0, 1 - Math.hypot(x - spot.x, y - spot.y) / 7);
-      ticks.push(
-        <div
-          key={`${x}-${y}`}
-          style={{
-            position: 'absolute',
-            left: 560 + x * 28,
-            top: 20 + y * 28,
-            width: 12 + k * 10,
-            height: 1.5 + k * 1.2,
-            background: k > 0.05 ? `rgba(212,255,63,${0.2 + k * 0.8})` : 'rgba(255,255,255,0.1)',
-            transform: 'rotate(-36.87deg)',
-          }}
-        />,
-      );
+      const k = Math.max(0, 1 - Math.hypot(x - style.spot.x, y - style.spot.y) / 7);
+      const color = k > 0.05 ? `rgba(${style.rgb},${0.2 + k * 0.8})` : 'rgba(255,255,255,0.1)';
+      marks.push(<Mark key={`${x}-${y}`} pattern={style.pattern} cx={574 + x * 28} cy={34 + y * 28} k={k} color={color} />);
     }
   }
 
@@ -70,7 +80,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           fontFamily: 'Geist',
         }}
       >
-        {ticks}
+        {marks}
         <div style={{ display: 'flex', alignItems: 'center', fontFamily: 'Geist Mono', fontSize: 20, letterSpacing: 1.6, textTransform: 'uppercase', color: '#a3a3a8' }}>
           <svg width="40" height="40" viewBox="80 80 340 340" style={{ marginRight: 18 }}>
             <rect x="80" y="80" width="340" height="340" rx="72" fill="#1a1a1d" />
@@ -89,7 +99,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
               letterSpacing: 2,
               textTransform: 'uppercase',
               color: '#0b0b0c',
-              background: '#d4ff3f',
+              background: style.accent,
               padding: '8px 14px',
             }}
           >
