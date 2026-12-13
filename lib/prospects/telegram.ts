@@ -28,12 +28,19 @@ export async function postDigest(saved: { prospect: Prospect; url?: string }[], 
     text += `\n${line}`;
   }
 
+  return sendTelegram(`${text}${footer}`);
+}
+
+export async function sendTelegram(html: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return false;
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: `${text}${footer}`,
+      text: html.slice(0, MAX_LENGTH),
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
     }),
@@ -42,3 +49,5 @@ export async function postDigest(saved: { prospect: Prospect; url?: string }[], 
   if (!data.ok) throw new Error(`Telegram: ${data.description}`);
   return true;
 }
+
+export const escapeHtml = escape;

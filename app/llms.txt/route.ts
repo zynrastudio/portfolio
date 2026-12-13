@@ -30,6 +30,7 @@ export async function GET() {
     `- Email: ${siteConfig.links.email}`,
     `- Book a call: ${siteConfig.url}/contact`,
     `- Free AI product audit: ${siteConfig.url}/audit`,
+    `- Free launch-readiness check (instant score for any site): ${siteConfig.url}/check`,
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

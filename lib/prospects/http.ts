@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
+import { isIP, type LookupFunction } from 'node:net';
+import { Agent, fetch as undiciFetch, type Response as UndiciResponse } from 'undici';
 
 export const USER_AGENT =
   'Mozilla/5.0 (compatible; ZynraStudioBot/1.0; +https://zynra.studio/privacy)';
@@ -30,7 +31,25 @@ async function assertPublicUrl(url: URL) {
   if (addresses.some(({ address }) => isPrivateAddress(address))) throw new Error(`Blocked private address for ${host}`);
 }
 
-async function readCapped(res: Response) {
+// Resolves and validates in the same step the socket connects with, so a host can't pass the check and then rebind to a private address.
+const publicLookup: LookupFunction = (hostname, options, callback) => {
+  lookup(hostname, { all: true, family: options.family ?? 0 }).then(
+    (addresses) => {
+      if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
+        callback(Object.assign(new Error(`Blocked private address for ${hostname}`), { code: 'EBLOCKED' }), '', 4);
+      } else if (options.all) {
+        (callback as unknown as (err: null, addresses: { address: string; family: number }[]) => void)(null, addresses);
+      } else {
+        callback(null, addresses[0].address, addresses[0].family);
+      }
+    },
+    (err: NodeJS.ErrnoException) => callback(err, '', 4),
+  );
+};
+
+const publicAgent = new Agent({ connect: { lookup: publicLookup } });
+
+async function readCapped(res: UndiciResponse) {
   if (!res.body) return { text: '', truncated: false };
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -46,17 +65,17 @@ async function readCapped(res: Response) {
   return { text, truncated: size >= MAX_BYTES };
 }
 
-// Fetches untrusted public URLs: only public addresses, redirects re-checked hop by hop, body capped at 2 MB.
+// Fetches untrusted public URLs: only public addresses (pinned at connect time), redirects re-checked hop by hop, body capped at 2 MB.
 export async function fetchText(url: string, timeoutMs = 12000, headers: Record<string, string> = {}) {
   const signal = AbortSignal.timeout(timeoutMs);
   let current = new URL(url);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     await assertPublicUrl(current);
-    const res = await fetch(current, {
+    const res = await undiciFetch(current, {
       headers: { 'user-agent': USER_AGENT, accept: '*/*', ...headers },
       redirect: 'manual',
       signal,
-      cache: 'no-store',
+      dispatcher: publicAgent,
     });
     const location = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && location) {

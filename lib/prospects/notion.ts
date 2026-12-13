@@ -65,6 +65,40 @@ export async function saveProspect(p: Prospect) {
   return 'url' in page ? page.url : undefined;
 }
 
+export interface InboundLead {
+  domain: string;
+  website: string;
+  email: string;
+  name?: string;
+  readiness: number;
+  gaps: string[];
+  report: string;
+}
+
+// People who asked for a report on zynra.studio/check. They contacted us, so they skip the cold-outreach approval rules.
+export async function saveInboundLead(l: InboundLead) {
+  const data_source_id = await source();
+  const page = await notion().pages.create({
+    parent: { type: 'data_source_id', data_source_id },
+    properties: {
+      Company: { title: [{ type: 'text', text: { content: l.domain.slice(0, 200) } }] },
+      Status: select('New'),
+      Channel: select('Email'),
+      Source: select('Check tool'),
+      Signal: text(`Requested the free launch-readiness report on zynra.studio/check. Readiness ${l.readiness}/100.`),
+      Website: url(l.website),
+      Domain: text(l.domain),
+      Founder: text(l.name),
+      Email: { email: l.email },
+      Gaps: { multi_select: l.gaps.map((name) => ({ name })) },
+      Audit: text(l.report),
+      'Source link': url('https://zynra.studio/check'),
+      Found: { date: { start: new Date().toISOString().slice(0, 10) } },
+    },
+  });
+  return 'url' in page ? page.url : undefined;
+}
+
 export interface ApprovedLead {
   pageId: string;
   company: string;

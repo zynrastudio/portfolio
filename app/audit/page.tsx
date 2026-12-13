@@ -49,7 +49,9 @@ export default function AuditPage() {
           <a href="#audit-form" className="z-btn z-btn-primary z-cut-sm">
             Apply for the audit <span aria-hidden="true">/</span>
           </a>
-          <span className="z-label self-center">No generic advice. No fluff.</span>
+          <a href="/check" className="z-btn z-btn-ghost z-cut-sm">
+            Or get an instant score <span aria-hidden="true">/</span>
+          </a>
         </PageHero>
 
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="covers-title">
