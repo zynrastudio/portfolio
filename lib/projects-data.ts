@@ -66,6 +66,74 @@ export const projects: Project[] = [
     ]
   },
   {
+    title: 'LOOMCINE',
+    slug: 'loomcine',
+    year: '2026',
+    status: 'Live',
+    stack: 'Next.js · Supabase · BullMQ',
+    palette: { base: '#0e0b24', a: '#4f46e5', b: '#f5b971' },
+    category: 'AI Video Production',
+    description: 'The cinematic AI studio built for visual continuity. Characters, locations and visual direction stay consistent from the first frame to final export.',
+    fullDescription: 'LOOMCINE is an AI video production workspace for cinematic clips, reusable assets, edited shots and full story-driven productions. We designed and engineered the product end to end: the marketing site, a web studio with Quick Mode, Asset Lab and Studio Mode, an API and queue-based generation workers, a credits ledger and an admin platform.',
+    image: '/image/portfolio/loomcine.png',
+    tags: ['Next.js', 'React', 'TypeScript', 'Supabase', 'BullMQ', 'Redis', 'Cloudflare R2', 'OpenAI', 'Tailwind CSS'],
+    impact: 'Consistent characters across every shot',
+    demoUrl: 'https://app.loomcine.com',
+    codeUrl: '#',
+    client: 'LOOMCINE',
+    date: 'December 2026',
+    role: 'Product Design & Full-Stack Engineering',
+    challenges: [
+      'Keeping characters, locations and style consistent across shots, not just within one clip.',
+      'Running long, expensive video and image generations reliably.',
+      'Making a deep production tool feel simple on day one.'
+    ],
+    solutions: [
+      'A continuity system of locked references and reusable assets that carries across shots and projects.',
+      'An API plus queue-based workers with credit reservation, safe retries and feature flags.',
+      'Four starting points (Quick Mode, Asset Lab, Studio Mode and Edit) in one workspace.'
+    ],
+    results: [
+      'Live in beta at app.loomcine.com.',
+      'Quick clip today, full Studio production tomorrow, in one workspace.',
+      'Credits ledger with reserve, capture and release, so failed jobs are never charged.'
+    ]
+  },
+  {
+    title: 'Krabs AI',
+    slug: 'krabs-ai',
+    year: '2026',
+    status: 'Live',
+    stack: 'Next.js · Supabase · Three.js',
+    palette: { base: '#071a2b', a: '#ff6b4a', b: '#7dd3fc' },
+    category: 'AI Scouting & Freelance',
+    description: 'Let Krabs look for the work. Freelancers tell Krabs what they do, what they want and what isn’t worth their time, and Krabs scouts opportunities made for them.',
+    fullDescription: 'Krabs is an AI scout for freelancers, built in-house at Zynra Studio. We designed and engineered the invite-only intake, the freelancer app, an operator desk for running scouting, a profile normalization engine and opportunity ranking, plus Krabs, the 3D crab mascot who guides onboarding.',
+    image: '/image/portfolio/krabs.png',
+    tags: ['Next.js', 'React', 'TypeScript', 'Supabase', 'Three.js', 'Motion', 'Tailwind CSS'],
+    impact: 'Invite-only beta live',
+    demoUrl: 'https://krabs.zynra.studio',
+    codeUrl: '#',
+    client: 'Zynra Studio (in-house)',
+    date: 'December 2026',
+    role: 'Product, Design & Engineering',
+    challenges: [
+      'Collecting a rich freelancer profile without it feeling like a form.',
+      'Turning messy job posts into structured, comparable opportunities.',
+      'Running early scouting by hand without losing control of quality.'
+    ],
+    solutions: [
+      'A conversational, invite-only intake guided by the Krabs mascot, with CV upload and AI assist.',
+      'A normalization engine and shared skills taxonomy that map profiles and opportunities, then rank matches.',
+      'An operator desk to invite freelancers, review profiles and run scouting.'
+    ],
+    results: [
+      'Live in invite-only beta at krabs.zynra.studio.',
+      'Profiles, opportunities and rankings share one data contract.',
+      'Subscription billing built in from day one.'
+    ]
+  },
+  {
     title: 'Esplit',
     slug: 'esplit',
     year: '2025',
@@ -131,39 +199,6 @@ export const projects: Project[] = [
       'Successfully launched in the Sydney market with rapid partner onboarding.',
       'High user satisfaction ratings for both seekers and partners.',
       'Scalable architecture ready for nationwide expansion.'
-    ]
-  },
-  {
-    title: 'Project Sync',
-    slug: 'project-sync',
-    year: '2026',
-    status: 'In build',
-    stack: 'Next.js · TypeScript · WebSockets',
-    palette: { base: '#06231f', a: '#14b8a6', b: '#a7f3d0' },
-    category: 'Productivity & SaaS',
-    description: 'A modern task management platform designed for teams that value simplicity and efficiency. Smart workflows, real-time collaboration, and intuitive design.',
-    fullDescription: 'Project Sync is a next-generation task management platform currently under active development. We are crafting an elegant UI/UX experience and building a powerful web application that streamlines team collaboration. The platform focuses on reducing friction in project management with smart workflows, real-time updates, and an intuitive interface that teams actually enjoy using.',
-    tags: ['Next.js', 'TypeScript', 'Figma', 'Tailwind CSS', 'WebSockets', 'PostgreSQL'],
-    impact: 'Simplifying Team Collaboration',
-    demoUrl: '#',
-    codeUrl: '#',
-    client: 'Project Sync',
-    date: 'In Development',
-    role: 'UI/UX Design & Web Development',
-    challenges: [
-      'Creating an intuitive interface that works for both novice and power users.',
-      'Implementing real-time collaboration without overwhelming complexity.',
-      'Designing a flexible system that adapts to different team workflows.'
-    ],
-    solutions: [
-      'Developed a clean, minimalist UI with progressive disclosure of advanced features.',
-      'Implemented WebSocket-based real-time sync with optimistic UI updates.',
-      'Created customizable workflow templates while maintaining simplicity.'
-    ],
-    results: [
-      'Currently in active development with positive early feedback.',
-      'Designed for scalability from small teams to enterprise organizations.',
-      'Focus on performance and user experience at every level.'
     ]
   },
 ];

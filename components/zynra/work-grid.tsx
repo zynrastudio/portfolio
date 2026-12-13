@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Project } from '@/lib/projects-data';
 import ProjectArt from './project-art';
 
-const spans = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'];
+const spans = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7', 'lg:col-span-12'];
 
 export default function WorkGrid({ projects }: { projects: Project[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -75,7 +75,8 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             }}
             onClick={(e) => onCardClick(e, i)}
             aria-haspopup="dialog"
-            className={`group block self-start outline-none ${spans[i % spans.length]}`}
+            style={{ '--i': i % 2 } as CSSProperties}
+            className={`z-in group block self-start outline-none ${spans[i % spans.length]}`}
           >
             <div className="z-cut relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:h-[520px]">
               <ProjectArt palette={project.palette} seed={i} className="transition-transform duration-700 ease-[var(--z-ease)] group-hover:scale-[1.04]" />
@@ -115,9 +116,9 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
         {...(!p && { inert: true })}
       >
         {p && open !== null && (
-          <article>
+          <article key={open}>
             <div className="relative h-[220px] sm:h-[280px]">
-              <ProjectArt palette={p.palette} seed={open} />
+              <ProjectArt palette={p.palette} seed={open} live />
               <button
                 type="button"
                 onClick={close}
@@ -127,7 +128,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 ✕
               </button>
             </div>
-            <div className="px-6 py-10 sm:px-10">
+            <div className="z-stagger px-6 py-10 sm:px-10">
               <p className="z-label">
                 0{open + 1} · {p.category} · {p.year}
               </p>
