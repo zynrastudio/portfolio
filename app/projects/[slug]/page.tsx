@@ -62,7 +62,11 @@ export default async function CaseStudyPage({ params }: PageProps) {
     project.description,
     `${siteConfig.url}/projects/${slug}`,
     project.image ? `${siteConfig.url}${project.image}` : undefined,
-    project.status === 'Live' ? new Date(project.date).toISOString() : undefined
+    project.published
+      ? new Date(project.published).toISOString()
+      : project.status === 'Live'
+        ? new Date(project.date).toISOString()
+        : undefined
   );
 
   const breadcrumbSchema = generateBreadcrumbSchema([

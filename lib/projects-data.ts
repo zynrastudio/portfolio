@@ -13,6 +13,8 @@ export interface Project {
   image?: string;
   year: string;
   status: 'Live' | 'Live · Ongoing' | 'In build';
+  /** ISO date the case study was published, for projects without a completion date. */
+  published?: string;
   stack: string;
   palette: ProjectPalette;
   videoUrl?: string;
@@ -82,6 +84,7 @@ export const projects: Project[] = [
     codeUrl: '#',
     client: 'LOOMCINE',
     date: 'Ongoing',
+    published: '2026-12-13',
     role: 'Product Design & Full-Stack Engineering',
     challenges: [
       'Keeping characters, locations and style consistent across shots, not just within one clip.',
@@ -116,6 +119,7 @@ export const projects: Project[] = [
     codeUrl: '#',
     client: 'Zynra Studio (in-house)',
     date: 'Ongoing',
+    published: '2026-12-13',
     role: 'Product, Design & Engineering',
     challenges: [
       'Collecting a rich freelancer profile without it feeling like a form.',
