@@ -118,7 +118,7 @@ export default function AuditForm() {
         <Label>What stage are you at? <span className="text-white/40">*</span></Label>
         <Select
           value={stageValue}
-          onValueChange={(v) => setValue("stage", v as AuditFormData["stage"])}
+          onValueChange={(v) => setValue("stage", v as AuditFormData["stage"], { shouldValidate: true })}
           disabled={isSubmitting}
         >
           <SelectTrigger id="audit-stage">
@@ -168,7 +168,7 @@ export default function AuditForm() {
         <Label>Timeline for improvement? <span className="text-white/40">*</span></Label>
         <Select
           value={timelineValue}
-          onValueChange={(v) => setValue("timeline", v as AuditFormData["timeline"])}
+          onValueChange={(v) => setValue("timeline", v as AuditFormData["timeline"], { shouldValidate: true })}
           disabled={isSubmitting}
         >
           <SelectTrigger id="audit-timeline">
@@ -187,7 +187,7 @@ export default function AuditForm() {
         <Label>Are you open to investing in improving your product if we identify clear opportunities? <span className="text-white/40">*</span></Label>
         <Select
           value={investingValue}
-          onValueChange={(v) => setValue("investingIntent", v as AuditFormData["investingIntent"])}
+          onValueChange={(v) => setValue("investingIntent", v as AuditFormData["investingIntent"], { shouldValidate: true })}
           disabled={isSubmitting}
         >
           <SelectTrigger id="audit-investing">

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import CalEmbedLazy from './cal-embed-lazy';
 
 const expect = [
-  { title: '30 minutes, on video', detail: 'Pick any slot that suits your time zone.' },
+  { title: 'A short video call', detail: 'Pick any slot that suits your time zone.' },
   { title: 'Your product and goals', detail: 'Where you are, what’s blocking you, what “launched” looks like.' },
   { title: 'A straight answer', detail: 'Whether we’re a fit, and the next step either way. No pitch.' },
 ];

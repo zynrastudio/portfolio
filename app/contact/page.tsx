@@ -30,7 +30,7 @@ export default function ContactPage() {
         <PageHero
           label="Book a call"
           title="Let’s talk about your product"
-          intro="A 30-minute call to understand where you are and whether we’re a fit. No pitch."
+          intro="A short video call to understand where you are and whether we’re a fit. No pitch."
         />
         <ContactSection />
       </main>
