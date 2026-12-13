@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/ui/header';
@@ -8,6 +9,7 @@ import NotionBlocks from '@/components/zynra/notion-blocks';
 import { generateMetadata as pageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
 import { getArticle, getArticleBlocks, getArticles } from '@/lib/notion-articles';
+import { coverSrc, coverUrl } from '@/lib/insight-cover';
 import { siteConfig } from '@/lib/seo-config';
 import { formatDate, jsonLd } from '@/lib/utils';
 
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: article.title,
     description: article.summary,
     path: `/insights/${slug}`,
-    image: article.cover,
+    image: coverUrl(article),
     keywords: article.tags,
   });
   return {
@@ -58,7 +60,7 @@ export default async function NotePage({ params }: PageProps) {
       datePublished: article.date,
       dateModified: article.updated,
       keywords: article.tags.join(', '),
-      ...(article.cover && { image: article.cover }),
+      image: coverUrl(article),
       author: { '@type': article.author === siteConfig.name ? 'Organization' : 'Person', name: article.author },
       publisher: { '@id': `${siteConfig.url}/#organization` },
     },
@@ -87,6 +89,15 @@ export default async function NotePage({ params }: PageProps) {
             {article.summary && <p className="mt-8 max-w-2xl text-xl leading-relaxed text-text-2">{article.summary}</p>}
             <p className="z-label mt-8">By {article.author}</p>
           </header>
+          <Image
+            src={coverSrc(article)}
+            alt={article.title}
+            width={1200}
+            height={630}
+            priority
+            unoptimized
+            className="z-cut mt-14 h-auto w-full max-w-5xl border border-line"
+          />
           <ZRule className="my-14" />
           <div className="z-prose mx-auto max-w-[68ch]">
             <NotionBlocks blocks={blocks} />

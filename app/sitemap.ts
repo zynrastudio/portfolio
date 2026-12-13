@@ -3,6 +3,7 @@ import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
 import { serviceOffers } from '@/lib/services-data';
 import { getArticles } from '@/lib/notion-articles';
+import { coverUrl } from '@/lib/insight-cover';
 
 export const revalidate = 900;
 
@@ -87,6 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const noteRoutes: MetadataRoute.Sitemap = articles.map((a) => ({
     url: `${baseUrl}/insights/${a.slug}`,
     lastModified: a.updated,
+    images: [coverUrl(a)],
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));

@@ -59,10 +59,11 @@ function toArticle(page: PageObjectResponse): Article | null {
   const titleText = title?.type === 'title' ? plain(title.title).trim() : '';
   if (!slugText || !titleText) return null;
 
+  // Notion-hosted files expire after about an hour, so only external links can override the generated cover.
   let coverUrl: string | undefined;
   const file = cover?.type === 'files' ? cover.files[0] : undefined;
-  if (file) coverUrl = file.type === 'external' ? file.external.url : file.file.url;
-  else if (page.cover) coverUrl = page.cover.type === 'external' ? page.cover.external.url : page.cover.file.url;
+  if (file?.type === 'external') coverUrl = file.external.url;
+  else if (page.cover?.type === 'external') coverUrl = page.cover.external.url;
 
   return {
     id: page.id,
