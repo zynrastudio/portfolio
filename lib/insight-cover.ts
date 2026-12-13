@@ -26,7 +26,7 @@ const tagStyles: Record<string, number> = { geo: 0, ai: 1, studio: 2 };
 /** Same tag, same accent and pattern; unknown tags fall back to a stable pick. */
 export function coverStyle(tag: string): CoverStyle {
   const key = tag.toLowerCase();
-  return styles[tagStyles[key] ?? hash(key) % styles.length];
+  return styles[Object.hasOwn(tagStyles, key) ? tagStyles[key] : hash(key) % styles.length];
 }
 
 /** Generated cover path, versioned by title and tag so updated covers bypass caches. */
