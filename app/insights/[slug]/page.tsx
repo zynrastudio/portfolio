@@ -6,6 +6,7 @@ import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import ZRule from '@/components/zynra/z-rule';
 import NotionBlocks from '@/components/zynra/notion-blocks';
+import ShareButtons from '@/components/zynra/share-buttons';
 import { generateMetadata as pageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
 import { getArticle, getArticleBlocks, getArticles } from '@/lib/notion-articles';
@@ -48,6 +49,7 @@ export default async function NotePage({ params }: PageProps) {
   if (!article) notFound();
   const blocks = await getArticleBlocks(article.id);
   const url = `${siteConfig.url}/insights/${slug}`;
+  const shareText = `${article.title} via @zynrastudio`;
 
   const schema = [
     {
@@ -87,7 +89,10 @@ export default async function NotePage({ params }: PageProps) {
             </p>
             <h1 className="z-display mt-6 text-[clamp(40px,5.4vw,80px)] text-text-1">{article.title}</h1>
             {article.summary && <p className="mt-8 max-w-2xl text-xl leading-relaxed text-text-2">{article.summary}</p>}
-            <p className="z-label mt-8">By {article.author}</p>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <p className="z-label">By {article.author}</p>
+              <ShareButtons url={url} text={shareText} />
+            </div>
           </header>
           <Image
             src={coverSrc(article)}
@@ -103,6 +108,10 @@ export default async function NotePage({ params }: PageProps) {
             <NotionBlocks blocks={blocks} />
           </div>
           <div className="mx-auto max-w-[68ch] pb-24">
+            <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+              <p className="z-label">Share this insight</p>
+              <ShareButtons url={url} text={shareText} />
+            </div>
             <aside className="z-cut mt-16 bg-ink-1 p-6">
               <p className="z-label">Free tool</p>
               <p className="mt-3 text-lg text-text-1">Is your AI product launch-ready?</p>
