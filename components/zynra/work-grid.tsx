@@ -21,7 +21,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   }, []);
 
   const show = (i: number) => {
-    lastOpened.current = i;
+    if (open === null) lastOpened.current = i;
     setOpen(i);
   };
 
