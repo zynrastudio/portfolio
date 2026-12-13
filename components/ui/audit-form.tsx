@@ -76,8 +76,8 @@ export default function AuditForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 lg:p-10 text-center backdrop-blur-sm">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-white/80 mb-6" />
+      <div className="py-8 text-center">
+        <CheckCircle2 className="mx-auto mb-6 h-12 w-12 text-volt" />
         <p className="text-xl font-light text-white sm:text-2xl">
           Thanks — we&apos;re reviewing your product.
         </p>
@@ -89,7 +89,7 @@ export default function AuditForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl mx-auto">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="grid gap-2">
         <Label htmlFor="audit-email">Email <span className="text-white/40">*</span></Label>
         <Input
@@ -135,7 +135,7 @@ export default function AuditForm() {
 
       <div className="grid gap-2">
         <Label>What type of product is this? <span className="text-white/40">*</span></Label>
-        <div className="flex flex-wrap gap-4 rounded-md border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+        <div className="flex flex-wrap gap-4 border border-line-strong bg-ink-0 p-4">
           {productTypeOptions.map((o) => (
             <label key={o.value} className="flex items-center gap-2 cursor-pointer text-sm font-light text-white/90">
               <input
@@ -143,7 +143,7 @@ export default function AuditForm() {
                 checked={productTypeValue.includes(o.value)}
                 onChange={() => toggleProductType(o.value)}
                 disabled={isSubmitting}
-                className="h-4 w-4 rounded border-white/20 bg-white/5 text-white focus:ring-white/20"
+                className="h-4 w-4 accent-[#d4ff3f]"
               />
               {o.label}
             </label>
@@ -220,7 +220,7 @@ export default function AuditForm() {
         type="submit"
         disabled={isSubmitting}
         className={cn(
-          "w-full rounded-2xl bg-white text-black font-light hover:bg-white/90 h-12",
+          "z-btn z-btn-primary z-cut-sm h-12 w-full justify-center rounded-none",
           "disabled:opacity-50 disabled:cursor-not-allowed"
         )}
       >

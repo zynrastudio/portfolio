@@ -5,6 +5,7 @@ import type { BlockObjectResponse, PageObjectResponse, RichTextItemResponse } fr
  * Articles CMS backed by a Notion database.
  * Expected properties: Title (title), Slug (rich text), Summary (rich text), Published (checkbox),
  * Date (date), Tags (multi-select), Author (rich text), Cover (files, optional).
+ * Defaults to the "Zynra Notes" database; NOTION_ARTICLES_API_KEY must be an integration connected to it.
  */
 
 export interface Article {
@@ -21,8 +22,8 @@ export interface Article {
 
 export type NotionBlock = BlockObjectResponse & { children?: NotionBlock[] };
 
-const databaseId = process.env.NOTION_ARTICLES_DATABASE_ID;
-const apiKey = process.env.NOTION_API_KEY;
+const databaseId = process.env.NOTION_ARTICLES_DATABASE_ID || '435f62266c44816eafa9e82c6887cc81';
+const apiKey = process.env.NOTION_ARTICLES_API_KEY || process.env.NOTION_API_KEY;
 
 export const articlesEnabled = Boolean(databaseId && apiKey);
 
