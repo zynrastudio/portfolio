@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
@@ -7,6 +8,7 @@ import Slash from '@/components/zynra/slash';
 import { generateMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
 import { getArticles } from '@/lib/notion-articles';
+import { coverSrc, coverUrl } from '@/lib/insight-cover';
 import { siteConfig } from '@/lib/seo-config';
 import { formatDate, jsonLd } from '@/lib/utils';
 
@@ -36,6 +38,7 @@ export default async function InsightsPage() {
       headline: a.title,
       url: `${siteConfig.url}/insights/${a.slug}`,
       datePublished: a.date,
+      image: coverUrl(a),
     })),
   };
 
@@ -56,12 +59,23 @@ export default async function InsightsPage() {
             <ul>
               {articles.map((a) => (
                 <li key={a.id} className="border-b border-line">
-                  <Link href={`/insights/${a.slug}`} className="group grid gap-3 py-8 lg:grid-cols-12 lg:items-baseline">
-                    <time dateTime={a.date} className="z-label lg:col-span-2">
-                      {formatDate(a.date)}
-                    </time>
-                    <h2 className="text-2xl font-medium tracking-[-0.02em] text-text-1 transition-colors group-hover:text-volt lg:col-span-6">{a.title}</h2>
-                    <p className="text-sm leading-relaxed text-text-2 lg:col-span-3">{a.summary}</p>
+                  <Link href={`/insights/${a.slug}`} className="group grid gap-5 py-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+                    <Image
+                      src={coverSrc(a)}
+                      alt={a.title}
+                      width={1200}
+                      height={630}
+                      unoptimized
+                      loading="lazy"
+                      className="z-cut h-auto w-full border border-line transition-opacity group-hover:opacity-90 lg:col-span-4"
+                    />
+                    <div className="lg:col-span-7">
+                      <time dateTime={a.date} className="z-label">
+                        {formatDate(a.date)}
+                      </time>
+                      <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-text-1 transition-colors group-hover:text-volt">{a.title}</h2>
+                      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-2">{a.summary}</p>
+                    </div>
                     <span className="z-label hidden justify-self-end group-hover:text-volt lg:col-span-1 lg:block">Read</span>
                   </Link>
                 </li>
