@@ -20,7 +20,7 @@ export const siteConfig = {
     'answer engine optimization',
   ],
   links: {
-    twitter: 'https://twitter.com/zynrastudio',
+    twitter: 'https://x.com/zynrastudio',
     github: 'https://github.com/zynrastudio',
     linkedin: 'https://linkedin.com/company/zynrastudio',
     email: 'hi@zynra.studio',

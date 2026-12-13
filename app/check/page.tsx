@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
@@ -115,7 +116,7 @@ export default async function CheckPage() {
           )}
           <p className="mt-6 max-w-2xl leading-relaxed text-text-2">
             Want a human look at onboarding, product clarity and AI-search visibility too?{' '}
-            <a href="/audit" className="text-text-1 underline hover:text-volt">Apply for the free video audit</a> or{' '}
+            <Link href="/services/launch-readiness-audit" className="text-text-1 underline hover:text-volt">Get the $490 launch-readiness audit</Link> or{' '}
             <a href="/contact" className="text-text-1 underline hover:text-volt">book a call</a>.
           </p>
         </section>

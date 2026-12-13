@@ -6,7 +6,7 @@ import ZField from './z-field';
 export default function CtaBand({
   label = 'Start',
   title = 'Have a product to ship',
-  secondary = { href: '/audit', label: 'Free AI product audit' },
+  secondary = { href: '/services/launch-readiness-audit', label: 'Launch-readiness audit' },
 }: {
   label?: string;
   title?: ReactNode;

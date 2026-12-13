@@ -33,7 +33,7 @@ export async function GET() {
     '## Contact',
     `- Email: ${siteConfig.links.email}`,
     `- Book a call: ${siteConfig.url}/contact`,
-    `- Free AI product audit: ${siteConfig.url}/audit`,
+    `- Launch-readiness audit ($490, 48 hours): ${siteConfig.url}/services/launch-readiness-audit`,
     `- Free launch-readiness check (instant score for any site): ${siteConfig.url}/check`,
     '',
   ];
