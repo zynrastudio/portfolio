@@ -7,7 +7,7 @@
  */
 import { findContactEmail } from '../lib/prospects/contacts';
 import { checkSite } from '../lib/prospects/gaps';
-import { mapLimit } from '../lib/prospects/http';
+import { domainOf, mapLimit } from '../lib/prospects/http';
 import { leadsMissingEmail, setLeadEmail } from '../lib/prospects/notion';
 
 const write = process.argv.includes('--write');
@@ -18,6 +18,10 @@ async function main() {
   let found = 0;
   await mapLimit(leads, 4, async (lead) => {
     const site = await checkSite(lead.website);
+    // A saved site that now redirects to another domain may belong to someone else; leave those for a person to check.
+    if (site.finalUrl && domainOf(site.finalUrl) !== domainOf(lead.website)) {
+      return console.log(`- ${lead.company}: redirects to ${domainOf(site.finalUrl)}, skipped`);
+    }
     const contact = site.ok && site.html && site.finalUrl ? await findContactEmail(site.html, site.finalUrl, lead.founder) : undefined;
     if (!contact) return console.log(`- ${lead.company}: none found`);
     found++;
