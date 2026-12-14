@@ -29,7 +29,8 @@ export function channelOf(country: string | undefined): Channel {
 
 // Under PECR, sole traders and ordinary partnerships count as individuals and need consent for cold email,
 // so UK operations leads are kept only when the site shows they are a limited company, LLP or plc.
-const UK_INCORPORATED_RE =
-  /\b(?:ltd|llp|plc)\b|\blimited\b(?!\s+(?:time|edition|offer|availability|spaces?|places?|stock|warranty|access|to|in|by|number|budget|resources))|company (?:registration )?(?:no|number)|registered in (?:england|scotland|wales|northern ireland)/i;
+const UK_INCORPORATED_RE = /\b(?:ltd|llp|plc)\b|company (?:registration )?(?:no|number)|registered in (?:england|scotland|wales|northern ireland)/i;
+// "Limited" only counts as part of a capitalised company name, so "Places are limited" doesn't pass.
+const LIMITED_NAME_RE = /\b[A-Z][\w&'-]* Limited\b/;
 
-export const looksUkIncorporated = (html: string) => UK_INCORPORATED_RE.test(html);
+export const looksUkIncorporated = (html: string) => UK_INCORPORATED_RE.test(html) || LIMITED_NAME_RE.test(html);
