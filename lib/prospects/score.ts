@@ -37,8 +37,12 @@ export function scoreAgentProspect(input: {
   opsHeavy: boolean;
   teamSize?: number;
   founder: string | null;
+  signalAgeDays?: number;
 }) {
   const { ops } = input;
+  // Registry signals: a business certified or registered in the last quarter is still setting up its front office.
+  const age = input.signalAgeDays;
+  const recency = age === undefined ? 0 : age <= 90 ? 10 : age > 270 ? -10 : 0;
   // A careers page can show a stronger signal than the source did, e.g. a YC company with open automation roles.
   const opsRoles = Math.max(input.opsRoleCount ?? 0, ops.jobs.ops.length);
   const sourcePoints = input.source === 'Ops hiring' && opsRoles < 2 ? 25 : SOURCE_POINTS[input.source];
@@ -50,6 +54,7 @@ export function scoreAgentProspect(input: {
       (input.opsHeavy ? 10 : 0) +
       (ops.supportTools.length || ops.helpCentre ? 10 : 0) +
       (ops.manualFlows.length || ops.pdfForms ? 5 : 0) +
-      (input.founder ? 5 : 0),
+      (input.founder ? 5 : 0) +
+      recency,
   );
 }

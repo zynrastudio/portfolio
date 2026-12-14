@@ -99,6 +99,15 @@ export async function fetchJson<T>(url: string, timeoutMs = 15000, headers: Reco
   return JSON.parse(text) as T;
 }
 
+// Job posts often link a careers subdomain (hiring.example.com); the company's own site is the parent domain.
+export function companyOrigin(url: string) {
+  const u = new URL(url);
+  const parent = u.hostname.replace(/^(?:hiring|careers|jobs|apply|join|work)\./i, '');
+  // Keep hosts like jobs.co.uk, where the parent would be a bare country suffix.
+  if (parent !== u.hostname && parent.includes('.') && !/^(?:co|com|org|net|ac|gov)\.[a-z]{2}$/i.test(parent)) u.hostname = parent;
+  return u.origin;
+}
+
 export function domainOf(url: string | undefined) {
   if (!url) return undefined;
   try {

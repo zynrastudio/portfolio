@@ -41,6 +41,8 @@ export interface Candidate {
   teamSize?: number;
   opsRoleCount?: number;
   companyNumber?: string;
+  /** ISO date of a registry event (certification, registration), used to favour recent signals. */
+  signalDate?: string;
 }
 
 export interface SiteCheck {

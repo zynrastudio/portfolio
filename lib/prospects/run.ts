@@ -6,7 +6,7 @@ import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
 import { fromCms, fromCompaniesHouse, fromCqc, fromNppes, isUkCompany } from './registries';
-import { checkOperations, describeOps, looksAiNative } from './ops';
+import { checkOperations, describeOps, looksAiNative, pitchesAi } from './ops';
 import { scoreAgentProspect, scoreProspect } from './score';
 import { postDigest } from './telegram';
 import {
@@ -156,7 +156,7 @@ async function evaluateAgent(
   minScore: number,
 ): Promise<{ prospect?: Prospect; skip?: string }> {
   const finalUrl = site.finalUrl!;
-  if (looksAiNative(site.excerpt)) return { skip: 'already AI-native' };
+  if (looksAiNative(site.excerpt) || pitchesAi(c.description)) return { skip: 'already AI-native' };
   const ops = await checkOperations(site.html ?? '', site.excerpt, finalUrl);
   const draft = await draftAgentOutreach(c, site, ops);
   if (!draft.sameCompany) return { skip: 'website mismatch' };
@@ -172,6 +172,7 @@ async function evaluateAgent(
     opsHeavy: draft.opsHeavy,
     teamSize: c.teamSize,
     founder: draft.founder,
+    signalAgeDays: c.signalDate ? Math.floor((Date.now() - new Date(c.signalDate).getTime()) / 86400000) : undefined,
   });
   if (score < minScore) return { skip: 'low score' };
   const opportunities = (draft.opportunities ?? []).filter(Boolean).slice(0, 3);
@@ -190,7 +191,8 @@ async function evaluateAgent(
       channel: channelOf(country),
       founder: draft.founder,
       gaps: [],
-      score,
+      // A published address means the lead can be approved and sent straight away.
+      score: Math.min(100, score + (contact?.email ? 5 : 0)),
       audit: `${draft.fitReason}\n\nEvidence:\n${describeOps(ops).map((l) => `- ${l}`).join('\n')}`,
       opportunities,
       contactEmail: contact?.email,
