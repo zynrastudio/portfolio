@@ -6,6 +6,15 @@ const OPS_ROLE_RE =
 
 export const isAutomationRole = (title: string) => AUTOMATION_ROLE_RE.test(title);
 
+const ROLE_ALIASES: Record<string, string> = {
+  sdr: 'sales development',
+  bdr: 'business development rep',
+  'business development representative': 'business development rep',
+};
+
 export function opsRoles(text: string) {
-  return [...new Set([...text.matchAll(OPS_ROLE_RE)].map((m) => m[1].toLowerCase()))];
+  return [...new Set([...text.matchAll(OPS_ROLE_RE)].map((m) => {
+    const role = m[1].toLowerCase();
+    return ROLE_ALIASES[role] ?? role;
+  }))];
 }
