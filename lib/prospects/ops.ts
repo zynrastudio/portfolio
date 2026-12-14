@@ -27,7 +27,7 @@ const MANUAL_FLOWS: [string, RegExp][] = [
 
 const AI_ASSISTANT_RE = /\b(ai assistant|ai chat|chat with (our )?ai|ask ai|ai agent|virtual assistant|chatbot)\b/i;
 const HELP_LINK_RE = /href=["'](https?:\/\/(?:help|support|docs|faq)\.[^"']+|[^"']*\/(?:help|support|faq|help-center|helpcenter|hc\/[a-z-]+)\/?)["']/i;
-const CAREERS_LINK_RE = /href=["']((?:[^"'#?]*\/)?(?:careers|jobs|join-us|work-with-us)(?:\.html?)?\/?)["']/i;
+const CAREERS_LINK_RE = /href=["']((?:[^"'#?]*\/)?(careers|jobs|join-us|work-with-us|join)(?:\.html?)?\/?)["']/gi;
 
 type Board = { kind: 'greenhouse' | 'lever' | 'ashby'; token: string; eu?: boolean };
 
@@ -80,7 +80,9 @@ export async function checkJobs(homeHtml: string, pageUrl: string): Promise<Jobs
   const origin = new URL(pageUrl).origin;
   let board = findBoard(homeHtml);
   if (!board) {
-    const careers = homeHtml.match(CAREERS_LINK_RE)?.[1];
+    // A bare "join" link can be a membership signup, so use it only when there is no clearer careers link.
+    const links = [...homeHtml.matchAll(CAREERS_LINK_RE)];
+    const careers = (links.find((m) => m[2].toLowerCase() !== 'join') ?? links[0])?.[1];
     const careersUrl = careers ? new URL(careers, pageUrl) : undefined;
     const sameSite = careersUrl && careersUrl.hostname.replace(/^www\./, '') === new URL(origin).hostname.replace(/^www\./, '');
     const page = sameSite ? await htmlOf(careersUrl.toString()) : null;
