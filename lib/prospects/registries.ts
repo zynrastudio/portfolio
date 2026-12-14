@@ -418,8 +418,9 @@ async function registeredWithCompaniesHouse(company: string, html: string) {
   const text = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;|\u00a0/gi, ' ').replace(/\s+/g, ' ');
   const numbers = [...new Set([...text.matchAll(CH_NUMBER_RE)].map((m) => m[1].toUpperCase().padStart(8, '0')))].slice(0, 2);
   for (const number of numbers) {
-    const co = await fetchJson<ChCompany>(`${CH_API}/company/${number}`, 10000, chHeaders()).catch(() => null);
-    if (co?.company_status === 'active' && CH_COMPANY_TYPES.has(co.company_type)) return true;
+    // The company profile names the type `type`; search results call it `company_type`.
+    const co = await fetchJson<{ company_status?: string; type?: string }>(`${CH_API}/company/${number}`, 10000, chHeaders()).catch(() => null);
+    if (co?.company_status === 'active' && CH_COMPANY_TYPES.has(co.type ?? '')) return true;
   }
   const res = await fetchJson<{ items?: ChCompany[] }>(
     `${CH_API}/search/companies?q=${encodeURIComponent(company)}&items_per_page=10`,
