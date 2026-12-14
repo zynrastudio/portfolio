@@ -18,7 +18,7 @@ export const metadata: Metadata = generatePageMetadata({
 
 const email = siteConfig.links.email;
 const introHref = `mailto:${email}?subject=${encodeURIComponent('Partner introduction')}&body=${encodeURIComponent(
-  'Client name and company:\nTheir email:\nWhat they need help with:\nYour name and firm:\n',
+  'Client name and company:\r\nTheir email:\r\nWhat they need help with:\r\nYour name and firm:\r\n',
 )}`;
 const joinHref = `mailto:${email}?subject=${encodeURIComponent('Becoming a Zynra partner')}`;
 
