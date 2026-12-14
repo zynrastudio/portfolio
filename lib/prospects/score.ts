@@ -13,6 +13,10 @@ const SOURCE_POINTS: Record<Source, number> = {
   'Growth funding': 35,
   'YC non-AI': 25,
   'Form D': 35,
+  CMS: 35,
+  NPPES: 30,
+  CQC: 35,
+  'Companies House': 25,
 };
 
 export function scoreProspect(input: { source: Source; gaps: Gap[]; teamSize?: number; founder: string | null }) {
