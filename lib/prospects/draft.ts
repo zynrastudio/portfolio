@@ -1,5 +1,6 @@
 import { askJson } from './llm';
-import type { Candidate, Draft, SiteCheck } from './types';
+import { describeOps } from './ops';
+import type { AgentDraft, Candidate, Draft, OpsCheck, SiteCheck } from './types';
 
 const SYSTEM = `You research early-stage AI startups for Zynra Studio, a small product studio that designs and builds AI products for pre-seed and seed founders: product design, MVP builds, AI agents, launch sites, and visibility in search and AI answers (SEO, AEO, GEO).
 You write like a thoughtful founder, not a salesperson: plain, specific, short, no hype, no buzzwords, no flattery, no exclamation marks. Never invent facts, metrics or names. Reply with JSON only.`;
@@ -32,6 +33,39 @@ Return JSON:
   return askJson<Draft>(SYSTEM, user);
 }
 
+const AGENT_SYSTEM = `You research companies for Zynra Studio, a small studio that builds AI agents and automations: support triage, lead qualification, inbox and operations work, and document processing, always with a human reviewing anything that matters. Builds take 2 to 3 weeks.
+You write like a thoughtful founder, not a salesperson: plain, specific, short, no hype, no buzzwords, no flattery, no exclamation marks. Never invent facts, metrics, savings or names. Reply with JSON only.`;
+
+export async function draftAgentOutreach(c: Candidate, site: SiteCheck, ops: OpsCheck): Promise<AgentDraft> {
+  const user = `Signal: ${c.signal}
+Source: ${c.source} (${c.sourceUrl})
+Company name from source: ${c.company}
+Known country: ${c.country || 'unknown'}
+Known team size: ${c.teamSize ?? 'unknown'}
+Source description: ${c.description?.slice(0, 800) || 'none'}
+Website: ${site.finalUrl}
+Evidence found automatically:
+${describeOps(ops).map((l) => `- ${l}`).join('\n')}
+Website text:
+"""
+${site.excerpt}
+"""
+
+Return JSON:
+{
+ "sameCompany": boolean, // the website clearly belongs to the company in the signal
+ "isFit": boolean, // a company of roughly 3-500 people with repetitive support, sales, operations or document work that an AI agent or automation could take on, or a software company that could add a focused agent to its product. false for: companies whose product is already AI-native (AI is the core of what they sell) or is an agent, chatbot or automation tool; software agencies, AI or automation consultancies; big enterprises; government; open-source projects; research; crypto tokens
+ "fitReason": string, // one sentence naming the work an agent could take on
+ "opsHeavy": boolean, // operations-heavy business: logistics, recruiting or staffing, legal, accounting, insurance, real estate, healthcare administration, e-commerce, agencies, marketplaces, financial operations
+ "country": string, // HQ country in English if known from the inputs, else ""
+ "founder": string | null, // founder or CEO full name only if stated in the inputs
+ "opportunities": [string, string, string], // 3 specific agent or automation ideas grounded in the evidence and website text, best first, each under 30 words, each naming the task, the tools or data it would use, and where a person reviews the output
+ "subject": string, // 2-5 words, lowercase, no clickbait
+ "email": string // first cold email body, max 110 words, plain text, no links. Open with "Hi {first name}," if founder is known, else "Hi {company} team,". Reference the signal in one line using only what the signal says, describe the single best opportunity in two sentences, with a person approving the output, then offer to send two more automation ideas for their team. End with a soft question. No sign-off. No claims about hours or money saved. Don't point out what the company lacks, such as having no AI yet.
+}`;
+  return askJson<AgentDraft>(AGENT_SYSTEM, user);
+}
+
 const SOURCE_LABEL = {
   YC: "Y Combinator's public company directory",
   'Show HN': 'your Show HN post on Hacker News',
@@ -40,6 +74,10 @@ const SOURCE_LABEL = {
   Hiring: 'your job post on Hacker News',
   'Product Hunt': 'your Product Hunt launch',
   BetaList: 'your BetaList listing',
+  'Automation hiring': 'your job post on Hacker News',
+  'Ops hiring': 'your job post on Hacker News',
+  'Growth funding': 'news coverage of your funding round',
+  'YC non-AI': "Y Combinator's public company directory",
 } as const;
 
 export function emailFooter(c: Candidate) {

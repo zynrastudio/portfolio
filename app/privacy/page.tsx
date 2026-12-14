@@ -32,8 +32,8 @@ const sections = [
   {
     title: 'Business outreach',
     body: [
-      'We contact founders of early-stage technology companies who may benefit from our work. To do this, we collect business information that companies and founders have made public: company name and website, funding, accelerator and launch announcements, public company directories such as Y Combinator, launch sites such as Product Hunt and BetaList, Hacker News posts and job posts, and news coverage. Where we have a contact, it is a work email address or a public professional profile.',
-      'We also run automated checks on public company websites, such as page speed, metadata and robots.txt, to prepare a short, relevant audit.',
+      'We contact founders and leaders of early-stage technology companies and growing businesses who may benefit from our work. To do this, we collect business information that companies and founders have made public: company name and website, funding, accelerator and launch announcements, public company directories such as Y Combinator, launch sites such as Product Hunt and BetaList, Hacker News posts and job posts, job listings companies publish on their own careers pages or through job-board services such as Greenhouse, Lever and Ashby, and news coverage. Where we have a contact, it is a work email address or a public professional profile.',
+      'We also run automated checks on public company websites, such as page speed, metadata, robots.txt, which support or chat tools a site uses and its public contact and careers pages, to prepare a short, relevant audit or suggestions.',
       'Our lawful basis is legitimate interest: offering relevant services to businesses. We only contact company addresses, never personal or consumer ones, and we do not email sole traders or partnerships in the UK without consent. In Germany we do not send cold email.',
       'Every outreach email says where we found you and how to opt out. Reply "no" or email us and we will stop and add you to a suppression list so you are not contacted again. If you do not reply, we delete your outreach record within 6 months.',
     ],

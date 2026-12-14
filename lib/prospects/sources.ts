@@ -1,9 +1,12 @@
 import { askJson, llmConfigured } from './llm';
 import { decodeEntities, domainOf, fetchJson, fetchText } from './http';
 import { regionOf } from './region';
+import { isAutomationRole, opsRoles } from './roles';
 import type { Candidate } from './types';
 
 const AI_RE = /\b(ai|a\.i\.|llm|llms|gpt|agent|agents|agentic|machine learning|generative|genai|copilot)\b/i;
+// Without bare "agent": insurance, real-estate and support agents are the operations work the Agents track looks for.
+const AI_PRODUCT_RE = /\b(ai|a\.i\.|llm|llms|gpt|agentic|machine learning|generative|genai|copilot)\b/i;
 const HARDWARE_RE = /hard tech|hardware|semiconductor|robotics|biotech|drug|therapeutic|aerospace|space|energy|climate|manufacturing|chips?\b/i;
 
 /* ---------- Y Combinator (public yc-oss mirror of the YC directory) ---------- */
@@ -52,7 +55,7 @@ function ycCountry(c: YcCompany) {
   return regions.find((r) => regionOf(r) !== 'Other') ?? last;
 }
 
-export async function fromYc(batchesToScan = 2): Promise<Candidate[]> {
+async function recentYc(batchesToScan: number) {
   const found: YcCompany[] = [];
   let scanned = 0;
   for (const slug of recentBatchSlugs()) {
@@ -68,17 +71,38 @@ export async function fromYc(batchesToScan = 2): Promise<Candidate[]> {
   }
   return found
     .filter((c) => c.status === 'Active' && c.website)
-    .filter((c) => (c.team_size ?? 0) <= 15)
-    .filter((c) => {
-      const text = [c.one_liner, c.long_description, ...(c.tags ?? []), ...(c.industries ?? [])].join(' ');
-      return AI_RE.test(text) && !HARDWARE_RE.test([...(c.tags ?? []), ...(c.industries ?? [])].join(' '));
-    })
-    .map((c) => ({ c, country: ycCountry(c) }))
-    .filter(({ country }) => regionOf(country) !== 'Other')
+    .map((c) => ({ c, country: ycCountry(c), isAi: AI_RE.test(ycText(c)), isHardware: HARDWARE_RE.test(ycTags(c)) }))
+    .filter(({ country, isHardware }) => regionOf(country) !== 'Other' && !isHardware);
+}
+
+const ycTags = (c: YcCompany) => [...(c.tags ?? []), ...(c.industries ?? [])].join(' ');
+const ycText = (c: YcCompany) => [c.one_liner, c.long_description, ycTags(c)].join(' ');
+
+export async function fromYc(batchesToScan = 2): Promise<Candidate[]> {
+  return (await recentYc(batchesToScan))
+    .filter(({ c, isAi }) => isAi && (c.team_size ?? 0) <= 15)
     .map(({ c, country }) => ({
       company: c.name,
       website: c.website,
       source: 'YC' as const,
+      track: 'Build/GEO' as const,
+      signal: `In YC ${c.batch}. ${c.one_liner ?? ''}`.trim(),
+      sourceUrl: c.url ?? `https://www.ycombinator.com/companies/${c.slug}`,
+      description: c.long_description || c.one_liner,
+      country,
+      teamSize: c.team_size,
+    }));
+}
+
+// Software companies with no AI in their pitch: candidates for adding one focused agent to the product.
+export async function fromYcNonAi(batchesToScan = 8): Promise<Candidate[]> {
+  return (await recentYc(batchesToScan))
+    .filter(({ c }) => !AI_PRODUCT_RE.test(ycText(c)) && (c.team_size ?? 0) >= 3 && (c.team_size ?? 0) <= 200)
+    .map(({ c, country }) => ({
+      company: c.name,
+      website: c.website,
+      source: 'YC non-AI' as const,
+      track: 'Agents' as const,
       signal: `In YC ${c.batch}. ${c.one_liner ?? ''}`.trim(),
       sourceUrl: c.url ?? `https://www.ycombinator.com/companies/${c.slug}`,
       description: c.long_description || c.one_liner,
@@ -120,6 +144,7 @@ export async function fromShowHn(days = 3, minPoints = 3): Promise<Candidate[]> 
         company: name || domainOf(h.url) || title,
         website: h.url,
         source: 'Show HN' as const,
+      track: 'Build/GEO' as const,
         signal: `Launched on Show HN (${h.points ?? 0} points): ${title}`,
         sourceUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
       };
@@ -162,6 +187,8 @@ interface Extracted {
   accelerator: string;
   isAiProduct: boolean;
   isEarlyStage: boolean;
+  isSeedToSeriesB: boolean;
+  isHardwareOrBio: boolean;
 }
 
 async function resolveWebsite(company: string) {
@@ -178,54 +205,96 @@ async function resolveWebsite(company: string) {
   }
 }
 
-export async function fromFundingNews(days = 3): Promise<Candidate[]> {
-  if (!llmConfigured()) return [];
+async function fundingDeals(feeds: string[], days: number, maxItems = 80) {
   const cutoff = Date.now() - days * 86400 * 1000;
-  const results = await Promise.allSettled(FEEDS.map((f) => fetchText(f, 15000)));
+  const results = await Promise.allSettled(feeds.map((f) => fetchText(f, 15000)));
   const seen = new Set<string>();
   const items = results
     .flatMap((r) => (r.status === 'fulfilled' && r.value.res.ok ? parseRss(r.value.text) : []))
-    .filter((i) => i.published >= cutoff && /rais|fund|seed|round|back|cohort|accelerator|joins|selected|demo day|batch/i.test(i.title))
+    .filter((i) => i.published >= cutoff && /rais|fund|seed|round|back|cohort|accelerator|joins|selected|demo day|batch|series/i.test(i.title))
     .filter((i) => {
       const key = i.title.toLowerCase().slice(0, 60);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     })
-    .slice(0, 80);
-  if (!items.length) return [];
+    .slice(0, maxItems);
+  if (!items.length) return { items, deals: [] as Extracted[] };
 
   const { deals } = await askJson<{ deals: Extracted[] }>(
     'You extract startup funding deals and accelerator selections from news headlines. Reply with JSON only.',
     `For each headline that announces a single named startup raising money or joining an accelerator, return an entry. If a headline names several startups in one accelerator cohort, return one entry per named startup. Skip unnamed roundups, funds raising money, acquisitions and opinion pieces.
-Return {"deals":[{"index":number,"company":string,"country":string,"round":string,"amount":string,"accelerator":string,"isAiProduct":boolean,"isEarlyStage":boolean}]}.
-country: the company's HQ country in English, or "" if unknown. accelerator: the accelerator name if the news is about joining one, else "". isEarlyStage: pre-seed, seed, accelerator stage, or under $15M. isAiProduct: the company builds an AI-powered software product.
+Return {"deals":[{"index":number,"company":string,"country":string,"round":string,"amount":string,"accelerator":string,"isAiProduct":boolean,"isEarlyStage":boolean,"isSeedToSeriesB":boolean,"isHardwareOrBio":boolean}]}.
+country: the company's HQ country in English, or "" if unknown. accelerator: the accelerator name if the news is about joining one, else "". isEarlyStage: pre-seed, seed, accelerator stage, or under $15M. isSeedToSeriesB: a seed, Series A or Series B round, or under $60M. isAiProduct: the company's core product is AI-powered software. isHardwareOrBio: hardware, robotics, biotech, pharma, energy, space or deep tech.
 
 ${items.map((i, n) => `${n}. ${i.title}`).join('\n')}`,
-    3000,
+    6000,
   );
+  return { items, deals: deals ?? [] };
+}
 
+function pickDeals(items: FeedItem[], deals: Extracted[], keep: (d: Extracted) => boolean) {
   // Headlines often omit the HQ; unknown countries are resolved from the website later in the run.
   const names = new Set<string>();
-  const picked = (deals ?? []).filter((d) => {
+  return deals.filter((d) => {
     const key = d.company?.trim().toLowerCase();
-    if (!key || names.has(key) || !d.isAiProduct || !d.isEarlyStage || !items[d.index]) return false;
+    if (!key || names.has(key) || !keep(d) || !items[d.index]) return false;
     if (d.country && regionOf(d.country) === 'Other') return false;
     names.add(key);
     return true;
   });
+}
+
+const raised = (d: Extracted, title: string) => `Raised ${[d.amount, d.round].filter(Boolean).join(' ')}: ${title}`;
+
+export async function fromFundingNews(days = 3): Promise<Candidate[]> {
+  if (!llmConfigured()) return [];
+  const { items, deals } = await fundingDeals(FEEDS, days);
   return Promise.all(
-    picked.map(async (d) => ({
+    pickDeals(items, deals, (d) => d.isAiProduct && d.isEarlyStage).map(async (d) => ({
       company: d.company,
       website: await resolveWebsite(d.company),
       source: d.accelerator && !d.amount ? ('Accelerator' as const) : ('Funding news' as const),
-      signal:
-        d.accelerator && !d.amount
-          ? `Joined ${d.accelerator}: ${items[d.index].title}`
-          : `Raised ${[d.amount, d.round].filter(Boolean).join(' ')}: ${items[d.index].title}`,
+      track: 'Build/GEO' as const,
+      signal: d.accelerator && !d.amount ? `Joined ${d.accelerator}: ${items[d.index].title}` : raised(d, items[d.index].title),
       sourceUrl: items[d.index].link,
       country: d.country,
     })),
+  );
+}
+
+const news = (q: string, gl: 'US' | 'GB') =>
+  `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-${gl}&gl=${gl}&ceid=${gl}:en`;
+const OPS_SECTORS =
+  '(logistics OR freight OR insurance OR insurtech OR legal OR legaltech OR recruiting OR staffing OR "real estate" OR proptech OR accounting OR ecommerce OR healthcare OR fintech OR marketplace)';
+// Sector searches first: general venture feeds are now mostly AI rounds, which belong to the other track.
+const GROWTH_FEEDS = [
+  news(`${OPS_SECTORS} startup raises (seed OR "series a" OR "series b") when:3d`, 'US'),
+  news(`${OPS_SECTORS} startup raises (seed OR "series a" OR "series b") when:3d`, 'GB'),
+  news('startup raises ("series a" OR "series b") when:3d', 'US'),
+  news('startup raises ("series a" OR "series b") Europe when:3d', 'GB'),
+  'https://techcrunch.com/category/venture/feed/',
+  'https://tech.eu/feed/',
+  'https://sifted.eu/feed',
+  'https://www.uktech.news/feed',
+];
+
+// Funded companies whose core product isn't AI: they now have budget to scale operations, and agents are one way to do it.
+export async function fromGrowthFunding(days = 3): Promise<Candidate[]> {
+  if (!llmConfigured()) return [];
+  const { items, deals } = await fundingDeals(GROWTH_FEEDS, days, 150);
+  return Promise.all(
+    pickDeals(items, deals, (d) => !d.isAiProduct && !d.isHardwareOrBio && d.isSeedToSeriesB && Boolean(d.amount)).map(
+      async (d) => ({
+        company: d.company,
+        website: await resolveWebsite(d.company),
+        source: 'Growth funding' as const,
+        track: 'Agents' as const,
+        signal: raised(d, items[d.index].title),
+        sourceUrl: items[d.index].link,
+        country: d.country,
+      }),
+    ),
   );
 }
 
@@ -250,51 +319,93 @@ interface HnComment {
   objectID: string;
 }
 
-export async function fromHiring(): Promise<Candidate[]> {
-  const api = 'https://hn.algolia.com/api/v1';
+const HN_API = 'https://hn.algolia.com/api/v1';
+
+async function hiringThread() {
   const { hits: threads } = await fetchJson<{ hits: { title: string; objectID: string; created_at_i: number }[] }>(
-    `${api}/search_by_date?tags=story,author_whoishiring&query=${encodeURIComponent('Who is hiring')}&hitsPerPage=5`,
+    `${HN_API}/search_by_date?tags=story,author_whoishiring&query=${encodeURIComponent('Who is hiring')}&hitsPerPage=5`,
   );
   const thread = threads.find((t) => /who is hiring/i.test(t.title));
-  if (!thread || Date.now() / 1000 - thread.created_at_i > 40 * 86400) return [];
-  const month = thread.title.match(/\(([^)]+)\)/)?.[1] ?? '';
+  if (!thread || Date.now() / 1000 - thread.created_at_i > 40 * 86400) return null;
+  return { id: thread.objectID, month: thread.title.match(/\(([^)]+)\)/)?.[1] ?? '' };
+}
 
-  const queries = ['founding', 'first engineer', 'first designer', 'cofounder', 'co-founder'];
+// Top-level job posts in the thread that mention any of the queries, parsed into company, website and text.
+async function hiringPosts(threadId: string, queries: string[]) {
   const pages = await Promise.all(
     queries.map((q) =>
       fetchJson<{ hits: HnComment[] }>(
-        `${api}/search?tags=comment,story_${thread.objectID}&query=${encodeURIComponent(q)}&hitsPerPage=300`,
+        `${HN_API}/search?tags=comment,story_${threadId}&query=${encodeURIComponent(q)}&hitsPerPage=300`,
       ),
     ),
   );
   const hits = [...new Map(pages.flatMap((p) => p.hits).map((h) => [h.objectID, h])).values()];
   return hits
-    .filter((h) => String(h.parent_id) === thread.objectID && h.comment_text)
+    .filter((h) => String(h.parent_id) === threadId && h.comment_text)
     .flatMap((h) => {
       const html = h.comment_text!;
       const text = decodeEntities(html.replace(/<p>/g, '\n').replace(/<[^>]+>/g, ' ')).replace(/[ \t]+/g, ' ');
       const header = text.split('\n')[0];
-      if (!(FOUNDING_ROLE_RE.test(text) || COFOUNDER_RE.test(header)) || !AI_RE.test(text)) return [];
       const links = [...html.matchAll(/href="([^"]+)"/g)].map(([, u]) => decodeEntities(u));
       const inHeader = header.match(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/\S*)?/i)?.[1];
       const website = [...links, ...(inHeader ? [inHeader.startsWith('http') ? inHeader : `https://${inHeader}`] : [])].find(
         (u) => isProductSite(u) && !isJobBoard(u),
       );
       const company = header.split('|')[0].replace(/\(.*?\)/g, '').trim().slice(0, 60);
-      if (!website || !company) return [];
-      const origin = new URL(website).origin;
-      const role = header.split('|').find(isFoundingRole)?.trim() ?? 'a founding role';
-      return [
-        {
-          company,
-          website: origin,
-          source: 'Hiring' as const,
-          signal: `Hiring ${role.slice(0, 80)} (HN Who is hiring, ${month})`,
-          sourceUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
-          description: text.slice(0, 800),
-        },
-      ];
+      if (!website || !company || /^\*|no longer|closed|filled/i.test(company)) return [];
+      return [{ id: h.objectID, company, website: new URL(website).origin, header, text }];
     });
+}
+
+export async function fromHiring(): Promise<Candidate[]> {
+  const thread = await hiringThread();
+  if (!thread) return [];
+  const posts = await hiringPosts(thread.id, ['founding', 'first engineer', 'first designer', 'cofounder', 'co-founder']);
+  return posts
+    .filter((p) => (FOUNDING_ROLE_RE.test(p.text) || COFOUNDER_RE.test(p.header)) && AI_RE.test(p.text))
+    .map((p) => {
+      const role = p.header.split('|').find(isFoundingRole)?.trim() ?? 'a founding role';
+      return {
+        company: p.company,
+        website: p.website,
+        source: 'Hiring' as const,
+        track: 'Build/GEO' as const,
+        signal: `Hiring ${role.slice(0, 80)} (HN Who is hiring, ${thread.month})`,
+        sourceUrl: `https://news.ycombinator.com/item?id=${p.id}`,
+        description: p.text.slice(0, 800),
+      };
+    });
+}
+
+// Companies hiring for automation, or for support, ops and sales roles whose repetitive work an agent could share.
+export async function fromAgentHiring(): Promise<Candidate[]> {
+  const thread = await hiringThread();
+  if (!thread) return [];
+  const posts = await hiringPosts(thread.id, [
+    'automation', 'zapier', 'n8n', 'revops', 'revenue operations', 'operations', 'customer support', 'customer success',
+    'support specialist', 'data entry', 'SDR', 'sales development', 'implementation', 'onboarding', 'recruiter',
+  ]);
+  return posts.flatMap((p) => {
+    // Role names sit in the header or in short list lines near the top; long paragraphs describe the company instead.
+    const roleLines = [p.header, ...p.text.split('\n').slice(1, 25).filter((l) => l.trim().length < 120)];
+    const automationRole = roleLines.flatMap((l) => l.split('|')).find(isAutomationRole)?.trim();
+    const ops = opsRoles(roleLines.join('\n'));
+    if (!automationRole && !ops.length) return [];
+    const automation = Boolean(automationRole);
+    const signal = automationRole ? `Hiring ${automationRole.slice(0, 80)}` : `Hiring ${ops.slice(0, 3).join(', ')}`;
+    return [
+      {
+        company: p.company,
+        website: p.website,
+        source: automation ? ('Automation hiring' as const) : ('Ops hiring' as const),
+        track: 'Agents' as const,
+        signal: `${signal} (HN Who is hiring, ${thread.month})`,
+        sourceUrl: `https://news.ycombinator.com/item?id=${p.id}`,
+        description: p.text.slice(0, 800),
+        opsRoleCount: ops.length,
+      },
+    ];
+  });
 }
 
 /* ---------- BetaList (public Atom feed of new and pre-launch startups) ---------- */
@@ -333,6 +444,7 @@ export async function fromBetaList(days = 3): Promise<Candidate[]> {
         company: name.trim().slice(0, 60),
         website,
         source: 'BetaList' as const,
+      track: 'Build/GEO' as const,
         signal: `Listed on BetaList: ${tagline?.trim() ?? e.title}`,
         sourceUrl: e.id,
         description: e.summary.slice(0, 800),
@@ -387,6 +499,7 @@ export async function fromProductHunt(days = 3): Promise<Candidate[]> {
       company: p.name,
       website,
       source: 'Product Hunt' as const,
+      track: 'Build/GEO' as const,
       signal: `Launched on Product Hunt (${p.votesCount} upvotes): ${p.tagline}`,
       sourceUrl: p.url,
       description: p.description || p.tagline,

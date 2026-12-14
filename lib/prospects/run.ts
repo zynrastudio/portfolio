@@ -1,15 +1,27 @@
 import { checkSite } from './gaps';
-import { draftOutreach, emailFooter } from './draft';
+import { draftAgentOutreach, draftOutreach, emailFooter } from './draft';
 import { domainOf, mapLimit } from './http';
 import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
-import { scoreProspect } from './score';
+import { checkOperations, describeOps, looksAiNative } from './ops';
+import { scoreAgentProspect, scoreProspect } from './score';
 import { postDigest } from './telegram';
-import { fromBetaList, fromFundingNews, fromHiring, fromProductHunt, fromShowHn, fromYc } from './sources';
-import type { Candidate, Prospect } from './types';
+import {
+  fromAgentHiring,
+  fromBetaList,
+  fromFundingNews,
+  fromGrowthFunding,
+  fromHiring,
+  fromProductHunt,
+  fromShowHn,
+  fromYc,
+  fromYcNonAi,
+} from './sources';
+import type { Candidate, Prospect, Track } from './types';
 
 export interface RunOptions {
+  track?: Track;
   dryRun?: boolean;
   limit?: number;
   minScore?: number;
@@ -17,17 +29,26 @@ export interface RunOptions {
   log?: (msg: string) => void;
 }
 
-export async function collectCandidates(log: (msg: string) => void) {
-  // YC goes last so a company's fresher launch, hiring or funding signal wins the de-duplication below.
-  const names = ['Funding news', 'Show HN', 'Product Hunt', 'Hiring', 'BetaList', 'YC'];
-  const results = await Promise.allSettled([
-    fromFundingNews(),
-    fromShowHn(),
-    fromProductHunt(),
-    fromHiring(),
-    fromBetaList(),
-    fromYc(),
-  ]);
+// YC goes last so a company's fresher launch, hiring or funding signal wins the de-duplication below.
+const SOURCES: Record<Track, [string, () => Promise<Candidate[]>][]> = {
+  'Build/GEO': [
+    ['Funding news', fromFundingNews],
+    ['Show HN', fromShowHn],
+    ['Product Hunt', fromProductHunt],
+    ['Hiring', fromHiring],
+    ['BetaList', fromBetaList],
+    ['YC', fromYc],
+  ],
+  Agents: [
+    ['Hiring', fromAgentHiring],
+    ['Growth funding', fromGrowthFunding],
+    ['YC', fromYcNonAi],
+  ],
+};
+
+export async function collectCandidates(log: (msg: string) => void, track: Track = 'Build/GEO') {
+  const names = SOURCES[track].map(([name]) => name);
+  const results = await Promise.allSettled(SOURCES[track].map(([, load]) => load()));
   const notes: string[] = [];
   const all: Candidate[] = [];
   results.forEach((r, i) => {
@@ -61,6 +82,9 @@ export async function collectCandidates(log: (msg: string) => void) {
       ...shuffled('Hiring'),
       ...unique.filter((c) => c.source === 'BetaList'),
       ...shuffled('YC'),
+      ...unique.filter((c) => c.source === 'Automation hiring' || c.source === 'Growth funding'),
+      ...shuffled('Ops hiring'),
+      ...shuffled('YC non-AI'),
     ],
     notes,
   };
@@ -70,6 +94,7 @@ async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Pr
   if (!c.website) return { skip: 'no website' };
   const site = await checkSite(c.website);
   if (!site.ok || !site.finalUrl) return { skip: 'site unreachable' };
+  if (c.track === 'Agents') return evaluateAgent(c, site, minScore);
   const draft = await draftOutreach(c, site);
   if (!draft.sameCompany) return { skip: 'website mismatch' };
   if (!draft.isFit) return { skip: 'not a fit' };
@@ -84,6 +109,7 @@ async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Pr
       website: site.finalUrl,
       domain: domainOf(site.finalUrl),
       source: c.source,
+      track: c.track,
       signal: c.signal,
       sourceUrl: c.sourceUrl,
       country,
@@ -99,15 +125,64 @@ async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Pr
   };
 }
 
+async function evaluateAgent(
+  c: Candidate,
+  site: Awaited<ReturnType<typeof checkSite>>,
+  minScore: number,
+): Promise<{ prospect?: Prospect; skip?: string }> {
+  const finalUrl = site.finalUrl!;
+  if (looksAiNative(site.excerpt)) return { skip: 'already AI-native' };
+  const ops = await checkOperations(site.html ?? '', site.excerpt, finalUrl);
+  const draft = await draftAgentOutreach(c, site, ops);
+  if (!draft.sameCompany) return { skip: 'website mismatch' };
+  if (!draft.isFit) return { skip: 'not a fit' };
+  const country = c.country || draft.country;
+  const region = regionOf(country);
+  if (region === 'Other') return { skip: 'outside US/UK/EU' };
+  const score = scoreAgentProspect({
+    source: c.source,
+    ops,
+    opsRoleCount: c.opsRoleCount,
+    opsHeavy: draft.opsHeavy,
+    teamSize: c.teamSize,
+    founder: draft.founder,
+  });
+  if (score < minScore) return { skip: 'low score' };
+  const opportunities = (draft.opportunities ?? []).filter(Boolean).slice(0, 3);
+  return {
+    prospect: {
+      company: c.company,
+      website: finalUrl,
+      domain: domainOf(finalUrl),
+      source: c.source,
+      track: c.track,
+      signal: c.signal,
+      sourceUrl: c.sourceUrl,
+      country,
+      region,
+      channel: channelOf(country),
+      founder: draft.founder,
+      gaps: [],
+      score,
+      audit: `${draft.fitReason}\n\nEvidence:\n${describeOps(ops).map((l) => `- ${l}`).join('\n')}`,
+      opportunities,
+      subject: draft.subject,
+      email: `${draft.email.trim()}\n${emailFooter(c)}`,
+    },
+  };
+}
+
 export async function runProspecting(opts: RunOptions = {}) {
   const log = opts.log ?? (() => {});
-  const limit = opts.limit ?? Number(process.env.PROSPECT_DAILY_LIMIT || 10);
-  const minScore = opts.minScore ?? Number(process.env.PROSPECT_MIN_SCORE || 45);
+  const track = opts.track ?? 'Build/GEO';
+  const env = track === 'Agents' ? 'PROSPECT_AGENTS_' : 'PROSPECT_';
+  const limit = opts.limit ?? Number(process.env[`${env}DAILY_LIMIT`] || 10);
+  const minScore = opts.minScore ?? Number(process.env[`${env}MIN_SCORE`] || 45);
   // Leaves room under the route's 300s limit for one last batch (site checks + 60s LLM timeout) and the digest.
   const deadline = Date.now() + (opts.budgetMs ?? 170000);
   if (!llmConfigured()) throw new Error('DEEPSEEK_API_KEY is not set');
 
-  const { candidates, notes } = await collectCandidates(log);
+  const { candidates, notes } = await collectCandidates(log, track);
   const saved: { prospect: Prospect; url?: string }[] = [];
   const skipped: Record<string, number> = {};
   const skip = (reason: string) => (skipped[reason] = (skipped[reason] ?? 0) + 1);
@@ -150,12 +225,13 @@ export async function runProspecting(opts: RunOptions = {}) {
   let notified = false;
   if (!opts.dryRun) {
     try {
-      notified = await postDigest(saved, notes);
+      notified = await postDigest(saved, notes, track);
     } catch (err) {
       notes.push(String(err));
     }
   }
   return {
+    track,
     candidates: candidates.length,
     reviewed: i,
     saved: saved.map(({ prospect, url }) => ({ company: prospect.company, score: prospect.score, url })),
