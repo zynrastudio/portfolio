@@ -156,7 +156,9 @@ async function evaluateAgent(
   minScore: number,
 ): Promise<{ prospect?: Prospect; skip?: string }> {
   const finalUrl = site.finalUrl!;
-  if (looksAiNative(site.excerpt) || pitchesAi(c.description)) return { skip: 'already AI-native' };
+  // Only YC one-liners and funding headlines describe the product; job posts describe the role.
+  const pitch = c.source === 'YC non-AI' || c.source === 'Growth funding' ? c.description : undefined;
+  if (looksAiNative(site.excerpt) || pitchesAi(pitch)) return { skip: 'already AI-native' };
   const ops = await checkOperations(site.html ?? '', site.excerpt, finalUrl);
   const draft = await draftAgentOutreach(c, site, ops);
   if (!draft.sameCompany) return { skip: 'website mismatch' };
