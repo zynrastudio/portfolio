@@ -401,7 +401,8 @@ export async function fromFormD(days = 7): Promise<Candidate[]> {
     const city = titleCase(xmlTag(xml, 'city'));
     // Name lookups often land on a bigger namesake, so the site must mention the filing's city or one of its people.
     if (!(await siteMatchesFiling(website, [city, ...people.map((p) => xmlTag(p, 'lastName'))], xmlTag(xml, 'issuerPhoneNumber')))) return null;
-    const amount = sold ? `raised ${usd(sold)}${offered > sold ? ` of a ${usd(offered)} round` : ''}` : `opened a ${usd(offered)} round`;
+    // The sold total can include converted notes or other non-cash securities, so report it as sold, not raised.
+    const amount = sold ? `reported ${usd(sold)} sold${offered > sold ? ` of a ${usd(offered)} offering` : ''}` : `opened a ${usd(offered)} offering`;
     return {
       company,
       website,
