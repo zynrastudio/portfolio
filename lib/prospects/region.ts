@@ -29,9 +29,16 @@ export function channelOf(country: string | undefined): Channel {
 
 // Under PECR, sole traders and ordinary partnerships count as individuals and need consent for cold email,
 // so UK operations leads are kept only when the site shows they are a limited company, LLP or plc.
-// Bare "Limited" is ignored (too easy to match "Limited parking"); UK companies must show their registered
-// number and place of registration on their website, which the other patterns pick up.
+// Bare "Limited" and generic "registration number" are ignored (they match "Limited parking" or a clinician's
+// HCPC number); UK companies must show their company number and place of registration, which these pick up.
 const UK_INCORPORATED_RE =
-  /\b(?:ltd|llp|plc)\b|\b(?:company|registration|registered|reg\.?)(?: company| registration)? (?:no|number)\b|\b(?:registered|incorporated) in (?:england|scotland|wales|northern ireland)\b/i;
+  /\b(?:ltd|llp|plc)\b|\b(?:registered )?company (?:registration )?(?:no|number)\b|\b(?:registered|incorporated) in (?:england|scotland|wales|northern ireland)\b/i;
 
-export const looksUkIncorporated = (html: string) => UK_INCORPORATED_RE.test(html.replace(/&nbsp;|&#160;|\u00a0/gi, ' '));
+const visibleText = (html: string) =>
+  html
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;|\u00a0/gi, ' ')
+    .replace(/\s+/g, ' ');
+
+export const looksUkIncorporated = (html: string) => UK_INCORPORATED_RE.test(visibleText(html));
