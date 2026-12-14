@@ -27,29 +27,29 @@ const MANUAL_FLOWS: [string, RegExp][] = [
 
 const AI_ASSISTANT_RE = /\b(ai assistant|ai chat|chat with (our )?ai|ask ai|ai agent|virtual assistant|chatbot)\b/i;
 const HELP_LINK_RE = /href=["'](https?:\/\/(?:help|support|docs|faq)\.[^"']+|[^"']*\/(?:help|support|faq|help-center|helpcenter|hc\/[a-z-]+)\/?)["']/i;
-const CAREERS_LINK_RE = /href=["']([^"']*\/(?:careers|jobs|join-us|work-with-us|join)\/?)["']/i;
+const CAREERS_LINK_RE = /href=["']((?:[^"'#?]*\/)?(?:careers|jobs|join-us|work-with-us|join)(?:\.html?)?\/?)["']/i;
 
-type Board = { kind: 'greenhouse' | 'lever' | 'ashby'; token: string };
+type Board = { kind: 'greenhouse' | 'lever' | 'ashby'; token: string; eu?: boolean };
 
 function findBoard(html: string): Board | undefined {
   const gh = html.match(/(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io\/(?:embed\/job_board(?:\/js)?\?for=)?([a-z0-9_-]+)/i);
   if (gh && !/^(embed|v1)$/i.test(gh[1])) return { kind: 'greenhouse', token: gh[1] };
-  const lever = html.match(/jobs\.(?:eu\.)?lever\.co\/([a-z0-9_.-]+)/i);
-  if (lever) return { kind: 'lever', token: lever[1] };
+  const lever = html.match(/jobs\.(eu\.)?lever\.co\/([a-z0-9_.-]+)/i);
+  if (lever) return { kind: 'lever', token: lever[2], eu: Boolean(lever[1]) };
   const ashby = html.match(/jobs\.ashbyhq\.com\/([a-z0-9_.%-]+)/i);
   if (ashby && ashby[1] !== 'api') return { kind: 'ashby', token: ashby[1] };
   return undefined;
 }
 
 // Public, keyless job-board APIs that companies publish for their own careers pages.
-async function boardTitles({ kind, token }: Board) {
+async function boardTitles({ kind, token, eu }: Board) {
   const t = encodeURIComponent(token);
   if (kind === 'greenhouse') {
     const data = await fetchJson<{ jobs: { title: string }[] }>(`https://boards-api.greenhouse.io/v1/boards/${t}/jobs`, 8000);
     return data.jobs.map((j) => j.title);
   }
   if (kind === 'lever') {
-    const data = await fetchJson<{ text: string }[]>(`https://api.lever.co/v0/postings/${t}?mode=json`, 8000);
+    const data = await fetchJson<{ text: string }[]>(`https://api.${eu ? 'eu.' : ''}lever.co/v0/postings/${t}?mode=json`, 8000);
     return data.map((j) => j.text);
   }
   const data = await fetchJson<{ jobs: { title: string }[] }>(`https://api.ashbyhq.com/posting-api/job-board/${t}`, 8000);
@@ -76,11 +76,12 @@ function guessBoard(html: string, origin: string): Board | undefined {
   return undefined;
 }
 
-export async function checkJobs(homeHtml: string, origin: string): Promise<Jobs> {
+export async function checkJobs(homeHtml: string, pageUrl: string): Promise<Jobs> {
+  const origin = new URL(pageUrl).origin;
   let board = findBoard(homeHtml);
   if (!board) {
     const careers = homeHtml.match(CAREERS_LINK_RE)?.[1];
-    const careersUrl = careers ? new URL(careers, origin) : undefined;
+    const careersUrl = careers ? new URL(careers, pageUrl) : undefined;
     const sameSite = careersUrl && careersUrl.hostname.replace(/^www\./, '') === new URL(origin).hostname.replace(/^www\./, '');
     const page = sameSite ? await htmlOf(careersUrl.toString()) : null;
     if (page) board = findBoard(page) ?? guessBoard(page, origin);
@@ -99,7 +100,6 @@ export async function checkJobs(homeHtml: string, origin: string): Promise<Jobs>
 }
 
 export async function checkOperations(html: string, excerpt: string, finalUrl: string): Promise<OpsCheck> {
-  const origin = new URL(finalUrl).origin;
   const text = excerpt.toLowerCase();
   return {
     supportTools: SUPPORT_TOOLS.filter(([, re]) => re.test(html)).map(([name]) => name),
@@ -107,7 +107,7 @@ export async function checkOperations(html: string, excerpt: string, finalUrl: s
     manualFlows: MANUAL_FLOWS.filter(([, re]) => re.test(text)).map(([name]) => name),
     pdfForms: new Set([...html.matchAll(/href=["']([^"']+\.pdf)["']/gi)].map((m) => m[1]).filter((u) => /form|application|apply|claim|intake|order/i.test(u))).size,
     aiAssistant: AI_ASSISTANT_RE.test(text),
-    jobs: await checkJobs(html, origin),
+    jobs: await checkJobs(html, finalUrl),
   };
 }
 
