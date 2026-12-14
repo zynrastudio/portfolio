@@ -55,8 +55,9 @@ export async function saveProspect(p: Prospect) {
       Website: url(p.website),
       Domain: text(p.domain),
       Founder: text(p.founder),
+      ...(p.contactEmail ? { Email: { email: p.contactEmail } } : {}),
       Gaps: { multi_select: p.gaps.map((name) => ({ name })) },
-      Audit: text(p.audit),
+      Audit: text(p.contactFoundOn ? `${p.audit}\n\nEmail found on ${p.contactFoundOn}` : p.audit),
       ...(p.opportunities?.length ? { Opportunities: text(p.opportunities.map((o, i) => `${i + 1}. ${o}`).join('\n')) } : {}),
       Subject: text(p.subject),
       'First email': text(p.email),
@@ -144,6 +145,56 @@ export async function approvedEmailLeads(): Promise<ApprovedLead[]> {
         body: plain(props, 'First email'),
       },
     ];
+  });
+}
+
+export interface LeadMissingEmail {
+  pageId: string;
+  company: string;
+  website: string;
+  founder: string;
+  audit: string;
+}
+
+// New email-channel leads saved before the engine looked up contact emails, or where none was found yet.
+export async function leadsMissingEmail(): Promise<LeadMissingEmail[]> {
+  const data_source_id = await source();
+  const leads: LeadMissingEmail[] = [];
+  let cursor: string | undefined;
+  do {
+    const res = await notion().dataSources.query({
+      data_source_id,
+      page_size: 100,
+      start_cursor: cursor,
+      filter: {
+        and: [
+          { property: 'Status', select: { equals: 'New' } },
+          { property: 'Channel', select: { equals: 'Email' } },
+          { property: 'Email', email: { is_empty: true } },
+          { property: 'Website', url: { is_not_empty: true } },
+        ],
+      },
+    });
+    for (const page of res.results) {
+      if (!('properties' in page)) continue;
+      const props = page.properties as Props;
+      leads.push({
+        pageId: page.id,
+        company: plain(props, 'Company'),
+        website: (props.Website as { url?: string | null }).url ?? '',
+        founder: plain(props, 'Founder'),
+        audit: plain(props, 'Audit'),
+      });
+    }
+    cursor = res.has_more ? (res.next_cursor ?? undefined) : undefined;
+  } while (cursor);
+  return leads;
+}
+
+export async function setLeadEmail(lead: LeadMissingEmail, email: string, foundOn: string) {
+  await notion().pages.update({
+    page_id: lead.pageId,
+    properties: { Email: { email }, Audit: text(`${lead.audit}\n\nEmail found on ${foundOn}`) },
   });
 }
 
