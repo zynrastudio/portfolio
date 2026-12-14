@@ -5,6 +5,8 @@ import { isAutomationRole, opsRoles } from './roles';
 import type { Candidate } from './types';
 
 const AI_RE = /\b(ai|a\.i\.|llm|llms|gpt|agent|agents|agentic|machine learning|generative|genai|copilot)\b/i;
+// Without bare "agent": insurance, real-estate and support agents are the operations work the Agents track looks for.
+const AI_PRODUCT_RE = /\b(ai|a\.i\.|llm|llms|gpt|agentic|machine learning|generative|genai|copilot)\b/i;
 const HARDWARE_RE = /hard tech|hardware|semiconductor|robotics|biotech|drug|therapeutic|aerospace|space|energy|climate|manufacturing|chips?\b/i;
 
 /* ---------- Y Combinator (public yc-oss mirror of the YC directory) ---------- */
@@ -95,7 +97,7 @@ export async function fromYc(batchesToScan = 2): Promise<Candidate[]> {
 // Software companies with no AI in their pitch: candidates for adding one focused agent to the product.
 export async function fromYcNonAi(batchesToScan = 8): Promise<Candidate[]> {
   return (await recentYc(batchesToScan))
-    .filter(({ c, isAi }) => !isAi && (c.team_size ?? 0) >= 3 && (c.team_size ?? 0) <= 200)
+    .filter(({ c }) => !AI_PRODUCT_RE.test(ycText(c)) && (c.team_size ?? 0) >= 3 && (c.team_size ?? 0) <= 200)
     .map(({ c, country }) => ({
       company: c.name,
       website: c.website,
