@@ -1,4 +1,4 @@
-import { siteConfig } from './seo-config';
+import { siteConfig, directoryProfiles } from './seo-config';
 
 /**
  * Generate BreadcrumbList schema for navigation path
@@ -207,6 +207,7 @@ export function generateLocalBusinessSchema(
       siteConfig.links.twitter,
       siteConfig.links.github,
       siteConfig.links.linkedin,
+      ...directoryProfiles,
     ],
   };
 }

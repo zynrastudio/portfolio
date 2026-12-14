@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
-import { generateArticleSchema, generateBreadcrumbSchema } from '@/lib/schema-generators';
+import { generateArticleSchema, generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
 import { projects } from '@/lib/projects-data';
 import { siteConfig } from '@/lib/seo-config';
 import CaseStudyClient from './case-study-client';
@@ -66,8 +66,10 @@ export default async function CaseStudyPage({ params }: PageProps) {
       ? new Date(project.published).toISOString()
       : project.status === 'Live'
         ? new Date(project.date).toISOString()
-        : undefined
+        : undefined,
+    project.caseStudy ? new Date(project.caseStudy.updated).toISOString() : undefined
   );
+  const faqSchema = project.caseStudy ? generateFAQPageSchema(project.caseStudy.faqs) : null;
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: siteConfig.url },
@@ -89,6 +91,14 @@ export default async function CaseStudyPage({ params }: PageProps) {
           __html: JSON.stringify(breadcrumbSchema),
         }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema),
+          }}
+        />
+      )}
       <CaseStudyClient project={project} />
     </>
   );

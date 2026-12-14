@@ -34,6 +34,9 @@ export const siteConfig = {
   ],
 };
 
+/** Live third-party profiles (directories, registries). Add a URL only once the profile is public. */
+export const directoryProfiles: string[] = [];
+
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -99,7 +102,7 @@ export const organizationSchema = {
   image: `${siteConfig.url}/opengraph-image`,
   description: siteConfig.description,
   email: siteConfig.links.email,
-  sameAs: [siteConfig.links.twitter, siteConfig.links.github, siteConfig.links.linkedin],
+  sameAs: [siteConfig.links.twitter, siteConfig.links.github, siteConfig.links.linkedin, ...directoryProfiles],
   contactPoint: {
     '@type': 'ContactPoint',
     email: siteConfig.links.email,

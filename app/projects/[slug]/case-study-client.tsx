@@ -13,6 +13,7 @@ export default function CaseStudyClient({ project }: { project: Project }) {
   const next = projects[(index + 1) % projects.length];
   const hasReview = project.videoId && videoReview.projectSlug === project.slug;
   const quote = testimonials.find((t) => t.projectSlug === project.slug);
+  const cs = project.caseStudy;
 
   return (
     <>
@@ -67,7 +68,85 @@ export default function CaseStudyClient({ project }: { project: Project }) {
             </div>
           )}
 
-          <section className="grid gap-12 py-24 md:grid-cols-3">
+          {cs && (
+            <>
+              <section className="grid gap-10 border-b border-line py-20 lg:grid-cols-12">
+                <h2 className="z-label lg:col-span-3">In short</h2>
+                <p className="text-lg leading-relaxed text-text-1 lg:col-span-8">{cs.summary}</p>
+              </section>
+
+              <section className="grid gap-10 py-20 lg:grid-cols-12">
+                <h2 className="z-label lg:col-span-3">Context</h2>
+                <div className="max-w-2xl space-y-6 text-lg leading-relaxed text-text-2 lg:col-span-8">
+                  {cs.context.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </div>
+              </section>
+
+              <section className="grid gap-10 border-t border-line py-20 lg:grid-cols-12">
+                <h2 className="z-label lg:col-span-3">Approach</h2>
+                <ol className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:col-span-9">
+                  {cs.approach.map((step, i) => (
+                    <li key={step.title}>
+                      <span className="z-label">{String(i + 1).padStart(2, '0')}</span>
+                      <h3 className="mt-3 text-xl font-medium tracking-[-0.02em] text-text-1">{step.title}</h3>
+                      <p className="mt-3 leading-relaxed text-text-2">{step.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <section className="border-t border-line py-20">
+                <h2 className="z-label">What we built</h2>
+                <ul className="mt-10 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+                  {cs.features.map((f) => (
+                    <li key={f.title} className="bg-ink-0 p-6">
+                      <h3 className="font-medium text-text-1">{f.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-text-2">{f.body}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {cs.gallery && cs.gallery.length > 0 && (
+                <section className="space-y-10 pb-20">
+                  {cs.gallery.map((g) => (
+                    <figure key={g.src}>
+                      <div className="z-cut overflow-hidden border border-line bg-ink-1">
+                        <Image src={g.src} alt={g.alt} width={1440} height={900} className="h-auto w-full" sizes="(min-width: 1360px) 1280px, 100vw" />
+                      </div>
+                      <figcaption className="mt-3 text-sm text-text-2">{g.caption}</figcaption>
+                    </figure>
+                  ))}
+                </section>
+              )}
+
+              <section className="grid gap-10 border-t border-line py-20 lg:grid-cols-12">
+                <h2 className="z-label lg:col-span-3">Under the hood</h2>
+                <div className="space-y-14 lg:col-span-9">
+                  <dl className="divide-y divide-line border-y border-line">
+                    {cs.architecture.map((a) => (
+                      <div key={a.label} className="grid gap-2 py-4 sm:grid-cols-4">
+                        <dt className="z-label">{a.label}</dt>
+                        <dd className="text-text-1 sm:col-span-3">{a.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="grid gap-10 md:grid-cols-3">
+                    {cs.decisions.map((d) => (
+                      <div key={d.title}>
+                        <h3 className="font-medium text-text-1">{d.title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-text-2">{d.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
+
+          <section className={`grid gap-12 py-24 md:grid-cols-3${cs ? ' border-t border-line' : ''}`}>
             {[
               ['Challenge', project.challenges],
               ['Build', project.solutions],
@@ -101,6 +180,23 @@ export default function CaseStudyClient({ project }: { project: Project }) {
                   {quote.name}, {quote.role}
                 </figcaption>
               </figure>
+            </section>
+          )}
+
+          {cs && (
+            <section className="grid gap-10 border-t border-line py-20 lg:grid-cols-12">
+              <h2 className="z-label lg:col-span-3">Questions</h2>
+              <div className="divide-y divide-line border-y border-line lg:col-span-9">
+                {cs.faqs.map((f) => (
+                  <details key={f.question} className="group py-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg text-text-1">
+                      {f.question}
+                      <span aria-hidden className="text-text-2 transition-transform group-open:rotate-45">+</span>
+                    </summary>
+                    <p className="mt-4 max-w-2xl leading-relaxed text-text-2">{f.answer}</p>
+                  </details>
+                ))}
+              </div>
             </section>
           )}
 

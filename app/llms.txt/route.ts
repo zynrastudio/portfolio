@@ -31,7 +31,7 @@ export async function GET() {
     `- [Partner programme](${siteConfig.url}/partners): accountants, IT support firms, agencies and consultants earn 10% of a referred client's first project.`,
     '',
     '## Work',
-    ...projects.map((p) => `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${p.category}, ${p.year}. ${p.description}`),
+    ...projects.map((p) => `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${p.category}, ${p.year}. ${p.caseStudy?.summary ?? p.description}`),
     '',
     '## Insights',
     ...(articles.length ? articles.map((a) => `- [${a.title}](${siteConfig.url}/insights/${a.slug}): ${a.summary}`) : ['- No insights published yet.']),
