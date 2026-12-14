@@ -10,6 +10,7 @@ import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-ge
 import { siteConfig } from '@/lib/seo-config';
 import { formatPrice, serviceOffers } from '@/lib/services-data';
 import { projects } from '@/lib/projects-data';
+import { industries } from '@/lib/industries-data';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -121,6 +122,21 @@ export default async function ServicePage({ params }: PageProps) {
               </div>
             ))}
           </section>
+
+          {service.slug === 'ai-agent-development' && (
+            <section className="border-t border-line py-14">
+              <h2 className="z-label">By industry</h2>
+              <ul className="mt-6 grid gap-6 sm:grid-cols-4">
+                {industries.map((i) => (
+                  <li key={i.slug}>
+                    <Link href={`/industries/${i.slug}`} className="group block border-t border-line pt-4">
+                      <span className="text-lg font-medium text-text-1 group-hover:text-volt">{i.name} →</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {project && (
             <section className="border-t border-line py-14">

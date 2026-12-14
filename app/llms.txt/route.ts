@@ -2,6 +2,7 @@ import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
 import { capabilities } from '@/lib/site-content';
 import { formatPrice, serviceOffers } from '@/lib/services-data';
+import { industries, pilotOffer } from '@/lib/industries-data';
 import { faqs } from '@/lib/faq-data';
 import { getArticles } from '@/lib/notion-articles';
 
@@ -21,6 +22,13 @@ export async function GET() {
     '',
     '## Packages and pricing (USD)',
     ...serviceOffers.map((s) => `- [${s.title}](${siteConfig.url}/services/${s.slug}): ${formatPrice(s.price)}, ${s.timeline}. ${s.summary}`),
+    '',
+    '## Industries (AI assistants for front-office work)',
+    ...industries.map((i) => `- [${i.name}](${siteConfig.url}/industries/${i.slug}): ${i.summary}`),
+    `- Every engagement starts with a ${pilotOffer.title.toLowerCase()}: ${formatPrice({ min: pilotOffer.price })}, ${pilotOffer.timeline.toLowerCase()}.`,
+    '',
+    '## Referral partners',
+    `- [Partner programme](${siteConfig.url}/partners): accountants, IT support firms, agencies and consultants earn 10% of a referred client's first project.`,
     '',
     '## Work',
     ...projects.map((p) => `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${p.category}, ${p.year}. ${p.description}`),

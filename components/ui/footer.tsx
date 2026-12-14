@@ -9,6 +9,7 @@ const columns = [
     links: [
       { label: 'Work', href: '/projects' },
       { label: 'Services', href: '/services' },
+      { label: 'Industries', href: '/industries' },
       { label: 'Insights', href: '/insights' },
       { label: 'About', href: '/about' },
       { label: 'Free check', href: '/check' },
@@ -27,6 +28,7 @@ const columns = [
     links: [
       { label: siteConfig.links.email, href: `mailto:${siteConfig.links.email}` },
       { label: 'Book a call', href: '/contact' },
+      { label: 'Partners', href: '/partners' },
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
     ],
