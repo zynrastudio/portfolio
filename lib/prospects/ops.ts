@@ -160,6 +160,10 @@ const AI_TERMS_RE = /\b(ai|a\.i\.|llms?|gpt|agentic|ai agents?|autonomous|copilo
 // Sites that pitch AI throughout are already AI-native; they build agents themselves rather than buy them.
 export const looksAiNative = (excerpt: string) => (excerpt.match(AI_TERMS_RE)?.length ?? 0) >= 4;
 
+// A one-line pitch (YC, funding headline) that leads with AI or autonomy means the product itself is AI-native.
+const AI_PITCH_RE = /\b(ai|a\.i\.|ai-powered|ai-native|autonomous|agentic|ai agents?|llms?|gpt|copilot|machine learning|generative)\b/i;
+export const pitchesAi = (description: string | undefined) => Boolean(description && AI_PITCH_RE.test(description.slice(0, 200)));
+
 export function describeOps(ops: OpsCheck) {
   const lines = [
     ops.supportTools.length ? `Support tools on site: ${ops.supportTools.join(', ')}` : '',

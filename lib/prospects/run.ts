@@ -1,12 +1,12 @@
 import { findContactEmail } from './contacts';
 import { checkSite } from './gaps';
 import { draftAgentOutreach, draftOutreach, emailFooter } from './draft';
-import { domainOf, mapLimit } from './http';
+import { companyOrigin, domainOf, mapLimit } from './http';
 import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
 import { fromCms, fromCompaniesHouse, fromCqc, fromNppes, isUkCompany } from './registries';
-import { checkOperations, describeOps, looksAiNative } from './ops';
+import { checkOperations, describeOps, looksAiNative, pitchesAi } from './ops';
 import { scoreAgentProspect, scoreProspect } from './score';
 import { postDigest } from './telegram';
 import {
@@ -106,7 +106,10 @@ export async function collectCandidates(log: (msg: string) => void, track: Track
 
 async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Prospect; skip?: string }> {
   if (!c.website) return { skip: 'no website' };
-  const site = await checkSite(c.website);
+  // Try the parent of a careers subdomain first, then the posted host if the parent has no site.
+  const parent = companyOrigin(c.website);
+  let site = await checkSite(parent);
+  if ((!site.ok || !site.finalUrl) && parent !== c.website) site = await checkSite(c.website);
   if (!site.ok || !site.finalUrl) return { skip: 'site unreachable' };
   if (c.track === 'Agents') return evaluateAgent(c, site, minScore);
   const draft = await draftOutreach(c, site);
@@ -156,7 +159,9 @@ async function evaluateAgent(
   minScore: number,
 ): Promise<{ prospect?: Prospect; skip?: string }> {
   const finalUrl = site.finalUrl!;
-  if (looksAiNative(site.excerpt)) return { skip: 'already AI-native' };
+  // Only YC one-liners and funding headlines describe the product; job posts describe the role.
+  const pitch = c.source === 'YC non-AI' || c.source === 'Growth funding' ? c.description : undefined;
+  if (looksAiNative(site.excerpt) || pitchesAi(pitch)) return { skip: 'already AI-native' };
   const ops = await checkOperations(site.html ?? '', site.excerpt, finalUrl);
   const draft = await draftAgentOutreach(c, site, ops);
   if (!draft.sameCompany) return { skip: 'website mismatch' };
@@ -172,6 +177,7 @@ async function evaluateAgent(
     opsHeavy: draft.opsHeavy,
     teamSize: c.teamSize,
     founder: draft.founder,
+    signalAgeDays: c.signalDate ? Math.floor((Date.now() - new Date(c.signalDate).getTime()) / 86400000) : undefined,
   });
   if (score < minScore) return { skip: 'low score' };
   const opportunities = (draft.opportunities ?? []).filter(Boolean).slice(0, 3);
@@ -190,7 +196,8 @@ async function evaluateAgent(
       channel: channelOf(country),
       founder: draft.founder,
       gaps: [],
-      score,
+      // A published address means the lead can be approved and sent straight away.
+      score: Math.min(100, score + (contact?.email ? 5 : 0)),
       audit: `${draft.fitReason}\n\nEvidence:\n${describeOps(ops).map((l) => `- ${l}`).join('\n')}`,
       opportunities,
       contactEmail: contact?.email,

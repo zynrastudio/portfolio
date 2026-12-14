@@ -114,6 +114,7 @@ export async function fromCms(months = 12, sample = 40): Promise<Candidate[]> {
       source: 'CMS',
       track: 'Agents',
       signal: `Became a Medicare-certified ${a.dataset.kind} on ${date}`,
+      signalDate: date,
       sourceUrl: `https://data.cms.gov/provider-data/dataset/${a.dataset.id}`,
       description: `Medicare-certified ${a.dataset.kind} in ${a.city}, ${a.state}, certified ${date}.${a.ownership && a.ownership !== '-' ? ` Ownership: ${a.ownership.toLowerCase()}.` : ''}`,
       country: 'United States',
@@ -313,6 +314,7 @@ export async function fromCqc(days = 7, maxLocations = 120): Promise<Candidate[]
       track: 'Agents',
       signal: `Registered a new location with the CQC on ${loc.registrationDate}${services.length ? `: ${services.join(', ')}` : ''}`,
       sourceUrl: `https://www.cqc.org.uk/location/${loc.locationId}`,
+      signalDate: loc.registrationDate,
       description: [
         `${loc.type} location "${loc.name}" in ${loc.postalAddressTownCity ?? 'England'}${loc.postalCode ? `, ${loc.postalCode}` : ''}.`,
         `Provider: ${owner.name}, Companies House number ${owner.companiesHouseNumber}.`,
