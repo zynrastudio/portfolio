@@ -160,7 +160,7 @@ export const serviceOffers: ServiceOffer[] = [
   },
 ];
 
-export function formatPrice({ min, max }: ServiceOffer['price']) {
+export function formatPrice({ min, max }: Pick<ServiceOffer['price'], 'min' | 'max'>) {
   const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
   return max ? `${usd(min)}–${usd(max)}` : usd(min);
 }

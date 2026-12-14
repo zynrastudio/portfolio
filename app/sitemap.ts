@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
 import { serviceOffers } from '@/lib/services-data';
+import { industries } from '@/lib/industries-data';
 import { getArticles } from '@/lib/notion-articles';
 import { coverUrl } from '@/lib/insight-cover';
 
@@ -82,6 +83,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const industryRoutes: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}/industries`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.8 },
+    ...industries.map((i) => ({
+      url: `${baseUrl}/industries/${i.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
+    { url: `${baseUrl}/partners`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.6 },
+  ];
+
   // Dynamic project routes
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${baseUrl}/projects/${project.slug}`,
@@ -99,5 +111,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...projectRoutes, ...noteRoutes];
+  return [...staticRoutes, ...serviceRoutes, ...industryRoutes, ...projectRoutes, ...noteRoutes];
 }
