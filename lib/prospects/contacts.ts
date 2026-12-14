@@ -29,7 +29,13 @@ export function emailsIn(html: string) {
   const add = (raw: string) => {
     for (const m of decodeEntities(raw).matchAll(EMAIL_RE)) found.add(m[0].toLowerCase().replace(/^[._%+-]+|[._%+-]+$/g, ''));
   };
-  for (const m of html.matchAll(/href=["']mailto:([^"'?]+)/gi)) add(decodeURIComponent(m[1]));
+  for (const m of html.matchAll(/href=["']mailto:([^"'?]+)/gi)) {
+    try {
+      add(decodeURIComponent(m[1]));
+    } catch {
+      add(m[1]);
+    }
+  }
   for (const m of html.matchAll(/data-cfemail=["']([0-9a-f]+)["']/gi)) add(decodeCfEmail(m[1]));
   for (const m of html.matchAll(/\/cdn-cgi\/l\/email-protection#([0-9a-f]+)/gi)) add(decodeCfEmail(m[1]));
   add(visibleText(html));
