@@ -4,6 +4,20 @@ export interface ProjectPalette {
   b: string;
 }
 
+export interface CaseStudy {
+  /** Two or three sentences that answer "what did Zynra build and why it matters". */
+  summary: string;
+  /** ISO date of the last substantive update to the case study. */
+  updated: string;
+  context: string[];
+  approach: { title: string; body: string }[];
+  features: { title: string; body: string }[];
+  architecture: { label: string; value: string }[];
+  decisions: { title: string; body: string }[];
+  gallery?: { src: string; alt: string; caption: string }[];
+  faqs: { question: string; answer: string }[];
+}
+
 export interface Project {
   title: string;
   slug: string;
@@ -29,6 +43,7 @@ export interface Project {
   challenges: string[];
   solutions: string[];
   results: string[];
+  caseStudy?: CaseStudy;
 }
 
 export const projects: Project[] = [
@@ -100,7 +115,52 @@ export const projects: Project[] = [
       'Live in beta at app.loomcine.com.',
       'Quick clip today, full Studio production tomorrow, in one workspace.',
       'Credits ledger with reserve, capture and release, so failed jobs are never charged.'
-    ]
+    ],
+    caseStudy: {
+      summary: 'Zynra Studio designs and engineers LOOMCINE, a cinematic AI video studio whose core promise is visual continuity: the same character, location and grade from shot one to final export. We built the marketing site, a web studio with Quick Mode, Asset Lab and Studio Mode, a NestJS API with queue-based generation workers, a workspace credits ledger and an admin platform. It is live in beta at app.loomcine.com.',
+      updated: '2026-12-14',
+      context: [
+        'Text-to-video models can make one impressive clip. They struggle with the second and third shot: faces, wardrobe, props and lighting drift every time you prompt again, and references end up scattered across chats and folders.',
+        'LOOMCINE wanted a studio for directors, brands and creators who need repeatable worlds, not one-off clips. Generation is also expensive, so the product had to show the cost before every run and never charge for a job that fails.',
+      ],
+      approach: [
+        { title: 'Continuity as the product', body: 'We made reusable assets the centre of the system. Characters, locations, props and mood frames are generated once in Asset Lab, then tagged with @names in any prompt or storyboard panel.' },
+        { title: 'Four ways in, one workspace', body: 'Not every user wants a full pipeline. Quick Mode handles fast clips, Asset Lab builds the library and Studio Mode runs a whole production, all sharing the same assets and credit pool. A winning quick clip can be promoted into Studio.' },
+        { title: 'Approve before you spend', body: 'Studio runs Script → Assets → Storyboard → Production Canvas → Export. Storyboard frames are generated as images first, so composition and continuity are approved before video credits are spent.' },
+        { title: 'Ship safely in beta', body: 'Beta features are switched on with shared feature flags. Disabled modes are blocked at the page, API route and worker, not just hidden, so nothing unfinished or expensive is reachable by accident.' },
+      ],
+      features: [
+        { title: 'Quick Mode', body: 'Prompt-to-clip with Seedance 2.5, first and last frame control and @asset references.' },
+        { title: 'Asset Lab', body: 'Multi-view character turnarounds, environment blueprints, hero props and mood frames with GPT Image 2, reusable across every mode.' },
+        { title: 'Studio Mode', body: 'Script and beat breakdown, shot-first storyboard sheets, a continuity-aware Production Canvas and sequence export.' },
+        { title: 'Upfront credit quotes', body: 'Every image and video run shows its exact credit cost first, drawn from one workspace credit pool.' },
+        { title: 'Credits ledger and payments', body: 'Credits are reserved when a job starts, captured on success and released on failure. Top-ups run through Paystack.' },
+        { title: 'Help Center and admin', body: 'Guides, support requests and feedback for users. An operator admin for accounts, billing, support and announcements.' },
+      ],
+      architecture: [
+        { label: 'Web', value: 'Next.js and React with TypeScript, Tailwind CSS and a shadcn-based design system' },
+        { label: 'API', value: 'NestJS service with Supabase Postgres and row-level security' },
+        { label: 'Generation', value: 'Redis and BullMQ workers calling Seedance, GPT Image and Seedream' },
+        { label: 'Media', value: 'Cloudflare R2 storage and an FFmpeg render pipeline for sequences and export' },
+        { label: 'Monorepo', value: 'Separate web, API, worker and admin apps sharing config, db, AI, storage and render packages' },
+      ],
+      decisions: [
+        { title: 'Versioned job payloads', body: 'Queue payloads are versioned, so workers can be deployed independently and retried safely without double-charging.' },
+        { title: 'One flag source', body: 'Feature flags live in one shared package that the web app, API and workers all import, so a mode is either on everywhere or off everywhere.' },
+        { title: 'Ledger, not balances', body: 'Credits move through reserve, capture and release entries instead of editing a balance, which keeps every charge auditable.' },
+      ],
+      gallery: [
+        { src: '/image/portfolio/loomcine-studio.webp', alt: 'LOOMCINE Studio Mode page: Direct a whole story, not isolated clips', caption: 'Studio Mode: script to export in five connected stages.' },
+        { src: '/image/portfolio/loomcine-asset-lab.webp', alt: 'LOOMCINE Asset Lab page showing a multi-view robot character sheet', caption: 'Asset Lab: build a character or world once and reuse it everywhere.' },
+        { src: '/image/portfolio/loomcine-quick-mode.webp', alt: 'LOOMCINE Quick Mode page: Prompt to cinema in seconds', caption: 'Quick Mode: fast, reference-driven clips that can be promoted into Studio.' },
+      ],
+      faqs: [
+        { question: 'What did Zynra Studio build for LOOMCINE?', answer: 'Product design and full-stack engineering across the whole product: the marketing site, the web studio (Quick Mode, Asset Lab and Studio Mode), the API and generation workers, the credits ledger with Paystack payments, the Help Center and the admin platform.' },
+        { question: 'How does LOOMCINE keep characters consistent across shots?', answer: 'Characters, locations, props and grades are created once as reusable assets in Asset Lab and referenced by @name in prompts and storyboard panels. Studio Mode approves storyboard frames before generating video, so every shot is built from the same locked references.' },
+        { question: 'What is LOOMCINE built with?', answer: 'Next.js and TypeScript on the front end, a NestJS API, Supabase Postgres, Redis and BullMQ workers, Cloudflare R2 storage and FFmpeg rendering. Video uses Seedance 2.5 and images use GPT Image 2.' },
+        { question: 'Is LOOMCINE live?', answer: 'Yes. LOOMCINE is in public beta at app.loomcine.com, and Zynra Studio continues to build it.' },
+      ],
+    },
   },
   {
     title: 'Krabs AI',
@@ -135,7 +195,50 @@ export const projects: Project[] = [
       'Live in invite-only beta at krabs.zynra.studio.',
       'Profiles, opportunities and rankings share one data contract.',
       'Subscription billing built in from day one.'
-    ]
+    ],
+    caseStudy: {
+      summary: 'Krabs is an AI scout for freelancers, built in-house by Zynra Studio since September 2026. Freelancers teach Krabs what they do and what is worth their time; Krabs pulls jobs from public boards, structures them, ranks matches and explains why each one was picked. An operator approves every batch before it is delivered. It is live in invite-only beta at krabs.zynra.studio.',
+      updated: '2026-12-14',
+      context: [
+        'Freelancers lose hours scrolling job boards for the few posts that fit their skills, rates and the work they actually want. Generic alerts match on keywords and ignore what someone has said they never want to do.',
+        'We built Krabs as our own product to prove the kind of system we build for clients: an AI workflow with clear data contracts, a human in the loop, usage limits and billing, shipped in small, tested phases.',
+      ],
+      approach: [
+        { title: 'Start with a profile worth hunting for', body: 'The first release was a calm, invite-only intake. Freelancers describe their identity, expertise, the work they want, hard exclusions, economics, portfolio and scouting volume, in their own words, with draft save and CV upload.' },
+        { title: 'Structure the opportunities', body: 'Job posts are parsed deterministically first, then mapped to a shared skills taxonomy, with the LLM used only inside a narrow boundary. Duplicates and relisted posts are tracked through a lifecycle.' },
+        { title: 'Match, rank and explain', body: 'Matching checks eligibility, scores each dimension and applies a decision policy. Every pick carries a plain-language reason. Golden test sets keep the matching stable as rules change.' },
+        { title: 'Keep a human in the loop', body: 'An operator desk reviews each ranking run before anything reaches a freelancer. Every support action is logged, and plan limits are enforced in the database.' },
+      ],
+      features: [
+        { title: 'Invite-only intake', body: 'A nine-step conversational onboarding guided by Krabs, a live 3D crab mascot, with draft save and CV upload.' },
+        { title: 'Source engine', body: 'Adapters for RemoteOK, Himalayas, Jobicy, Hacker News hiring threads and company job boards, plus operator paste-in.' },
+        { title: 'Explained matches', body: 'The freelancer app shows each delivered opportunity with its match label, budget and why Krabs picked it.' },
+        { title: 'Krabs AI assist', body: 'On any opportunity, Krabs can explain what the client wants, why you match, what you are missing, which portfolio project to use, and draft a short message.' },
+        { title: 'Plans and usage', body: 'A one-time trial, then plans with monthly opportunity targets and limits, metered through an append-only usage ledger and subscription billing.' },
+        { title: 'Operator desk', body: 'Invite freelancers, review profiles and ranking runs, manage sources, and see plans, revenue, AI cost per request and support history.' },
+      ],
+      architecture: [
+        { label: 'App', value: 'Next.js and React with TypeScript, Tailwind CSS, Motion and Three.js for the mascot' },
+        { label: 'Data', value: 'Supabase Postgres with row-level security; database functions for approvals, usage and support actions' },
+        { label: 'AI', value: 'LLM calls for normalization and the assistant, each logged with model, tokens, time and cost' },
+        { label: 'Matching', value: 'Profile normalization, opportunity intelligence, matching and ranking engines with golden test sets' },
+      ],
+      decisions: [
+        { title: 'Deterministic first, AI second', body: 'Rules handle everything they can, and the LLM fills only the gaps. That keeps results explainable and AI costs predictable.' },
+        { title: 'Limits live in the database', body: 'Each delivered opportunity consumes one unit through an idempotent ledger entry, so re-deliveries are free and plan maximums can never be exceeded.' },
+        { title: 'Scores stay private', body: 'Freelancers see reasons, not raw scores or operator notes. Only operator-approved recommendations ever reach the feed.' },
+      ],
+      gallery: [
+        { src: '/image/portfolio/krabs-landing.webp', alt: 'Krabs landing page: Let Krabs look for the work, with the 3D crab mascot', caption: 'The invite-only landing page, with Krabs the mascot.' },
+        { src: '/image/portfolio/krabs-sign-in.webp', alt: 'Krabs sign-in page for invited freelancers', caption: 'Sign-in for invited freelancers.' },
+      ],
+      faqs: [
+        { question: 'What is Krabs AI?', answer: 'Krabs is an AI scout for freelancers. It learns what a freelancer does, wants and refuses, scouts public job boards, ranks the opportunities that fit and explains each pick. It is built and run by Zynra Studio.' },
+        { question: 'How does Krabs decide which opportunities to send?', answer: 'Each opportunity is structured against a shared skills taxonomy, checked for eligibility against the freelancer\'s exclusions and economics, scored on several dimensions and passed through a decision policy. An operator approves each batch before delivery.' },
+        { question: 'What is Krabs built with?', answer: 'Next.js, TypeScript and Supabase Postgres, with Three.js for the 3D mascot and LLM calls for normalization and the in-app assistant.' },
+        { question: 'Can I use Krabs?', answer: 'Krabs is in invite-only beta at krabs.zynra.studio. Freelancers join through an invitation email.' },
+      ],
+    },
   },
   {
     title: 'Esplit',
