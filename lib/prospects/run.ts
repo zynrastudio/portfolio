@@ -206,12 +206,12 @@ export async function runProspecting(opts: RunOptions = {}) {
   // Saves run one at a time so the daily cap and the duplicate checks see every earlier save.
   const savedDomains = new Set<string>();
   let saveQueue: Promise<unknown> = Promise.resolve();
+  const healthcareFull = (source: Candidate['source']) =>
+    HEALTHCARE_SOURCES.has(source) && saved.filter((s) => HEALTHCARE_SOURCES.has(s.prospect.source)).length >= healthcareLimit;
   const saveOnce = (prospect: Prospect) => {
     const task = saveQueue.then(async () => {
       if (saved.length >= limit) return skip('over daily limit');
-      if (HEALTHCARE_SOURCES.has(prospect.source) && saved.filter((s) => HEALTHCARE_SOURCES.has(s.prospect.source)).length >= healthcareLimit) {
-        return skip('over healthcare limit');
-      }
+      if (healthcareFull(prospect.source)) return skip('over healthcare limit');
       const key = prospect.domain ?? prospect.company.toLowerCase();
       if (savedDomains.has(key)) return skip('duplicate');
       if (!opts.dryRun && (await alreadyKnown(prospect.domain, prospect.company))) return skip('already in Notion');
@@ -230,6 +230,8 @@ export async function runProspecting(opts: RunOptions = {}) {
     i += batch.length;
     await mapLimit(batch, 4, async (c) => {
       try {
+        // Skips the site checks and LLM call for healthcare leads once their cap is full, saving the time budget for other sources.
+        if (healthcareFull(c.source)) return skip('over healthcare limit');
         if (!opts.dryRun && (await alreadyKnown(domainOf(c.website), c.company))) return skip('already in Notion');
         const { prospect, skip: reason } = await evaluate(c, minScore);
         if (!prospect) return skip(reason ?? 'unknown');
