@@ -29,16 +29,9 @@ export function channelOf(country: string | undefined): Channel {
 
 // Under PECR, sole traders and ordinary partnerships count as individuals and need consent for cold email,
 // so UK operations leads are kept only when the site shows they are a limited company, LLP or plc.
-const UK_INCORPORATED_RE = /\b(?:ltd|llp|plc)\b|company (?:registration )?(?:no|number)|registered in (?:england|scotland|wales|northern ireland)/i;
-// "Limited" only counts as a company-name suffix: "Acme Services Limited" or "ACME SERVICES LIMITED",
-// not "Places are limited", "Special Limited Offer" or "Limited Edition".
-const LIMITED_NAME_RE =
-  /\b(?!(?:Special|Very|Strictly|Extremely|Only|Are|Is|Be|Time)\b)[A-Z][\w&'-]* (?:Limited|LIMITED)\b(?! (?:Offer|Time|Edition|Stock|Spaces?|Places?|Availability|Access|Warranty|Run|Release|Deal|Supply|Seats?)\b)/i;
-const NAME_SUFFIX_RE = /\b[A-Z][\w&'-]* (?:Limited|LIMITED)\b/;
-const pageText = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;|\u00a0/gi, ' ').replace(/\s+/g, ' ');
+// Bare "Limited" is ignored (too easy to match "Limited parking"); UK companies must show their registered
+// number and place of registration on their website, which the other patterns pick up.
+const UK_INCORPORATED_RE =
+  /\b(?:ltd|llp|plc)\b|\b(?:company|registration|registered|reg\.?)(?: company| registration)? (?:no|number)\b|\b(?:registered|incorporated) in (?:england|scotland|wales|northern ireland)\b/i;
 
-export const looksUkIncorporated = (html: string) => {
-  const text = pageText(html);
-  if (UK_INCORPORATED_RE.test(text)) return true;
-  return [...text.matchAll(new RegExp(NAME_SUFFIX_RE.source, 'g'))].some((m) => LIMITED_NAME_RE.test(text.slice(m.index, m.index + m[0].length + 20)));
-};
+export const looksUkIncorporated = (html: string) => UK_INCORPORATED_RE.test(html.replace(/&nbsp;|&#160;|\u00a0/gi, ' '));
