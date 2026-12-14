@@ -117,7 +117,9 @@ async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Pr
   if (region === 'Other') return { skip: 'outside US/UK/EU' };
   const score = scoreProspect({ source: c.source, gaps: site.gaps, teamSize: c.teamSize, founder: draft.founder });
   if (score < minScore) return { skip: 'low score' };
-  const contact = await contactFor(country, site, draft.founder);
+  // UK cold email is only for incorporated companies; other UK leads stay in review without an address.
+  const ukChecked = region !== 'UK' || (await isUkCompany(c, site.html ?? site.excerpt));
+  const contact = ukChecked ? await contactFor(country, site, draft.founder) : undefined;
   return {
     prospect: {
       company: c.company,
