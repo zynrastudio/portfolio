@@ -5,6 +5,10 @@
       "schedule": "0 6 * * 1-5"
     },
     {
+      "path": "/api/prospects/run?track=agents",
+      "schedule": "20 6 * * 1-5"
+    },
+    {
       "path": "/api/prospects/send",
       "schedule": "0 8 * * 2-4"
     },

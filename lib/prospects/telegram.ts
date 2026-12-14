@@ -1,10 +1,10 @@
-import type { Prospect } from './types';
+import type { Prospect, Track } from './types';
 
 const MAX_LENGTH = 4096;
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export async function postDigest(saved: { prospect: Prospect; url?: string }[], notes: string[]) {
+export async function postDigest(saved: { prospect: Prospect; url?: string }[], notes: string[], track: Track = 'Build/GEO') {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return false;
@@ -17,8 +17,8 @@ export async function postDigest(saved: { prospect: Prospect; url?: string }[], 
   });
   const footer = notes.length ? `\n<i>${escape(notes.join(' · ').slice(0, 500))}</i>` : '';
   let text = saved.length
-    ? `<b>${saved.length} new prospects for review</b> in Zynra Prospects. Set Status to Approved to queue them.`
-    : '<b>No new prospects today.</b>';
+    ? `<b>${track}: ${saved.length} new prospects for review</b> in Zynra Prospects. Set Status to Approved to queue them.`
+    : `<b>${track}: no new prospects today.</b>`;
   for (const [i, line] of lines.entries()) {
     const more = `\n…and ${lines.length - i} more in Notion.`;
     if (text.length + line.length + 1 + footer.length + more.length > MAX_LENGTH) {

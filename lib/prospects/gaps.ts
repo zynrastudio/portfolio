@@ -27,7 +27,7 @@ function blocksAiCrawlers(robots: string) {
   return AI_BOTS.some((bot) => (groups.has(bot) ? groups.get(bot) : groups.get('*')) === true);
 }
 
-function visibleText(html: string) {
+export function visibleText(html: string) {
   return html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
@@ -86,5 +86,5 @@ export async function checkSite(website: string): Promise<SiteCheck> {
   }
 
   const title = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? '';
-  return { ok: true, finalUrl, loadMs, gaps, excerpt: `${title}\n${text}`.slice(0, 3000) };
+  return { ok: true, finalUrl, loadMs, gaps, excerpt: `${title}\n${text}`.slice(0, 3000), html };
 }

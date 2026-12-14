@@ -1,4 +1,16 @@
-export type Source = 'YC' | 'Show HN' | 'Funding news' | 'Accelerator' | 'Hiring' | 'Product Hunt' | 'BetaList';
+export type Source =
+  | 'YC'
+  | 'Show HN'
+  | 'Funding news'
+  | 'Accelerator'
+  | 'Hiring'
+  | 'Product Hunt'
+  | 'BetaList'
+  | 'Automation hiring'
+  | 'Ops hiring'
+  | 'Growth funding'
+  | 'YC non-AI';
+export type Track = 'Build/GEO' | 'Agents';
 export type Region = 'US' | 'UK' | 'EU' | 'Other';
 export type Channel = 'Email' | 'LinkedIn only';
 
@@ -16,11 +28,13 @@ export interface Candidate {
   company: string;
   website?: string;
   source: Source;
+  track: Track;
   signal: string;
   sourceUrl: string;
   description?: string;
   country?: string;
   teamSize?: number;
+  opsRoleCount?: number;
 }
 
 export interface SiteCheck {
@@ -29,6 +43,34 @@ export interface SiteCheck {
   loadMs?: number;
   gaps: Gap[];
   excerpt: string;
+  html?: string;
+}
+
+export interface Jobs {
+  board?: string;
+  automation: string[];
+  ops: string[];
+}
+
+export interface OpsCheck {
+  supportTools: string[];
+  helpCentre: boolean;
+  manualFlows: string[];
+  pdfForms: number;
+  aiAssistant: boolean;
+  jobs: Jobs;
+}
+
+export interface AgentDraft {
+  sameCompany: boolean;
+  isFit: boolean;
+  fitReason: string;
+  opsHeavy: boolean;
+  country: string;
+  founder: string | null;
+  opportunities: string[];
+  subject: string;
+  email: string;
 }
 
 export interface Draft {
@@ -47,6 +89,7 @@ export interface Prospect {
   website?: string;
   domain?: string;
   source: Source;
+  track: Track;
   signal: string;
   sourceUrl: string;
   country: string;
@@ -56,6 +99,7 @@ export interface Prospect {
   gaps: Gap[];
   score: number;
   audit: string;
+  opportunities?: string[];
   subject: string;
   email: string;
 }
