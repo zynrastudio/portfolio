@@ -1,7 +1,7 @@
 import { findContactEmail } from './contacts';
 import { checkSite } from './gaps';
 import { draftAgentOutreach, draftOutreach, emailFooter } from './draft';
-import { domainOf, mapLimit } from './http';
+import { companyOrigin, domainOf, mapLimit } from './http';
 import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
 import { channelOf, regionOf } from './region';
@@ -106,7 +106,10 @@ export async function collectCandidates(log: (msg: string) => void, track: Track
 
 async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Prospect; skip?: string }> {
   if (!c.website) return { skip: 'no website' };
-  const site = await checkSite(c.website);
+  // Try the parent of a careers subdomain first, then the posted host if the parent has no site.
+  const parent = companyOrigin(c.website);
+  let site = await checkSite(parent);
+  if ((!site.ok || !site.finalUrl) && parent !== c.website) site = await checkSite(c.website);
   if (!site.ok || !site.finalUrl) return { skip: 'site unreachable' };
   if (c.track === 'Agents') return evaluateAgent(c, site, minScore);
   const draft = await draftOutreach(c, site);

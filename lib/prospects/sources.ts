@@ -1,5 +1,5 @@
 import { askJson, llmConfigured } from './llm';
-import { companyOrigin, decodeEntities, domainOf, fetchJson, fetchText, mapLimit } from './http';
+import { decodeEntities, domainOf, fetchJson, fetchText, mapLimit } from './http';
 import { regionOf } from './region';
 import { isAutomationRole, opsRoles } from './roles';
 import type { Candidate } from './types';
@@ -480,7 +480,7 @@ async function hiringPosts(threadId: string, queries: string[]) {
       );
       const company = header.split('|')[0].replace(/\(.*?\)/g, '').trim().slice(0, 60);
       if (!website || !company || /^\*|no longer|closed|filled/i.test(company)) return [];
-      return [{ id: h.objectID, company, website: companyOrigin(website), header, text }];
+      return [{ id: h.objectID, company, website: new URL(website).origin, header, text }];
     });
 }
 
