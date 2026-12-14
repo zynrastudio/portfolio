@@ -1,4 +1,4 @@
-import { fetchJson, fetchText } from './http';
+import { decodeEntities, fetchJson, fetchText } from './http';
 import { isAutomationRole, opsRoles } from './roles';
 import type { Jobs, OpsCheck } from './types';
 
@@ -29,7 +29,14 @@ const AI_ASSISTANT_RE = /\b(ai assistant|ai chat|chat with (our )?ai|ask ai|ai a
 const HELP_LINK_RE = /href=["'](https?:\/\/(?:help|support|docs|faq)\.[^"']+|[^"']*\/(?:help|support|faq|help-center|helpcenter|hc\/[a-z-]+)\/?)["']/i;
 const CAREERS_LINK_RE = /href=["']((?:[^"'#?]*\/)?(careers|jobs|join-us|work-with-us|join)(?:\.html?)?\/?)["']/gi;
 
-type Board = { kind: 'greenhouse' | 'lever' | 'ashby'; token: string; eu?: boolean };
+type Board = {
+  kind: 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'bamboohr' | 'breezy' | 'personio';
+  token: string;
+  eu?: boolean;
+  tld?: string;
+};
+
+const NOT_A_TENANT = /^(www|api|app|apps|assets|static|cdn|help|support|marketplace|jobs|careers|embed)$/i;
 
 function findBoard(html: string): Board | undefined {
   const gh = html.match(/(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io\/(?:embed\/job_board(?:\/js)?\?for=)?([a-z0-9_-]+)/i);
@@ -38,12 +45,38 @@ function findBoard(html: string): Board | undefined {
   if (lever) return { kind: 'lever', token: lever[2], eu: Boolean(lever[1]) };
   const ashby = html.match(/jobs\.ashbyhq\.com\/([a-z0-9_.%-]+)/i);
   if (ashby && ashby[1] !== 'api') return { kind: 'ashby', token: ashby[1] };
+  // Small-business job boards: clinics, firms and agencies tend to use these rather than Greenhouse, Lever or Ashby.
+  const workable = html.match(/apply\.workable\.com\/(?:api\/v\d\/widget\/accounts\/)?([a-z0-9_-]+)/i);
+  if (workable && !/^(api|j)$/i.test(workable[1])) return { kind: 'workable', token: workable[1] };
+  const bamboo = html.match(/\/\/([a-z0-9-]+)\.bamboohr\.com/i);
+  if (bamboo && !NOT_A_TENANT.test(bamboo[1])) return { kind: 'bamboohr', token: bamboo[1] };
+  const breezy = html.match(/\/\/([a-z0-9-]+)\.breezy\.hr/i);
+  if (breezy && !NOT_A_TENANT.test(breezy[1])) return { kind: 'breezy', token: breezy[1] };
+  const personio = html.match(/\/\/([a-z0-9-]+)\.jobs\.personio\.(de|com)/i);
+  if (personio) return { kind: 'personio', token: personio[1], tld: personio[2].toLowerCase() };
   return undefined;
 }
 
 // Public, keyless job-board APIs that companies publish for their own careers pages.
-async function boardTitles({ kind, token, eu }: Board) {
+async function boardTitles({ kind, token, eu, tld }: Board) {
   const t = encodeURIComponent(token);
+  if (kind === 'workable') {
+    const data = await fetchJson<{ jobs: { title: string }[] }>(`https://apply.workable.com/api/v1/widget/accounts/${t}`, 8000);
+    return data.jobs.map((j) => j.title);
+  }
+  if (kind === 'bamboohr') {
+    const data = await fetchJson<{ result: { jobOpeningName: string }[] }>(`https://${t}.bamboohr.com/careers/list`, 8000);
+    return data.result.map((j) => j.jobOpeningName);
+  }
+  if (kind === 'breezy') {
+    const data = await fetchJson<{ name: string }[]>(`https://${t}.breezy.hr/json`, 8000);
+    return data.map((j) => j.name);
+  }
+  if (kind === 'personio') {
+    const { res, text } = await fetchText(`https://${t}.jobs.personio.${tld ?? 'de'}/xml`, 8000, { accept: 'application/xml' });
+    if (!res.ok) throw new Error(`Personio returned ${res.status}`);
+    return [...text.matchAll(/<position>[\s\S]*?<name>([\s\S]*?)<\/name>/g)].map((m) => decodeEntities(m[1]));
+  }
   if (kind === 'greenhouse') {
     const data = await fetchJson<{ jobs: { title: string }[] }>(`https://boards-api.greenhouse.io/v1/boards/${t}/jobs`, 8000);
     return data.jobs.map((j) => j.title);
@@ -56,7 +89,15 @@ async function boardTitles({ kind, token, eu }: Board) {
   return data.jobs.map((j) => j.title);
 }
 
-const BOARD_NAME = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' } as const;
+const BOARD_NAME = {
+  greenhouse: 'Greenhouse',
+  lever: 'Lever',
+  ashby: 'Ashby',
+  workable: 'Workable',
+  bamboohr: 'BambooHR',
+  breezy: 'Breezy HR',
+  personio: 'Personio',
+} as const;
 
 async function htmlOf(url: string) {
   try {
@@ -73,6 +114,7 @@ function guessBoard(html: string, origin: string): Board | undefined {
   if (/ashbyhq|ashby_embed|ashby-job/i.test(html)) return { kind: 'ashby', token };
   if (/greenhouse\.io/i.test(html)) return { kind: 'greenhouse', token };
   if (/lever\.co/i.test(html)) return { kind: 'lever', token };
+  if (/workable\.com/i.test(html)) return { kind: 'workable', token };
   return undefined;
 }
 

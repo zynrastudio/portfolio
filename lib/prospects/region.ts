@@ -26,3 +26,10 @@ export function regionOf(country: string | undefined): Region {
 export function channelOf(country: string | undefined): Channel {
   return country && LINKEDIN_ONLY.includes(norm(country)) ? 'LinkedIn only' : 'Email';
 }
+
+// Under PECR, sole traders and ordinary partnerships count as individuals and need consent for cold email,
+// so UK operations leads are kept only when the site shows they are a limited company, LLP or plc.
+const UK_INCORPORATED_RE =
+  /\b(?:ltd|llp|plc)\b|\blimited\b(?!\s+(?:time|edition|offer|availability|spaces?|places?|stock|warranty|access|to|in|by|number|budget|resources))|company (?:registration )?(?:no|number)|registered in (?:england|scotland|wales|northern ireland)/i;
+
+export const looksUkIncorporated = (html: string) => UK_INCORPORATED_RE.test(html);

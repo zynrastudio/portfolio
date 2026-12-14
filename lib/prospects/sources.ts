@@ -1,5 +1,5 @@
 import { askJson, llmConfigured } from './llm';
-import { decodeEntities, domainOf, fetchJson, fetchText } from './http';
+import { decodeEntities, domainOf, fetchJson, fetchText, mapLimit } from './http';
 import { regionOf } from './region';
 import { isAutomationRole, opsRoles } from './roles';
 import type { Candidate } from './types';
@@ -298,6 +298,120 @@ export async function fromGrowthFunding(days = 3): Promise<Candidate[]> {
   );
 }
 
+/* ---------- SEC Form D (EDGAR full-text search: free, no key; SEC asks for a contact user agent and at most 10 requests a second) ---------- */
+
+const SEC_HEADERS = { 'user-agent': 'Zynra Studio hi@zynra.studio' };
+// Form D industry groups whose companies run on front-office and admin work. Funds, banking, real estate, biotech and pharma are left out.
+const FORM_D_INDUSTRIES = [
+  'Hospitals and Physicians', 'Other Health Care', 'Health Insurance', 'Insurance', 'Business Services', 'Retailing',
+  'Restaurants', 'Construction', 'Lodging and Conventions', 'Tourism and Travel Services',
+];
+const FUND_NAME_RE = /\b(fund|funds|capital|ventures|investors|spv|feeder|reit|realty|properties)\b/i;
+const US_STATES = new Set(
+  'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '),
+);
+
+interface EdgarHit {
+  _id: string;
+  _source: { ciks: string[]; form: string; file_date: string; display_names: string[] };
+}
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+const xmlTag = (xml: string, name: string) => decodeEntities(xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1] ?? '');
+const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `$${Math.round(n / 1e3)}k`);
+
+const titleCase = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, (ch) => ch.toUpperCase()) : s);
+
+function displayName(entity: string) {
+  return titleCase(entity
+    .replace(/\/[A-Z]{2}$/, '')
+    .replace(/,?\s+(inc|incorporated|corp|corporation|co|company|llc|l\.l\.c|ltd|pllc|pc|p\.c|lp|l\.p|llp)\.?$/i, '')
+    .trim());
+}
+
+async function siteMatchesFiling(website: string, terms: string[], phone: string) {
+  const wanted = terms.filter((t) => t.length > 2).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'));
+  const digits = phone.replace(/\D/g, '').slice(-10);
+  for (const path of ['', '/about', '/contact']) {
+    try {
+      const { res, text } = await fetchText(new URL(path || '/', website).toString(), 10000);
+      if (!res.ok) continue;
+      if (wanted.some((re) => re.test(text)) || (digits.length === 10 && text.replace(/\D/g, '').includes(digits))) return true;
+    } catch {}
+  }
+  return false;
+}
+
+// New private raises by US operating companies in admin-heavy industries; the filing names the company, city and officers, not a website.
+export async function fromFormD(days = 7): Promise<Candidate[]> {
+  const end = new Date();
+  const start = new Date(end.getTime() - days * 86400 * 1000);
+  const searches = await mapLimit(FORM_D_INDUSTRIES, 3, async (industry) => {
+    const q = encodeURIComponent(`"${industry}"`);
+    const url = `https://efts.sec.gov/LATEST/search-index?q=${q}&forms=D&dateRange=custom&startdt=${isoDay(start)}&enddt=${isoDay(end)}`;
+    try {
+      return (await fetchJson<{ hits: { hits: EdgarHit[] } }>(url, 15000, SEC_HEADERS)).hits.hits;
+    } catch {
+      return [];
+    }
+  });
+  const filings = new Map<string, EdgarHit>();
+  for (const hit of searches.flat()) {
+    if (hit._source.form !== 'D' || !hit._source.ciks?.length) continue;
+    filings.set(hit._id.split(':')[0], hit);
+  }
+
+  const candidates = await mapLimit([...filings.entries()], 4, async ([adsh, hit]): Promise<Candidate | null> => {
+    const cik = Number(hit._source.ciks[0]);
+    const folder = `https://www.sec.gov/Archives/edgar/data/${cik}/${adsh.replace(/-/g, '')}`;
+    let xml: string;
+    try {
+      const { res, text } = await fetchText(`${folder}/primary_doc.xml`, 10000, SEC_HEADERS);
+      if (!res.ok) return null;
+      xml = text;
+    } catch {
+      return null;
+    }
+    const industry = xmlTag(xml, 'industryGroupType');
+    const entity = xmlTag(xml, 'entityName');
+    const state = xmlTag(xml.match(/<issuerAddress>[\s\S]*?<\/issuerAddress>/)?.[0] ?? '', 'stateOrCountry');
+    if (!FORM_D_INDUSTRIES.includes(industry) || /<investmentFundInfo>/.test(xml)) return null;
+    if (xmlTag(xml, 'isAmendment') === 'true' || !US_STATES.has(state) || !entity || FUND_NAME_RE.test(entity)) return null;
+    const sold = Number(xmlTag(xml, 'totalAmountSold')) || 0;
+    const offered = Number(xmlTag(xml, 'totalOfferingAmount')) || 0;
+    if (Math.max(sold, offered) < 250000) return null;
+
+    const company = displayName(entity);
+    const website = await resolveWebsite(company);
+    if (!website) return null;
+    const people = [...xml.matchAll(/<relatedPersonInfo>([\s\S]*?)<\/relatedPersonInfo>/g)].map(([, p]) => p);
+    const officers = people
+      .filter((p) => /<relationship>Executive Officer<\/relationship>/.test(p))
+      .map((p) => `${xmlTag(p, 'firstName')} ${xmlTag(p, 'lastName')}`.trim())
+      .slice(0, 3);
+    const city = titleCase(xmlTag(xml, 'city'));
+    // Name lookups often land on a bigger namesake, so the site must mention the filing's city or one of its people.
+    if (!(await siteMatchesFiling(website, [city, ...people.map((p) => xmlTag(p, 'lastName'))], xmlTag(xml, 'issuerPhoneNumber')))) return null;
+    const amount = sold ? `raised ${usd(sold)}${offered > sold ? ` of a ${usd(offered)} round` : ''}` : `opened a ${usd(offered)} round`;
+    return {
+      company,
+      website,
+      source: 'Form D',
+      track: 'Agents',
+      signal: `Filed a Form D with the SEC on ${hit._source.file_date}: ${amount} (${industry})`,
+      sourceUrl: `${folder}/${adsh}-index.htm`,
+      description: [
+        `${industry} company based in ${city ? `${city}, ` : ''}${state}.`,
+        officers.length ? `Executive officers named in the filing: ${officers.join(', ')}.` : '',
+        `Revenue range: ${xmlTag(xml, 'revenueRange') || 'not stated'}.`,
+        /<overFiveYears>true<\/overFiveYears>/.test(xml) ? 'Incorporated more than five years ago.' : '',
+      ].filter(Boolean).join(' '),
+      country: 'United States',
+    };
+  });
+  return candidates.filter((c): c is Candidate => c !== null);
+}
+
 /* ---------- Founding roles (Hacker News "Who is hiring?" thread) ---------- */
 
 const FOUNDING_ROLE_RE = /\b(founding|first)\s+(full[- ]stack\s+|front[- ]?end\s+|product\s+|software\s+|design\s+)?(engineer|designer|developer|hire)s?\b/i;
@@ -384,6 +498,7 @@ export async function fromAgentHiring(): Promise<Candidate[]> {
   const posts = await hiringPosts(thread.id, [
     'automation', 'zapier', 'n8n', 'revops', 'revenue operations', 'operations', 'customer support', 'customer success',
     'support specialist', 'data entry', 'SDR', 'sales development', 'implementation', 'onboarding', 'recruiter',
+    'receptionist', 'paralegal', 'dispatcher', 'office manager',
   ]);
   return posts.flatMap((p) => {
     // Role names sit in the header or in short list lines near the top; long paragraphs describe the company instead.

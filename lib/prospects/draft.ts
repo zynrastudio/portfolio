@@ -54,14 +54,14 @@ ${site.excerpt}
 Return JSON:
 {
  "sameCompany": boolean, // the website clearly belongs to the company in the signal
- "isFit": boolean, // a company of roughly 3-500 people with repetitive support, sales, operations or document work that an AI agent or automation could take on, or a software company that could add a focused agent to its product. false for: companies whose product is already AI-native (AI is the core of what they sell) or is an agent, chatbot or automation tool; software agencies, AI or automation consultancies; big enterprises; government; open-source projects; research; crypto tokens
+ "isFit": boolean, // a company of roughly 3-500 people with repetitive support, sales, operations or document work that an AI agent or automation could take on, including owner-run service businesses such as clinics, home care agencies, dental or therapy practices, law firms and accounting firms, or a software company that could add a focused agent to its product. false for: companies whose product is already AI-native (AI is the core of what they sell) or is an agent, chatbot or automation tool; software agencies, AI or automation consultancies; biotech, pharma, medical-device or hardware R&D companies; investment funds and property-holding vehicles; big enterprises and hospital systems; government; open-source projects; research; crypto tokens
  "fitReason": string, // one sentence naming the work an agent could take on
- "opsHeavy": boolean, // operations-heavy business: logistics, recruiting or staffing, legal, accounting, insurance, real estate, healthcare administration, e-commerce, agencies, marketplaces, financial operations
+ "opsHeavy": boolean, // operations-heavy business: logistics, recruiting or staffing, legal, accounting, insurance, real estate, clinics, home care and other healthcare providers or administration, e-commerce, agencies, marketplaces, financial operations
  "country": string, // HQ country in English if known from the inputs, else ""
  "founder": string | null, // founder or CEO full name only if stated in the inputs
- "opportunities": [string, string, string], // 3 specific agent or automation ideas grounded in the evidence and website text, best first, each under 30 words, each naming the task, the tools or data it would use, and where a person reviews the output
+ "opportunities": [string, string, string], // 3 specific agent or automation ideas grounded in the evidence and website text, best first, each under 30 words, each naming the task, the tools or data it would use, and where a person reviews the output. For healthcare providers, keep to front-office and admin work (intake, scheduling, referrals, insurance verification, reminders, billing follow-up), never clinical decisions. For law and accounting firms, think client intake, document collection, deadline reminders and status updates
  "subject": string, // 2-5 words, lowercase, no clickbait
- "email": string // first cold email body, max 110 words, plain text, no links. Open with "Hi {first name}," if founder is known, else "Hi {company} team,". Reference the signal in one line using only what the signal says, describe the single best opportunity in two sentences, with a person approving the output, then offer to send two more automation ideas for their team. End with a soft question. No sign-off. No claims about hours or money saved. Don't point out what the company lacks, such as having no AI yet.
+ "email": string // first cold email body, max 110 words, plain text, no links. Open with "Hi {first name}," if founder is known, else "Hi {company} team,". Reference the signal in one line using only what the signal says, describe the single best opportunity in two sentences, with a person approving the output, then offer to send two more automation ideas for their team. End with a soft question. No sign-off. No claims about hours or money saved. Don't point out what the company lacks, such as having no AI yet. For healthcare providers you may say Zynra works under a business associate agreement (BAA) when patient data is involved; make no other compliance claims.
 }`;
   return askJson<AgentDraft>(AGENT_SYSTEM, user);
 }
@@ -78,6 +78,7 @@ const SOURCE_LABEL = {
   'Ops hiring': 'your job post on Hacker News',
   'Growth funding': 'news coverage of your funding round',
   'YC non-AI': "Y Combinator's public company directory",
+  'Form D': 'your Form D filing with the SEC',
 } as const;
 
 export function emailFooter(c: Candidate) {

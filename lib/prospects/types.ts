@@ -9,7 +9,8 @@ export type Source =
   | 'Automation hiring'
   | 'Ops hiring'
   | 'Growth funding'
-  | 'YC non-AI';
+  | 'YC non-AI'
+  | 'Form D';
 export type Track = 'Build/GEO' | 'Agents';
 export type Region = 'US' | 'UK' | 'EU' | 'Other';
 export type Channel = 'Email' | 'LinkedIn only';
