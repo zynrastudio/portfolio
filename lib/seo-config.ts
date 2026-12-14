@@ -35,7 +35,7 @@ export const siteConfig = {
 };
 
 /** Live third-party profiles (directories, registries). Add a URL only once the profile is public. */
-export const directoryProfiles: string[] = [];
+export const directoryProfiles: string[] = ['https://clutch.co/profile/zynra-studio'];
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
