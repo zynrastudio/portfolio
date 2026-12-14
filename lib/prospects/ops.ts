@@ -27,7 +27,7 @@ const MANUAL_FLOWS: [string, RegExp][] = [
 
 const AI_ASSISTANT_RE = /\b(ai assistant|ai chat|chat with (our )?ai|ask ai|ai agent|virtual assistant|chatbot)\b/i;
 const HELP_LINK_RE = /href=["'](https?:\/\/(?:help|support|docs|faq)\.[^"']+|[^"']*\/(?:help|support|faq|help-center|helpcenter|hc\/[a-z-]+)\/?)["']/i;
-const CAREERS_LINK_RE = /href=["']((?:[^"'#?]*\/)?(?:careers|jobs|join-us|work-with-us|join)(?:\.html?)?\/?)["']/i;
+const CAREERS_LINK_RE = /href=["']((?:[^"'#?]*\/)?(?:careers|jobs|join-us|work-with-us)(?:\.html?)?\/?)["']/i;
 
 type Board = { kind: 'greenhouse' | 'lever' | 'ashby'; token: string; eu?: boolean };
 
