@@ -93,8 +93,8 @@ export async function fetchText(url: string, timeoutMs = 12000, headers: Record<
   throw new Error(`Too many redirects for ${url}`);
 }
 
-export async function fetchJson<T>(url: string, timeoutMs = 15000): Promise<T> {
-  const { res, text } = await fetchText(url, timeoutMs, { accept: 'application/json' });
+export async function fetchJson<T>(url: string, timeoutMs = 15000, headers: Record<string, string> = {}): Promise<T> {
+  const { res, text } = await fetchText(url, timeoutMs, { accept: 'application/json', ...headers });
   if (!res.ok) throw new Error(`${url} returned ${res.status}`);
   return JSON.parse(text) as T;
 }

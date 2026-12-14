@@ -3,13 +3,14 @@ import { draftAgentOutreach, draftOutreach, emailFooter } from './draft';
 import { domainOf, mapLimit } from './http';
 import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
-import { channelOf, regionOf } from './region';
+import { channelOf, looksUkIncorporated, regionOf } from './region';
 import { checkOperations, describeOps, looksAiNative } from './ops';
 import { scoreAgentProspect, scoreProspect } from './score';
 import { postDigest } from './telegram';
 import {
   fromAgentHiring,
   fromBetaList,
+  fromFormD,
   fromFundingNews,
   fromGrowthFunding,
   fromHiring,
@@ -42,6 +43,7 @@ const SOURCES: Record<Track, [string, () => Promise<Candidate[]>][]> = {
   Agents: [
     ['Hiring', fromAgentHiring],
     ['Growth funding', fromGrowthFunding],
+    ['Form D', fromFormD],
     ['YC', fromYcNonAi],
   ],
 };
@@ -82,7 +84,7 @@ export async function collectCandidates(log: (msg: string) => void, track: Track
       ...shuffled('Hiring'),
       ...unique.filter((c) => c.source === 'BetaList'),
       ...shuffled('YC'),
-      ...unique.filter((c) => c.source === 'Automation hiring' || c.source === 'Growth funding'),
+      ...unique.filter((c) => c.source === 'Automation hiring' || c.source === 'Growth funding' || c.source === 'Form D'),
       ...shuffled('Ops hiring'),
       ...shuffled('YC non-AI'),
     ],
@@ -139,6 +141,7 @@ async function evaluateAgent(
   const country = c.country || draft.country;
   const region = regionOf(country);
   if (region === 'Other') return { skip: 'outside US/UK/EU' };
+  if (region === 'UK' && !looksUkIncorporated(site.html ?? site.excerpt)) return { skip: 'UK sole trader or partnership' };
   const score = scoreAgentProspect({
     source: c.source,
     ops,
