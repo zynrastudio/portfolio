@@ -58,10 +58,10 @@ Return JSON:
  "fitReason": string, // one sentence naming the work an agent could take on
  "opsHeavy": boolean, // operations-heavy business: logistics, recruiting or staffing, legal, accounting, insurance, real estate, clinics, home care and other healthcare providers or administration, e-commerce, agencies, marketplaces, financial operations
  "country": string, // HQ country in English if known from the inputs, else ""
- "founder": string | null, // founder or CEO full name only if stated in the inputs
+ "founder": string | null, // founder, owner, CEO, director or authorised official full name only if stated in the inputs
  "opportunities": [string, string, string], // 3 specific agent or automation ideas grounded in the evidence and website text, best first, each under 30 words, each naming the task, the tools or data it would use, and where a person reviews the output. For healthcare providers, keep to front-office and admin work (intake, scheduling, referrals, insurance verification, reminders, billing follow-up), never clinical decisions. For law and accounting firms, think client intake, document collection, deadline reminders and status updates
  "subject": string, // 2-5 words, lowercase, no clickbait
- "email": string // first cold email body, max 110 words, plain text, no links. Open with "Hi {first name}," if founder is known, else "Hi {company} team,". Reference the signal in one line using only what the signal says, describe the single best opportunity in two sentences, with a person approving the output, then offer to send two more automation ideas for their team. End with a soft question. No sign-off. No claims about hours or money saved. Don't point out what the company lacks, such as having no AI yet. For healthcare providers you may say Zynra works under a business associate agreement (BAA) when patient data is involved; make no other compliance claims.
+ "email": string // first cold email body, max 110 words, plain text, no links. Open with "Hi {first name}," if founder is known, else "Hi {company} team,". Reference the signal in one line using only what the signal says, describe the single best opportunity in two sentences, with a person approving the output, then offer to send two more automation ideas for their team. End with a soft question. No sign-off. No claims about hours or money saved. Don't point out what the company lacks, such as having no AI yet. For US healthcare providers you may say Zynra works under a business associate agreement (BAA) when patient data is involved; for UK providers don't mention BAAs; make no other compliance claims. When the signal is a registry entry (a new Medicare certification, NPI, CQC registration or Companies House record), mention it lightly, give the month rather than calling it recent, and don't imply you track them.
 }`;
   return askJson<AgentDraft>(AGENT_SYSTEM, user);
 }
@@ -79,6 +79,10 @@ const SOURCE_LABEL = {
   'Growth funding': 'news coverage of your funding round',
   'YC non-AI': "Y Combinator's public company directory",
   'Form D': 'your Form D filing with the SEC',
+  CMS: "Medicare's public provider data",
+  NPPES: 'the public NPI registry',
+  CQC: "the Care Quality Commission's public register",
+  'Companies House': 'the Companies House register',
 } as const;
 
 export function emailFooter(c: Candidate) {

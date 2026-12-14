@@ -10,7 +10,11 @@ export type Source =
   | 'Ops hiring'
   | 'Growth funding'
   | 'YC non-AI'
-  | 'Form D';
+  | 'Form D'
+  | 'CMS'
+  | 'NPPES'
+  | 'CQC'
+  | 'Companies House';
 export type Track = 'Build/GEO' | 'Agents';
 export type Region = 'US' | 'UK' | 'EU' | 'Other';
 export type Channel = 'Email' | 'LinkedIn only';
@@ -36,6 +40,7 @@ export interface Candidate {
   country?: string;
   teamSize?: number;
   opsRoleCount?: number;
+  companyNumber?: string;
 }
 
 export interface SiteCheck {

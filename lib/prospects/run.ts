@@ -3,7 +3,8 @@ import { draftAgentOutreach, draftOutreach, emailFooter } from './draft';
 import { domainOf, mapLimit } from './http';
 import { llmConfigured } from './llm';
 import { alreadyKnown, saveProspect } from './notion';
-import { channelOf, looksUkIncorporated, regionOf } from './region';
+import { channelOf, regionOf } from './region';
+import { fromCms, fromCompaniesHouse, fromCqc, fromNppes, isUkCompany } from './registries';
 import { checkOperations, describeOps, looksAiNative } from './ops';
 import { scoreAgentProspect, scoreProspect } from './score';
 import { postDigest } from './telegram';
@@ -44,9 +45,15 @@ const SOURCES: Record<Track, [string, () => Promise<Candidate[]>][]> = {
     ['Hiring', fromAgentHiring],
     ['Growth funding', fromGrowthFunding],
     ['Form D', fromFormD],
+    ['CMS', fromCms],
+    ['NPPES', fromNppes],
+    ['CQC', fromCqc],
+    ['Companies House', fromCompaniesHouse],
     ['YC', fromYcNonAi],
   ],
 };
+
+const HEALTHCARE_SOURCES = new Set<Candidate['source']>(['CMS', 'NPPES', 'CQC']);
 
 export async function collectCandidates(log: (msg: string) => void, track: Track = 'Build/GEO') {
   const names = SOURCES[track].map(([name]) => name);
@@ -85,6 +92,10 @@ export async function collectCandidates(log: (msg: string) => void, track: Track
       ...unique.filter((c) => c.source === 'BetaList'),
       ...shuffled('YC'),
       ...unique.filter((c) => c.source === 'Automation hiring' || c.source === 'Growth funding' || c.source === 'Form D'),
+      ...shuffled('CQC'),
+      ...shuffled('CMS'),
+      ...shuffled('NPPES'),
+      ...shuffled('Companies House'),
       ...shuffled('Ops hiring'),
       ...shuffled('YC non-AI'),
     ],
@@ -141,7 +152,7 @@ async function evaluateAgent(
   const country = c.country || draft.country;
   const region = regionOf(country);
   if (region === 'Other') return { skip: 'outside US/UK/EU' };
-  if (region === 'UK' && !looksUkIncorporated(site.html ?? site.excerpt)) return { skip: 'UK sole trader or partnership' };
+  if (region === 'UK' && !(await isUkCompany(c, site.html ?? site.excerpt))) return { skip: 'UK sole trader or partnership' };
   const score = scoreAgentProspect({
     source: c.source,
     ops,
@@ -181,6 +192,8 @@ export async function runProspecting(opts: RunOptions = {}) {
   const env = track === 'Agents' ? 'PROSPECT_AGENTS_' : 'PROSPECT_';
   const limit = opts.limit ?? Number(process.env[`${env}DAILY_LIMIT`] || 10);
   const minScore = opts.minScore ?? Number(process.env[`${env}MIN_SCORE`] || 45);
+  // Registry sources can return many healthcare leads at once; a sub-cap leaves room for the other Agents sources.
+  const healthcareLimit = Number(process.env.PROSPECT_HEALTHCARE_DAILY_LIMIT || 4);
   // Leaves room under the route's 300s limit for one last batch (site checks + 60s LLM timeout) and the digest.
   const deadline = Date.now() + (opts.budgetMs ?? 170000);
   if (!llmConfigured()) throw new Error('DEEPSEEK_API_KEY is not set');
@@ -196,6 +209,9 @@ export async function runProspecting(opts: RunOptions = {}) {
   const saveOnce = (prospect: Prospect) => {
     const task = saveQueue.then(async () => {
       if (saved.length >= limit) return skip('over daily limit');
+      if (HEALTHCARE_SOURCES.has(prospect.source) && saved.filter((s) => HEALTHCARE_SOURCES.has(s.prospect.source)).length >= healthcareLimit) {
+        return skip('over healthcare limit');
+      }
       const key = prospect.domain ?? prospect.company.toLowerCase();
       if (savedDomains.has(key)) return skip('duplicate');
       if (!opts.dryRun && (await alreadyKnown(prospect.domain, prospect.company))) return skip('already in Notion');

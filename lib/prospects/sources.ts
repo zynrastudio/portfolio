@@ -191,7 +191,7 @@ interface Extracted {
   isHardwareOrBio: boolean;
 }
 
-async function resolveWebsite(company: string) {
+export async function resolveWebsite(company: string) {
   try {
     const hits = await fetchJson<{ name: string; domain: string }[]>(
       `https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(company)}`,
@@ -307,7 +307,7 @@ const FORM_D_INDUSTRIES = [
   'Restaurants', 'Construction', 'Lodging and Conventions', 'Tourism and Travel Services',
 ];
 const FUND_NAME_RE = /\b(fund|funds|capital|ventures|investors|spv|feeder|reit|realty|properties)\b/i;
-const US_STATES = new Set(
+export const US_STATES = new Set(
   'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '),
 );
 
@@ -320,16 +320,16 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const xmlTag = (xml: string, name: string) => decodeEntities(xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1] ?? '');
 const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `$${Math.round(n / 1e3)}k`);
 
-const titleCase = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, (ch) => ch.toUpperCase()) : s);
+export const titleCase = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, (ch) => ch.toUpperCase()) : s);
 
-function displayName(entity: string) {
+export function displayName(entity: string) {
   return titleCase(entity
     .replace(/\/[A-Z]{2}$/, '')
     .replace(/,?\s+(inc|incorporated|corp|corporation|co|company|llc|l\.l\.c|ltd|pllc|pc|p\.c|lp|l\.p|llp)\.?$/i, '')
     .trim());
 }
 
-async function siteMatchesFiling(website: string, terms: string[], phone: string) {
+export async function siteMatchesFiling(website: string, terms: string[], phone: string) {
   const wanted = terms.filter((t) => t.length > 2).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'));
   const digits = phone.replace(/\D/g, '').slice(-10);
   for (const path of ['', '/about', '/contact']) {
@@ -337,7 +337,10 @@ async function siteMatchesFiling(website: string, terms: string[], phone: string
       const { res, text } = await fetchText(new URL(path || '/', website).toString(), 10000);
       if (!res.ok) continue;
       if (wanted.some((re) => re.test(text)) || (digits.length === 10 && text.replace(/\D/g, '').includes(digits))) return true;
-    } catch {}
+    } catch {
+      // A home page that doesn't resolve or answer means a dead or guessed domain; skip its other pages.
+      if (!path) return false;
+    }
   }
   return false;
 }
