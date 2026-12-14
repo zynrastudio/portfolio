@@ -35,8 +35,8 @@ const CH_PREFIX = '(?:SC|NI|OC|SO|NC|R0)';
 const UK_INCORPORATED_RE = new RegExp(
   [
     '\\b(?:ltd|llp|plc)\\b',
-    `\\bcompany (?:registration |reg\\.? )?(?:no|number)\\b\\.?:? ?(?:is )?(?:${CH_PREFIX}\\d{6}|\\d{7,8})\\b`,
-    `\\bregistered (?:company )?(?:no|number)\\b\\.?:? ?(?:is )?(?:${CH_PREFIX}\\d{6}|\\d{8})\\b`,
+    `\\bcompany (?:registration |reg\\.? )?(?:no|number)\\b\\.? ?:? ?(?:is )?(?:${CH_PREFIX}\\d{6}|\\d{7,8})\\b`,
+    `\\bregistered (?:company )?(?:no|number)\\b\\.? ?:? ?(?:is )?(?:${CH_PREFIX}\\d{6}|\\d{8})\\b`,
     '\\b(?:registered|incorporated) in (?:england|scotland|wales|northern ireland)\\b',
   ].join('|'),
   'i',
