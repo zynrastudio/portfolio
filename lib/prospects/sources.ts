@@ -381,8 +381,17 @@ export async function fromFormD(days = 7): Promise<Candidate[]> {
     const offered = Number(xmlTag(xml, 'totalOfferingAmount')) || 0;
     if (Math.max(sold, offered) < 250000) return null;
 
-    const company = displayName(entity);
-    const website = await resolveWebsite(company);
+    // "Legal Name LLC d/b/a Trading Name": the trading name is the one a website goes by.
+    const names = entity.split(/\s+(?:d\/?b\/?a|a\/k\/a)\.?:?\s+/i).map(displayName).filter(Boolean).reverse();
+    let company = names[0];
+    let website: string | undefined;
+    for (const name of names) {
+      website = await resolveWebsite(name);
+      if (website) {
+        company = name;
+        break;
+      }
+    }
     if (!website) return null;
     const people = [...xml.matchAll(/<relatedPersonInfo>([\s\S]*?)<\/relatedPersonInfo>/g)].map(([, p]) => p);
     const officers = people
