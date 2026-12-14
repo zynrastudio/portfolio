@@ -106,6 +106,8 @@ export interface Prospect {
   score: number;
   audit: string;
   opportunities?: string[];
+  contactEmail?: string;
+  contactFoundOn?: string;
   subject: string;
   email: string;
 }

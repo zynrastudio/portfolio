@@ -12,7 +12,7 @@ export async function postDigest(saved: { prospect: Prospect; url?: string }[], 
   const top = [...saved].sort((a, b) => b.prospect.score - a.prospect.score);
   const lines = top.map(({ prospect: p, url }) => {
     const name = url ? `<a href="${escape(url)}">${escape(p.company)}</a>` : escape(p.company);
-    const tag = p.channel === 'LinkedIn only' ? ' · LinkedIn only' : '';
+    const tag = p.channel === 'LinkedIn only' ? ' · LinkedIn only' : p.contactEmail ? '' : ' · no email found';
     return `• <b>${name}</b> (${p.score}) · ${p.region}${tag} · ${p.source}: ${escape(p.signal.slice(0, 110))}`;
   });
   const footer = notes.length ? `\n<i>${escape(notes.join(' · ').slice(0, 500))}</i>` : '';

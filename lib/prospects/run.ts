@@ -1,3 +1,4 @@
+import { findContactEmail } from './contacts';
 import { checkSite } from './gaps';
 import { draftAgentOutreach, draftOutreach, emailFooter } from './draft';
 import { domainOf, mapLimit } from './http';
@@ -116,6 +117,9 @@ async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Pr
   if (region === 'Other') return { skip: 'outside US/UK/EU' };
   const score = scoreProspect({ source: c.source, gaps: site.gaps, teamSize: c.teamSize, founder: draft.founder });
   if (score < minScore) return { skip: 'low score' };
+  // UK cold email is only for incorporated companies; other UK leads stay in review without an address.
+  const ukChecked = region !== 'UK' || (await isUkCompany(c, site.html ?? site.excerpt));
+  const contact = ukChecked ? await contactFor(country, site, draft.founder) : undefined;
   return {
     prospect: {
       company: c.company,
@@ -132,10 +136,18 @@ async function evaluate(c: Candidate, minScore: number): Promise<{ prospect?: Pr
       gaps: site.gaps,
       score,
       audit: `${draft.fitReason}\n\n${draft.audit.map((a, i) => `${i + 1}. ${a}`).join('\n')}`,
+      contactEmail: contact?.email,
+      contactFoundOn: contact?.foundOn,
       subject: draft.subject,
       email: `${draft.email.trim()}\n${emailFooter(c)}`,
     },
   };
+}
+
+// Email-channel leads only; LinkedIn-only markets never get an address looked up.
+async function contactFor(country: string, site: Awaited<ReturnType<typeof checkSite>>, founder: string | null) {
+  if (channelOf(country) !== 'Email' || !site.html || !site.finalUrl) return undefined;
+  return findContactEmail(site.html, site.finalUrl, founder).catch(() => undefined);
 }
 
 async function evaluateAgent(
@@ -163,6 +175,7 @@ async function evaluateAgent(
   });
   if (score < minScore) return { skip: 'low score' };
   const opportunities = (draft.opportunities ?? []).filter(Boolean).slice(0, 3);
+  const contact = await contactFor(country, site, draft.founder);
   return {
     prospect: {
       company: c.company,
@@ -180,6 +193,8 @@ async function evaluateAgent(
       score,
       audit: `${draft.fitReason}\n\nEvidence:\n${describeOps(ops).map((l) => `- ${l}`).join('\n')}`,
       opportunities,
+      contactEmail: contact?.email,
+      contactFoundOn: contact?.foundOn,
       subject: draft.subject,
       email: `${draft.email.trim()}\n${emailFooter(c)}`,
     },
