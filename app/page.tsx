@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
@@ -12,7 +13,8 @@ import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateFAQPageSchema, generateServiceCatalogSchema, generateVimeoVideoSchema } from '@/lib/schema-generators';
 import { faqs } from '@/lib/faq-data';
 import { projects } from '@/lib/projects-data';
-import { capabilities, process, testimonials, videoReview } from '@/lib/site-content';
+import { buyerPaths, capabilities, process, testimonials, videoReview } from '@/lib/site-content';
+import { directoryProfiles } from '@/lib/seo-config';
 import { getArticles } from '@/lib/notion-articles';
 import { formatDate } from '@/lib/utils';
 
@@ -28,6 +30,15 @@ export const metadata: Metadata = generatePageMetadata({
 export default async function Home() {
   const articles = (await getArticles()).slice(0, 3);
   const reviewProject = projects.find((p) => p.slug === videoReview.projectSlug) ?? projects[0];
+  const liveCount = projects.filter((p) => p.status.startsWith('Live')).length;
+  const resultFor = (slug?: string) => projects.find((p) => p.slug === slug)?.results[0];
+  const directories = directoryProfiles.map((href) => ({
+    href,
+    name: new URL(href).hostname.replace(/^www\./, '').split('.')[0],
+  }));
+  const directoryName: Record<string, string> = { clutch: 'Clutch', goodfirms: 'GoodFirms', sortlist: 'Sortlist' };
+  let n = 0;
+  const idx = () => `0${++n}`;
 
   const schema = [
     generateFAQPageSchema(faqs),
@@ -58,29 +69,62 @@ export default async function Home() {
             </h1>
             <div className="z-rise-in mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between" style={{ '--i': 2 } as CSSProperties}>
               <p className="max-w-md text-lg leading-relaxed text-text-2">
-                A 0→1 product studio for early AI founders. Design, build and launch, in weeks.
+                A founder-led product studio for early AI founders. Fixed-price sprints from $1,500, weekly demos on a live
+                preview, and the code is yours.
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
                   Book a call <span aria-hidden="true">/</span>
                 </Link>
-                <Link href="#work" className="z-btn z-btn-ghost">
-                  See the work
+                <Link href="/check" className="z-btn z-btn-ghost">
+                  Free 15-second check
                 </Link>
               </div>
             </div>
-            <div className="z-rise-in mt-14 flex justify-between border-t border-line pt-5" style={{ '--i': 4 } as CSSProperties}>
-              <span className="z-label">0→1 Design + Engineering</span>
-              <span className="z-label hidden sm:block">AI agents · Web · Mobile · GEO</span>
+            <div
+              className="z-rise-in mt-14 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-line pt-5"
+              style={{ '--i': 4 } as CSSProperties}
+            >
+              <span className="z-label">{liveCount} products live · AI agents · Web · Mobile · GEO</span>
+              <span className="z-label flex flex-wrap gap-x-4 gap-y-2">
+                <span>Find us on</span>
+                {directories.map((d) => (
+                  <a key={d.href} href={d.href} target="_blank" rel="noopener noreferrer" className="!text-text-1 hover:!text-volt">
+                    {directoryName[d.name] ?? d.name} ↗
+                  </a>
+                ))}
+              </span>
             </div>
           </div>
+        </section>
+
+        {/* Paths */}
+        <section className="z-wrap py-24 lg:py-32" aria-labelledby="paths-title">
+          <SectionHead id="paths-title" index={idx()} label="Start here" title={<>What do you need?</>} />
+          <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {buyerPaths.map((path, i) => (
+              <li key={path.need} style={{ '--i': i } as CSSProperties} className="z-in flex flex-col bg-ink-0 p-6 lg:p-8">
+                <h3 className="text-2xl font-medium tracking-[-0.03em] text-text-1">{path.need}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-text-2">{path.forWho}</p>
+                <p className="z-label mt-8 !text-volt">{path.price}</p>
+                <div className="mt-auto space-y-3 pt-8 text-sm">
+                  <Link href={path.offer.href} className="flex justify-between gap-4 border-t border-line pt-3 text-text-1 hover:text-volt">
+                    {path.offer.label} <span aria-hidden="true">→</span>
+                  </Link>
+                  <Link href={path.proof.href} className="flex justify-between gap-4 border-t border-line pt-3 text-text-2 hover:text-volt">
+                    {path.proof.label} <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Work */}
         <section id="work" className="z-wrap scroll-mt-16 py-24 lg:py-32" aria-labelledby="work-title">
           <SectionHead
             id="work-title"
-            index="01"
+            index={idx()}
             label="Selected work"
             title={
               <>
@@ -98,10 +142,19 @@ export default async function Home() {
 
         {/* Client review */}
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="review-title">
-          <SectionHead id="review-title" index="02" label="Client review" title={<>Hear it from the founders.</>} />
+          <SectionHead id="review-title" index={idx()} label="Client review" title={<>Hear it from the founders.</>} />
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <VideoReview {...videoReview} palette={reviewProject.palette} />
+              {resultFor(videoReview.projectSlug) && (
+                <p className="mt-4 text-sm text-text-2">
+                  <span className="z-label mr-3 !text-volt">Result</span>
+                  {resultFor(videoReview.projectSlug)}{' '}
+                  <Link href={`/projects/${videoReview.projectSlug}`} className="text-text-1 underline hover:text-volt">
+                    Case study
+                  </Link>
+                </p>
+              )}
             </div>
             <ul className="flex flex-col lg:col-span-4">
               {testimonials.map((t, i) => (
@@ -110,6 +163,15 @@ export default async function Home() {
                   <p className="z-label mt-4">
                     {t.name} · {t.role}
                   </p>
+                  {resultFor(t.projectSlug) && (
+                    <p className="mt-3 text-sm text-text-2">
+                      <span className="z-label mr-3 !text-volt">Result</span>
+                      {resultFor(t.projectSlug)}{' '}
+                      <Link href={`/projects/${t.projectSlug}`} className="text-text-1 underline hover:text-volt">
+                        Case study
+                      </Link>
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -120,7 +182,7 @@ export default async function Home() {
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="services-title">
           <SectionHead
             id="services-title"
-            index="03"
+            index={idx()}
             label="Services"
             title={
               <>
@@ -141,7 +203,12 @@ export default async function Home() {
                   {c.title}
                   {c.isNew && <span className="z-cut-sm bg-volt px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-volt-ink">New</span>}
                 </h3>
-                <p className="text-base leading-relaxed text-text-2 lg:col-span-4">{c.summary}</p>
+                <div className="lg:col-span-4">
+                  <p className="text-base leading-relaxed text-text-2">{c.summary}</p>
+                  <Link href={c.href} className="z-label mt-4 inline-block !text-volt hover:!text-text-1">
+                    {c.price} →
+                  </Link>
+                </div>
                 <p className="z-label leading-relaxed lg:col-span-2">{c.items.join(' · ')}</p>
               </li>
             ))}
@@ -152,7 +219,7 @@ export default async function Home() {
         <section className="bg-paper-0 py-24 text-paper-text-1 lg:py-32" aria-labelledby="process-title">
           <div className="z-wrap">
             <div className="grid gap-6 lg:grid-cols-12">
-              <p className="z-label !text-paper-text-2 lg:col-span-3">04 · How we work</p>
+              <p className="z-label !text-paper-text-2 lg:col-span-3">{idx()} · How we work</p>
               <h2 id="process-title" className="z-h2 lg:col-span-6">
                 Clear scope. Weekly demos. No black box.
               </h2>
@@ -177,7 +244,7 @@ export default async function Home() {
           <section className="z-wrap py-24 lg:py-32" aria-labelledby="insights-title">
             <SectionHead
               id="insights-title"
-              index="05"
+              index={idx()}
               label="Insights"
               title={<>What we learn shipping AI products.</>}
               aside={
@@ -204,7 +271,7 @@ export default async function Home() {
 
         {/* FAQ */}
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="faq-title">
-          <SectionHead id="faq-title" index={articles.length > 0 ? '06' : '05'} label="FAQ" title={<>Questions founders ask us.</>} />
+          <SectionHead id="faq-title" index={idx()} label="FAQ" title={<>Questions people ask us.</>} />
           <div className="lg:ml-[25%]">
             {faqs.map((f) => (
               <details key={f.question} className="group border-t border-line py-6 last:border-b">
@@ -223,23 +290,33 @@ export default async function Home() {
         {/* CTA */}
         <section className="relative overflow-hidden border-t border-line py-28 lg:py-40">
           <ZField radius={320} />
-          <div className="z-wrap relative">
-            <p className="z-label">Start</p>
-            <h2 className="z-display mt-6 max-w-5xl text-[clamp(44px,6vw,96px)] text-text-1">
-              Have a product to ship<Slash />
-            </h2>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
-                Book a call <span aria-hidden="true">/</span>
-              </Link>
-              <Link href="/services/launch-readiness-audit" className="z-btn z-btn-ghost">
-                Launch-readiness audit
-              </Link>
+          <div className="z-wrap relative grid gap-12 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <p className="z-label">Start</p>
+              <h2 className="z-display mt-6 max-w-5xl text-[clamp(44px,6vw,96px)] text-text-1">
+                Have a product to ship<Slash />
+              </h2>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
+                  Book a call <span aria-hidden="true">/</span>
+                </Link>
+                <Link href="/services/launch-readiness-audit" className="z-btn z-btn-ghost">
+                  Launch-readiness audit
+                </Link>
+              </div>
+              <p className="mt-6 text-sm text-text-2">
+                Not ready to talk?{' '}
+                <Link href="/check" className="text-text-1 underline hover:text-volt">Get an instant launch-readiness score</Link>.
+              </p>
             </div>
-            <p className="mt-6 text-sm text-text-2">
-              Not ready to talk?{' '}
-              <Link href="/check" className="text-text-1 underline hover:text-volt">Get an instant launch-readiness score</Link>.
-            </p>
+            <figure className="flex items-center gap-5 lg:col-span-4 lg:justify-end">
+              <div className="z-cut-sm relative h-24 w-20 shrink-0 overflow-hidden bg-ink-1">
+                <Image src="/image/team/bright.webp" alt="Bright Akolade, founder of Zynra Studio" fill sizes="80px" className="object-cover object-top" />
+              </div>
+              <figcaption className="max-w-[16rem] text-sm leading-relaxed text-text-2">
+                You work directly with <span className="text-text-1">Bright Akolade</span>, founder and lead engineer, from first call to handover.
+              </figcaption>
+            </figure>
           </div>
         </section>
       </main>

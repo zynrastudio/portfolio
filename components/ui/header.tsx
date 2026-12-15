@@ -8,6 +8,7 @@ import ZLogo from '@/components/zynra/z-logo';
 const navItems = [
   { label: 'Work', href: '/projects' },
   { label: 'Services', href: '/services' },
+  { label: 'Industries', href: '/industries' },
   { label: 'Insights', href: '/insights' },
   { label: 'About', href: '/about' },
 ];

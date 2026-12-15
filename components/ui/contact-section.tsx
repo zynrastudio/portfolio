@@ -8,7 +8,7 @@ const expect = [
 ];
 
 const contactMethods = [
-  { label: 'Email', value: 'hi@zynra.studio', href: 'mailto:hi@zynra.studio' },
+  { label: 'Email', value: 'contact@zynra.studio', href: 'mailto:contact@zynra.studio' },
   { label: 'LinkedIn', value: 'Zynra Studio', href: 'https://linkedin.com/company/zynrastudio' },
   { label: 'X / Twitter', value: '@zynrastudio', href: 'https://twitter.com/zynrastudio' },
   { label: 'GitHub', value: '@zynrastudio', href: 'https://github.com/zynrastudio' },
