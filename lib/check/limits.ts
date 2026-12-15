@@ -14,6 +14,22 @@ export function allow(key: string, max: number, windowMs: number) {
   return true;
 }
 
+// Show HN (7 Jan 2027) and Product Hunt (14 Jan 2027), each with two days of tail, in Pacific time.
+const LAUNCH_WINDOWS = [
+  ['2027-01-07T00:00:00-08:00', '2027-01-10T00:00:00-08:00'],
+  ['2027-01-14T00:00:00-08:00', '2027-01-17T00:00:00-08:00'],
+].map(([from, to]) => [Date.parse(from), Date.parse(to)]);
+
+export const isLaunchWindow = (now = Date.now()) => LAUNCH_WINDOWS.some(([from, to]) => now >= from && now < to);
+
+export const CAPS = {
+  checksPerVisitor: 10,
+  checksPerDay: () => (isLaunchWindow() ? 5000 : 1000),
+  sharesPerDay: () => (isLaunchWindow() ? 5000 : 2000),
+  reportsPerVisitor: 3,
+  reportsPerDay: 300,
+};
+
 export function clientIp(request: Request) {
   return request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
 }

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { defaultMetadata, organizationSchema } from "@/lib/seo-config";
 import { Analytics } from "@vercel/analytics/next";
+import AttributionCapture from "@/components/zynra/attribution-capture";
 import { generateWebSiteSchema } from "@/lib/schema-generators";
 
 const geistSans = Geist({
@@ -66,6 +67,7 @@ export default function RootLayout({
       >
         {children}
         <Analytics />
+        <AttributionCapture />
       </body>
     </html>
   );

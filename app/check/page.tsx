@@ -47,9 +47,13 @@ const faqs = [
       'llms.txt is a plain-text file at the root of your site that summarises what your product is and links to your key pages, so AI tools can describe you accurately. It takes about ten minutes to write and is a cheap signal of an AI-ready site.',
   },
   {
+    question: 'How long does it take?',
+    answer: 'About 15 seconds. The check fetches your homepage, robots.txt, sitemap.xml and llms.txt, then scores the results.',
+  },
+  {
     question: 'Is the check free? What happens to my data?',
     answer:
-      'The score is free and needs no sign-up. We only fetch public pages of the site you enter. If you ask for the full report we keep your email, name and results to send it and one follow-up; reply "stop" and we will not email again.',
+      'The score and all eight results are free, with no sign-up. We only fetch public pages of the site you enter. The full written report with step-by-step fixes is sent by email, so it asks for your address: one email with your report and fixes, one follow-up at most, then nothing unless you reply. No newsletter, no sales call.',
   },
   {
     question: 'Does it work with Lovable, Bolt, Webflow or Framer sites?',

@@ -2,9 +2,10 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { checkBotId } from 'botid/server';
 import { normalizeUrl } from '@/lib/check/checks';
-import { allow, clientIp, DAY } from '@/lib/check/limits';
+import { allow, CAPS, clientIp, DAY } from '@/lib/check/limits';
 import { runCheck } from '@/lib/check/run';
 import { shareDomain, shareTag } from '@/lib/check/share';
+import { siteConfig } from '@/lib/seo-config';
 
 export const maxDuration = 60;
 
@@ -16,8 +17,17 @@ export async function POST(request: Request) {
   const url = typeof body?.url === 'string' ? normalizeUrl(body.url) : null;
   if (!url) return NextResponse.json({ error: 'Enter a public website address, like yourproduct.com.' }, { status: 400 });
 
-  if (!allow(`check:${clientIp(request)}`, 10, DAY) || !allow('check:all', 1000, DAY)) {
-    return NextResponse.json({ error: 'You’ve reached today’s limit. Try again tomorrow.' }, { status: 429 });
+  if (!allow(`check:${clientIp(request)}`, CAPS.checksPerVisitor, DAY)) {
+    return NextResponse.json(
+      { error: `You’ve run ${CAPS.checksPerVisitor} checks today, the daily limit per visitor. Come back tomorrow to run more, or email ${siteConfig.links.email} and we’ll check a site for you.` },
+      { status: 429 },
+    );
+  }
+  if (!allow('check:all', CAPS.checksPerDay(), DAY)) {
+    return NextResponse.json(
+      { error: `The check is very busy today and has reached its daily limit. Please try again tomorrow, or email ${siteConfig.links.email} and we’ll run it for you.` },
+      { status: 429 },
+    );
   }
 
   try {

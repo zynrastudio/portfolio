@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/projects/project-sync', destination: '/projects', permanent: true },
       { source: '/audit', destination: '/services/launch-readiness-audit', permanent: true },
+      { source: '/checklist', destination: '/insights/ai-product-launch-readiness-checklist', permanent: true },
       { source: '/notes', destination: '/insights', permanent: true },
       { source: '/notes/:path*', destination: '/insights/:path*', permanent: true },
     ];

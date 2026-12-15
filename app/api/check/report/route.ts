@@ -4,7 +4,9 @@ import { checkBotId } from 'botid/server';
 import { Resend } from 'resend';
 import { z } from 'zod';
 import { normalizeUrl } from '@/lib/check/checks';
-import { allow, clientIp, DAY } from '@/lib/check/limits';
+import { cleanReferrer, cleanUtm, utmLabel } from '@/lib/check/attribution';
+import { logEvent } from '@/lib/check/events';
+import { allow, CAPS, clientIp, DAY } from '@/lib/check/limits';
 import { reportEmail, writeReport } from '@/lib/check/report';
 import { runCheck } from '@/lib/check/run';
 import { saveInboundLead } from '@/lib/prospects/notion';
@@ -17,6 +19,8 @@ const schema = z.object({
   url: z.string().min(3).max(300),
   email: z.string().trim().toLowerCase().email().max(200),
   name: z.string().trim().max(100).optional(),
+  utm: z.record(z.string(), z.unknown()).optional(),
+  referrer: z.string().optional(),
 });
 
 export async function POST(request: Request) {
@@ -26,10 +30,20 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   const url = parsed.success ? normalizeUrl(parsed.data.url) : null;
   if (!parsed.success || !url) return NextResponse.json({ error: 'Enter a valid work email.' }, { status: 400 });
-  const { email, name } = parsed.data;
+  const { email, name, referrer } = parsed.data;
+  const utm = cleanUtm(parsed.data.utm);
 
-  if (!allow(`report:${clientIp(request)}`, 3, DAY) || !allow(`report:${email}`, 3, DAY) || !allow('report:all', 300, DAY)) {
-    return NextResponse.json({ error: 'You’ve reached today’s report limit. Try again tomorrow.' }, { status: 429 });
+  if (!allow(`report:${clientIp(request)}`, CAPS.reportsPerVisitor, DAY) || !allow(`report:${email}`, CAPS.reportsPerVisitor, DAY)) {
+    return NextResponse.json(
+      { error: `You’ve asked for ${CAPS.reportsPerVisitor} reports today, the daily limit. Please try again tomorrow, or email ${siteConfig.links.email} and we’ll send it.` },
+      { status: 429 },
+    );
+  }
+  if (!allow('report:all', CAPS.reportsPerDay, DAY)) {
+    return NextResponse.json(
+      { error: `We’ve written as many reports as we can for today. Please try again tomorrow, or email ${siteConfig.links.email} and we’ll send yours.` },
+      { status: 429 },
+    );
   }
   if (!process.env.RESEND_API_KEY) return NextResponse.json({ error: 'Email isn’t set up yet. Please try later.' }, { status: 503 });
 
@@ -54,17 +68,19 @@ export async function POST(request: Request) {
     }
 
     after(async () => {
+      await logEvent({ event: 'report_requested', domain: result.domain, score: result.score, utm, referrer });
       const gaps = site.gaps as string[];
       const reportText = [report.summary, ...report.fixes.map((f, i) => `${i + 1}. ${f.title}: ${f.why}`)].join('\n');
       let notionUrl: string | undefined;
       try {
-        notionUrl = await saveInboundLead({ domain: result.domain, website: result.url, email, name, readiness: result.score, gaps, report: reportText });
+        notionUrl = await saveInboundLead({ domain: result.domain, website: result.url, email, name, readiness: result.score, gaps, report: reportText, utm: utmLabel(utm) });
       } catch (err) {
         console.error('Check lead Notion error:', err);
       }
       try {
         const link = notionUrl ? ` · <a href="${escapeHtml(notionUrl)}">Notion</a>` : '';
-        await sendTelegram(`<b>New /check report</b>: ${escapeHtml(result.domain)} (${result.score}/100) · ${escapeHtml(email)}${link}`);
+        const source = utmLabel(utm) || (cleanReferrer(referrer) ? `referrer ${cleanReferrer(referrer)}` : 'direct');
+        await sendTelegram(`<b>New /check report</b>: ${escapeHtml(result.domain)} (${result.score}/100) · ${escapeHtml(email)} · ${escapeHtml(source)}${link}`);
       } catch (err) {
         console.error('Check lead Telegram error:', err);
       }

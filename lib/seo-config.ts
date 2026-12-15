@@ -23,7 +23,7 @@ export const siteConfig = {
     twitter: 'https://x.com/zynrastudio',
     github: 'https://github.com/zynrastudio',
     linkedin: 'https://linkedin.com/company/zynrastudio',
-    email: 'hi@zynra.studio',
+    email: 'contact@zynra.studio',
   },
   creator: 'Zynra Studio',
   authors: [

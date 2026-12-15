@@ -6,19 +6,34 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import CheckResults from './check-results';
 import CheckShare from './check-share';
+import { attribution, track } from '@/lib/check/track';
+import type { CheckOutcome } from '@/lib/check/checks';
 
 interface Result {
   url: string;
   domain: string;
   score: number;
-  checks: { label: string; passed: boolean; detail: string; weight: number }[];
+  checks: CheckOutcome[];
 }
+
+class LimitReached extends Error {}
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 429) throw new LimitReached(data.error || 'You’ve reached today’s limit. Please try again tomorrow.');
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
   return data as T;
+}
+
+const message = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Try again.');
+
+function Notice({ text, limit }: { text: string; limit: boolean }) {
+  return limit ? (
+    <p role="status" className="z-cut-sm border border-line bg-ink-1 px-4 py-3 text-sm leading-relaxed text-text-1 sm:col-span-2">{text}</p>
+  ) : (
+    <p role="alert" className="text-sm text-red-400 sm:col-span-2">{text}</p>
+  );
 }
 
 const verdict = (score: number) =>
@@ -30,11 +45,13 @@ export default function CheckTool() {
   const [checkedUrl, setCheckedUrl] = useState('');
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
+  const [limited, setLimited] = useState(false);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [reportError, setReportError] = useState('');
+  const [reportLimited, setReportLimited] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const ready = result !== null && url === checkedUrl;
 
@@ -49,13 +66,18 @@ export default function CheckTool() {
     if (ready) return showResults();
     setChecking(true);
     setError('');
+    setLimited(false);
     setResult(null);
     setSent(false);
+    track('check_started', { domain: url });
     try {
-      setResult(await post<Result>('/api/check', { url }));
+      const checked = await post<Result>('/api/check', { url });
+      setResult(checked);
       setCheckedUrl(url);
+      track('check_completed', { domain: checked.domain, score: checked.score });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
+      setLimited(err instanceof LimitReached);
+      setError(message(err));
     } finally {
       setChecking(false);
     }
@@ -66,11 +88,14 @@ export default function CheckTool() {
     if (!result) return;
     setSending(true);
     setReportError('');
+    setReportLimited(false);
     try {
-      await post('/api/check/report', { url: checkedUrl, email, name: name || undefined });
+      const { utm, referrer } = attribution();
+      await post('/api/check/report', { url: checkedUrl, email, name: name || undefined, utm, referrer });
       setSent(true);
     } catch (err) {
-      setReportError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
+      setReportLimited(err instanceof LimitReached);
+      setReportError(message(err));
     } finally {
       setSending(false);
     }
@@ -112,7 +137,7 @@ export default function CheckTool() {
         </button>
         )}
         <p id="check-help" className="z-label sm:col-span-2">Free · about 15 seconds · we only read public pages</p>
-        {error && <p role="alert" className="text-sm text-red-400 sm:col-span-2">{error}</p>}
+        {error && <Notice text={error} limit={limited} />}
       </form>
 
       {result && (
@@ -163,10 +188,10 @@ export default function CheckTool() {
                     </>
                   )}
                 </button>
-                {reportError && <p role="alert" className="text-sm text-red-400">{reportError}</p>}
+                {reportError && <Notice text={reportError} limit={reportLimited} />}
                 <p className="text-xs leading-relaxed text-text-3">
-                  We’ll email the report and may send one follow-up about it. Reply “stop” to opt out. See our{' '}
-                  <a href="/privacy" className="underline hover:text-text-1">privacy notice</a>.
+                  One email with your full report and fixes. One follow-up at most, then nothing unless you reply. No newsletter, no sales call.{' '}
+                  <a href="/privacy" className="underline hover:text-text-1">Privacy</a>
                 </p>
               </form>
             )}
