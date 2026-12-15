@@ -23,7 +23,7 @@ export default function CheckShare({ domain, score }: { domain: string; score: n
       <ShareButtons url={url} text={post} onShare={(channel) => track('share_clicked', { domain, score, channel })} />
       {score >= BADGE_MIN_SCORE && (
         <div className="space-y-3 border-t border-line pt-6">
-          <p className="text-sm text-text-1">You scored {BADGE_MIN_SCORE}+. Add the badge to your site:</p>
+          <p className="text-sm text-text-1">You scored {score}/100. Add the badge to your site:</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={badge} alt={`Launch-readiness score ${score}/100`} width={196} height={28} />
           <label htmlFor="badge-code" className="sr-only">Badge embed code</label>
