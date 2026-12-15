@@ -14,10 +14,10 @@ export function allow(key: string, max: number, windowMs: number) {
   return true;
 }
 
-// Show HN (7 Jan 2027) and Product Hunt (14 Jan 2027), each with two days of tail, in Pacific time.
+// Show HN (6 Jan 2027) and Product Hunt (13 Jan 2027), each with two days of tail, in Pacific time.
 const LAUNCH_WINDOWS = [
-  ['2027-01-07T00:00:00-08:00', '2027-01-10T00:00:00-08:00'],
-  ['2027-01-14T00:00:00-08:00', '2027-01-17T00:00:00-08:00'],
+  ['2027-01-06T00:00:00-08:00', '2027-01-09T00:00:00-08:00'],
+  ['2027-01-13T00:00:00-08:00', '2027-01-16T00:00:00-08:00'],
 ].map(([from, to]) => [Date.parse(from), Date.parse(to)]);
 
 export const isLaunchWindow = (now = Date.now()) => LAUNCH_WINDOWS.some(([from, to]) => now >= from && now < to);
