@@ -17,7 +17,9 @@ export function cleanUtm(input: unknown): Utm {
 }
 
 export function utmLabel(utm: Utm) {
-  return utm.utm_source ? [utm.utm_source, utm.utm_medium, utm.utm_campaign].filter(Boolean).join(' / ') : '';
+  return UTM_KEYS.map((k) => utm[k] && `${k.slice(4)}=${utm[k]}`)
+    .filter(Boolean)
+    .join(' ');
 }
 
 export function cleanReferrer(input: unknown) {
