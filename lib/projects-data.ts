@@ -25,6 +25,8 @@ export interface Project {
   description: string;
   fullDescription: string;
   image?: string;
+  /** Homepage card image. Prefer an in-app screen; falls back to `image`. */
+  cover?: string;
   year: string;
   status: 'Live' | 'Live · Ongoing' | 'In build';
   /** ISO date the case study was published, for projects without a completion date. */
@@ -173,6 +175,7 @@ export const projects: Project[] = [
     description: 'Let Krabs look for the work. Freelancers tell Krabs what they do, what they want and what isn’t worth their time, and Krabs scouts opportunities made for them.',
     fullDescription: 'Krabs is an AI scout for freelancers, built in-house at Zynra Studio. We designed and engineered the invite-only intake, the freelancer app, an operator desk for running scouting, a profile normalization engine and opportunity ranking, plus Krabs, the 3D crab mascot who guides onboarding.',
     image: '/image/portfolio/krabs.png',
+    cover: '/image/portfolio/krabs-app-profile.webp',
     tags: ['Next.js', 'React', 'TypeScript', 'Supabase', 'Three.js', 'Motion', 'Tailwind CSS'],
     impact: 'Invite-only beta live',
     demoUrl: 'https://krabs.zynra.studio',
@@ -231,6 +234,9 @@ export const projects: Project[] = [
       gallery: [
         { src: '/image/portfolio/krabs-landing.webp', alt: 'Krabs landing page: Let Krabs look for the work, with the 3D crab mascot', caption: 'The invite-only landing page, with Krabs the mascot.' },
         { src: '/image/portfolio/krabs-sign-in.webp', alt: 'Krabs sign-in page for invited freelancers', caption: 'Sign-in for invited freelancers.' },
+        { src: '/image/portfolio/krabs-app-profile.webp', alt: 'Krabs freelancer Profile page for a fictional demo designer, with 8 of 8 sections ready', caption: 'The freelancer profile Krabs matches against, shown with a fictional demo account.' },
+        { src: '/image/portfolio/krabs-app-portfolio.webp', alt: 'Krabs Portfolio page showing a sample clinic analytics dashboard project', caption: 'Portfolio proof Krabs cites when it explains a match.' },
+        { src: '/image/portfolio/krabs-admin-ranking.webp', alt: 'Krabs operator match-and-rank review: 8 scored candidates, none above the quality bar', caption: 'Operator review: every candidate is scored, and nothing below the quality bar is sent.' },
       ],
       faqs: [
         { question: 'What is Krabs AI?', answer: 'Krabs is an AI scout for freelancers. It learns what a freelancer does, wants and refuses, scouts public job boards, ranks the opportunities that fit and explains each pick. It is built and run by Zynra Studio.' },

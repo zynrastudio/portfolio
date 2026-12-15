@@ -48,11 +48,11 @@ export default function ServicesPage() {
     },
     {
       question: 'How does the engagement work?',
-      answer: 'We start with a Founder Strategy Call to align on where you\'re stuck. Then we scope a focused engagement in clear phases. No long lock-in; you stay in control of scope and budget.',
+      answer: 'We start with a 30-minute call to align on where you\'re stuck. Then we scope a focused engagement in clear phases. No long lock-in; you stay in control of scope and budget.',
     },
     {
       question: 'How do I get started?',
-      answer: 'Book a Founder Strategy Call via our contact page. We\'ll discuss your situation and whether we\'re a fit, then define next steps.',
+      answer: 'Book a 30-minute call via our contact page. We\'ll discuss your situation and whether we\'re a fit, then define next steps.',
     },
   ]);
 

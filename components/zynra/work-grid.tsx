@@ -79,7 +79,20 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             className={`z-in group block self-start outline-none ${spans[i % spans.length]}`}
           >
             <div className="z-cut relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:h-[520px]">
-              <ProjectArt palette={project.palette} seed={i} className="transition-transform duration-700 ease-[var(--z-ease)] group-hover:scale-[1.04]" />
+              {project.cover ?? project.image ? (
+                <>
+                  <Image
+                    src={(project.cover ?? project.image) as string}
+                    alt={`${project.title} product screenshot`}
+                    fill
+                    sizes="(min-width: 1024px) 60vw, 100vw"
+                    className="object-cover object-top transition-transform duration-700 ease-[var(--z-ease)] group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/40" aria-hidden="true" />
+                </>
+              ) : (
+                <ProjectArt palette={project.palette} seed={i} className="transition-transform duration-700 ease-[var(--z-ease)] group-hover:scale-[1.04]" />
+              )}
               <div className="absolute inset-x-0 top-0 flex justify-between p-5">
                 <span className="z-label !text-white/70">0{i + 1}</span>
                 <span className="z-label !text-white/70">

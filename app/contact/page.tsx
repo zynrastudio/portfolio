@@ -9,8 +9,8 @@ import PageHero from '@/components/zynra/page-hero';
 import ContactSection from '@/components/ui/contact-section';
 
 export const metadata: Metadata = generateMetadata({
-  title: 'Book a Founder Strategy Call',
-  description: "Book a Founder Strategy Call with Zynra Studio. We'll align on your situation and whether we're a fit. For early-stage AI founders.",
+  title: 'Book a call',
+  description: "Book a 30-minute call with Zynra Studio. We'll align on your situation and whether we're a fit. For early-stage AI founders.",
   path: '/contact',
   keywords: ['founder strategy call', 'AI founders', 'contact zynra studio', 'book a call', 'early-stage startup'],
 });
