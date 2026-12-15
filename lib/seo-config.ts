@@ -38,6 +38,7 @@ export const siteConfig = {
 export const directoryProfiles: string[] = [
   'https://clutch.co/profile/zynra-studio',
   'https://www.sortlist.com/agency/zynra-studio',
+  'https://www.goodfirms.co/company/zynra-studio',
 ];
 
 export const defaultMetadata: Metadata = {
