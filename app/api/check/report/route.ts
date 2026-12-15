@@ -20,7 +20,7 @@ const schema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   name: z.string().trim().max(100).optional(),
   utm: z.record(z.string(), z.unknown()).optional(),
-  referrer: z.string().max(500).optional(),
+  referrer: z.string().optional(),
 });
 
 export async function POST(request: Request) {
