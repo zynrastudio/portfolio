@@ -85,7 +85,7 @@ export const buyerPaths: BuyerPath[] = [
     forWho: 'You have launched, but AI assistants don’t name you yet.',
     price: fromPrice('ai-seo-geo'),
     offer: { label: 'AI SEO and GEO', href: '/services/ai-seo-geo' },
-    proof: { label: 'Krabs: 55 to 100 on /check', href: '/check/krabs.zynra.studio' },
+    proof: { label: 'Krabs: 100/100 on /check', href: '/check/krabs.zynra.studio' },
   },
   {
     need: 'Automate a workflow in my business',
