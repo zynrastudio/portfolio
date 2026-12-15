@@ -1,9 +1,13 @@
+import { CHECKS, type CheckOutcome } from '@/lib/check/checks';
+
 interface Props {
   domain: string;
   score: number;
   verdict: string;
-  checks: { label: string; passed: boolean; detail: string }[];
+  checks: CheckOutcome[];
 }
+
+const byLabel = new Map(CHECKS.map((c) => [c.label, c]));
 
 export default function CheckResults({ domain, score, verdict, checks }: Props) {
   const failed = checks.filter((c) => !c.passed).length;
@@ -23,15 +27,34 @@ export default function CheckResults({ domain, score, verdict, checks }: Props) 
       </div>
 
       <ul className="grid gap-px bg-line md:grid-cols-2">
-        {checks.map((c) => (
-          <li key={c.label} className="bg-ink-1 p-5">
-            <p className="flex items-center gap-2 text-sm font-medium text-text-1">
-              <span className={`font-mono text-xs ${c.passed ? 'text-volt' : 'text-red-400'}`}>{c.passed ? 'PASS' : 'FIX'}</span>
-              {c.label}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-text-2">{c.detail}</p>
-          </li>
-        ))}
+        {checks.map((c) => {
+          const def = byLabel.get(c.label);
+          const fix = c.passed ? undefined : (c.fix ?? def?.fix);
+          const guide = c.passed ? undefined : (c.guide ?? def?.guide);
+          return (
+            <li key={c.label} className="bg-ink-1 p-5">
+              <p className="flex items-center gap-2 text-sm font-medium text-text-1">
+                <span className={`font-mono text-xs ${c.passed ? 'text-volt' : 'text-red-400'}`}>{c.passed ? 'PASS' : 'FIX'}</span>
+                {c.label}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-text-2">{c.detail}</p>
+              {fix && (
+                <p className="mt-3 text-sm leading-relaxed text-text-1">
+                  <span className="text-text-3">Fix: </span>
+                  {fix}
+                  {guide && (
+                    <>
+                      {' '}
+                      <a href={guide} className="whitespace-nowrap text-volt underline hover:text-text-1">
+                        Read the guide <span aria-hidden="true">→</span>
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </>
   );

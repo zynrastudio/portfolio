@@ -18,12 +18,13 @@ function LinkedInIcon() {
   );
 }
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, onCopy }: { text: string; label: string; onCopy?: () => void }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setStatus('copied');
+      onCopy?.();
     } catch {
       setStatus('failed');
     }
@@ -36,7 +37,17 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-export default function ShareButtons({ url, text, className = '' }: { url: string; text: string; className?: string }) {
+export default function ShareButtons({
+  url,
+  text,
+  className = '',
+  onShare,
+}: {
+  url: string;
+  text: string;
+  className?: string;
+  onShare?: (channel: 'x' | 'linkedin') => void;
+}) {
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
       <CopyButton text={url} label="Copy link" />
@@ -44,6 +55,7 @@ export default function ShareButtons({ url, text, className = '' }: { url: strin
         href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => onShare?.('x')}
         aria-label="Share on X"
         title="Share on X"
         className="z-btn z-btn-ghost z-cut-sm"
@@ -54,6 +66,7 @@ export default function ShareButtons({ url, text, className = '' }: { url: strin
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => onShare?.('linkedin')}
         aria-label="Share on LinkedIn"
         title="Share on LinkedIn"
         className="z-btn z-btn-ghost z-cut-sm"

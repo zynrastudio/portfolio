@@ -76,6 +76,7 @@ export interface InboundLead {
   readiness: number;
   gaps: string[];
   report: string;
+  utm?: string;
 }
 
 // People who asked for a report on zynra.studio/check. They contacted us, so they skip the cold-outreach approval rules.
@@ -96,6 +97,7 @@ export async function saveInboundLead(l: InboundLead) {
       Gaps: { multi_select: l.gaps.map((name) => ({ name })) },
       Audit: text(l.report),
       'Source link': url('https://zynra.studio/check'),
+      UTM: text(l.utm || 'direct'),
       Found: { date: { start: new Date().toISOString().slice(0, 10) } },
     },
   });

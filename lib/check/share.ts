@@ -1,7 +1,7 @@
 import { isIP } from 'node:net';
 import { unstable_cache } from 'next/cache';
 import { normalizeUrl, type CheckResult } from './checks';
-import { allow, DAY } from './limits';
+import { allow, CAPS, DAY } from './limits';
 import { runCheck } from './run';
 
 export type SharedResult = CheckResult & { checkedAt: string };
@@ -23,7 +23,7 @@ export const shareTag = (domain: string) => `check-share:${domain}`;
 const load = (domain: string) =>
   unstable_cache(
     async (): Promise<SharedResult> => {
-      if (!allow('share:all', 2000, DAY)) throw new Error('Share check cap reached');
+      if (!allow('share:all', CAPS.sharesPerDay(), DAY)) throw new Error('Share check cap reached');
       const checked = (await runCheck(new URL(`https://${domain}/`), true)) ?? (await runCheck(new URL(`https://www.${domain}/`), true));
       if (!checked) throw new Error(`Couldn't load ${domain}`);
       return { ...checked.result, checkedAt: new Date().toISOString() };

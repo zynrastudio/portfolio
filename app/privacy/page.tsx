@@ -26,7 +26,8 @@ const sections = [
     body: [
       'When you request an audit, book a call or email us, we keep what you send: your name, work email, company, product details and messages. We use it to reply, deliver the audit or call, and follow up about that request.',
       'Calls are booked through Cal.com, which processes your booking details under its own privacy policy.',
-      'When you run the free check, we fetch public pages of the site you enter. If you ask for the full report, we keep your email, optional first name, the site and its results so we can send the report and one follow-up about it. Reply "stop" and we will not email you again.',
+      'When you run the free check, we fetch public pages of the site you enter. If you ask for the full report, we keep your email, optional first name, the site and its results so we can send the report and one follow-up at most. After that we email you only if you reply. Reply "stop" and we will not email you again.',
+      'To see how people find and use the check, we log anonymous events (check run, score band, report requested, share or badge copied) with the checked site and the campaign tags or referring site in the link you arrived from. We do not use cookies or an identifier for this.',
     ],
   },
   {
