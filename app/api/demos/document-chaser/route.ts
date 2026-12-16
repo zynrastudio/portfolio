@@ -26,6 +26,8 @@ const CACHE_MS = 15 * 60 * 1000;
 // Two model calls must finish well inside maxDuration so a slow run still returns the saved reading.
 const MODEL_TIMEOUT_MS = 20000;
 
+class LimitReached extends Error {}
+
 const seconds = (start: number) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
 
 async function liveRun(client: DemoClient): Promise<ChaserRun> {
@@ -82,13 +84,17 @@ export async function POST(request: Request) {
   if (!client) return NextResponse.json({ error: 'Pick one of the three demo clients.' }, { status: 400 });
 
   if (!llmConfigured()) return NextResponse.json(savedRun(client, 'The live model isn’t configured here.'));
-  if (!allow(`chaser:${clientIp(request)}`, RUNS_PER_VISITOR, DAY) || !allow('chaser:all', RUNS_PER_DAY, DAY)) {
-    return NextResponse.json(savedRun(client, 'You’ve reached today’s limit for live runs.'));
-  }
 
+  const ip = clientIp(request);
   try {
-    return NextResponse.json(await cached(`chaser:${client.id}`, CACHE_MS, () => liveRun(client)));
+    // Quota is only spent on a real model run; a cached live result is free to serve.
+    const run = await cached(`chaser:${client.id}`, CACHE_MS, () => {
+      if (!allow(`chaser:${ip}`, RUNS_PER_VISITOR, DAY) || !allow('chaser:all', RUNS_PER_DAY, DAY)) throw new LimitReached();
+      return liveRun(client);
+    });
+    return NextResponse.json(run);
   } catch (err) {
+    if (err instanceof LimitReached) return NextResponse.json(savedRun(client, 'You’ve reached today’s limit for live runs.'));
     console.error('Document chaser demo error:', err);
     return NextResponse.json(savedRun(client, 'The live model couldn’t finish this run.'));
   }
