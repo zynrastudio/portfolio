@@ -337,7 +337,7 @@ Dec |  |  |`,
           taxYear: 2026,
           issuer: null,
           matchesItemId: 'ledger',
-          keyValues: [{ label: 'Rent, Jan–Oct', value: '21,700' }],
+          keyValues: [{ label: 'Rent, October', value: '2,200' }],
           readable: true,
           issues: ['November and December are blank.'],
         },
@@ -348,14 +348,15 @@ Dec |  |  |`,
 
 export const findClient = (id: string) => clients.find((c) => c.id === id);
 
-const digits = (s: string) => s.replace(/[^0-9]/g, '');
+const normalize = (s: string) => s.replace(/[$,\s]/g, '');
+const printedAmounts = (text: string) => new Set((text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(normalize));
 
-/** A value counts as read from the document only if its digits appear in the document text. */
+/** A value counts as read from the document only if it is printed there as a whole amount. */
 export function checkValues(reading: DocumentReading, doc: DemoDocument): CheckedReading {
-  const text = digits(doc.text);
+  const printed = printedAmounts(doc.text);
   return {
     ...reading,
-    keyValues: reading.keyValues.map((v) => ({ ...v, foundInDocument: digits(v.value).length > 0 && text.includes(digits(v.value)) })),
+    keyValues: reading.keyValues.map((v) => ({ ...v, foundInDocument: printed.has(normalize(v.value)) })),
   };
 }
 
