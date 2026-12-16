@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema } from '@/lib/schema-generators';
@@ -8,6 +7,7 @@ import { demos } from '@/lib/demos';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import PageHero from '@/components/zynra/page-hero';
+import { DemoCards, DemoPilotCta } from '@/components/zynra/demos/demo-chrome';
 
 export const metadata: Metadata = generatePageMetadata({
   title: 'AI Agent Demos with Fictional Data',
@@ -33,22 +33,32 @@ export default function DemosPage() {
           title="Try the agents before you talk to us."
           intro="Each demo runs a real model on fictional businesses and documents. You see what the AI read, what rules decided and what a person approves. Nothing is ever sent."
         />
-        <section className="z-wrap py-16 lg:py-24" aria-label="Demos">
-          <ul className="grid gap-px bg-line md:grid-cols-2">
-            {demos.map((d) => (
-              <li key={d.slug} className="bg-ink-1">
-                <Link href={`/demos/${d.slug}`} className="group block h-full p-6 lg:p-8">
-                  <p className="z-label">{d.industry}</p>
-                  <h2 className="mt-4 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{d.title}</h2>
-                  <p className="mt-3 leading-relaxed text-text-2">{d.summary}</p>
-                  <span className="mt-6 inline-block font-mono text-xs text-text-1">
-                    Try the demo <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
+        <section className="z-wrap py-16 lg:py-24" aria-labelledby="demos-title">
+          <h2 id="demos-title" className="sr-only">Pick a demo</h2>
+          <p className="z-label mb-8">{demos.length} demos · pick your industry</p>
+          <DemoCards items={demos} headingLevel="h3" />
+        </section>
+
+        <section className="z-wrap pb-24 lg:pb-32" aria-labelledby="same-title">
+          <h2 id="same-title" className="z-label mb-8 !text-text-1">
+            Every demo works the same way
+          </h2>
+          <ol className="grid gap-px border border-line bg-line md:grid-cols-3">
+            {[
+              ['The model reads', 'A real model reads the messy input, such as uploads, enquiries or voicemails, and pulls out what matters.'],
+              ['Rules decide', 'Plain code checks the model’s work and makes the calls that must be right: conflicts, emergencies, missing documents.'],
+              ['A person approves', 'Nothing goes out until someone at the business approves, edits or rejects the draft. Every step is in the log.'],
+            ].map(([title, body], i) => (
+              <li key={title} className="bg-ink-1 p-6">
+                <span className="z-label">0{i + 1}</span>
+                <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-text-1">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-text-2">{body}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
+
+        <DemoPilotCta />
       </main>
       <Footer />
     </>

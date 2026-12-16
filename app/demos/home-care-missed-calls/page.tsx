@@ -1,15 +1,14 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
 import { siteConfig } from '@/lib/seo-config';
 import { jsonLd } from '@/lib/utils';
 import { DEMO_AGENCY, DEMO_DATE } from '@/lib/demos/home-care';
-import { pilotOffer } from '@/lib/industries-data';
-import { formatPrice } from '@/lib/services-data';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import PageHero from '@/components/zynra/page-hero';
+import { DemoPilotCta, DemoSwitcher, MoreDemos } from '@/components/zynra/demos/demo-chrome';
+import { demos } from '@/lib/demos';
 import SectionHead from '@/components/zynra/section-head';
 import HomeCareCalls from '@/components/zynra/demos/home-care';
 
@@ -81,7 +80,9 @@ export default function HomeCareMissedCallsPage() {
           intro={`It’s ${DEMO_DATE} at ${DEMO_AGENCY}, a fictional agency. The office closed at 17:00 and three calls went to voicemail. Pick one and run the assistant: it sorts the call, routes it, and drafts a text-back for the coordinator to approve.`}
         />
 
-        <section className="z-wrap py-16 lg:py-24" aria-labelledby="demo-title">
+        <DemoSwitcher current="home-care-missed-calls" />
+
+        <section className="z-wrap pb-16 pt-8 lg:pb-24" aria-labelledby="demo-title">
           <h2 id="demo-title" className="sr-only">Run the demo</h2>
           <p className="z-cut-sm mb-8 border border-line bg-ink-1 px-4 py-3 text-sm leading-relaxed text-text-2">
             <span className="font-mono text-xs text-volt">FICTIONAL DATA</span> The agency, callers, clients and phone numbers are made up. Nothing on this page is sent to anyone.
@@ -102,12 +103,9 @@ export default function HomeCareMissedCallsPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-10 max-w-2xl leading-relaxed text-text-2">
-            Want this on your own phone line? It’s a{' '}
-            <Link href="/industries/home-care" className="text-text-1 underline hover:text-volt">one-workflow pilot</Link>: {formatPrice({ min: pilotOffer.price })}, {pilotOffer.timeline.toLowerCase()}, measured against your current numbers.{' '}
-            <Link href="/contact" className="text-text-1 underline hover:text-volt">Book a call</Link>.
-          </p>
         </section>
+
+        <DemoPilotCta demo={demos.find((d) => d.slug === 'home-care-missed-calls')} />
 
         <section className="z-wrap pb-24 lg:pb-32" aria-labelledby="faq-title">
           <SectionHead id="faq-title" index="02" label="FAQ" title={<>About this demo.</>} />
@@ -125,6 +123,7 @@ export default function HomeCareMissedCallsPage() {
             ))}
           </div>
         </section>
+        <MoreDemos current="home-care-missed-calls" />
       </main>
       <Footer />
     </>
