@@ -92,7 +92,7 @@ export const buyerPaths: BuyerPath[] = [
     forWho: 'Clinics, care agencies, law and accounting firms with repetitive front-office work.',
     price: `${formatPrice({ min: pilotOffer.price })} pilot`,
     offer: { label: 'One-workflow pilot', href: '/industries' },
-    proof: { label: 'VoiceVenture AI case study', href: '/projects/voiceventure-ai' },
+    proof: { label: 'Try the 3 agent demos', href: '/demos' },
   },
 ];
 

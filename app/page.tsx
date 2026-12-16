@@ -16,6 +16,8 @@ import { projects } from '@/lib/projects-data';
 import { buyerPaths, capabilities, process, testimonials, videoReview } from '@/lib/site-content';
 import { directoryProfiles } from '@/lib/seo-config';
 import { getArticles } from '@/lib/notion-articles';
+import { demos } from '@/lib/demos';
+import { DemoCards } from '@/components/zynra/demos/demo-chrome';
 import { formatDate } from '@/lib/utils';
 
 export const revalidate = 900;
@@ -69,8 +71,8 @@ export default async function Home() {
             </h1>
             <div className="z-rise-in mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between" style={{ '--i': 2 } as CSSProperties}>
               <p className="max-w-md text-lg leading-relaxed text-text-2">
-                A founder-led product studio for early AI founders. Fixed-price sprints from $1,500, weekly demos on a live
-                preview, and the code is yours.
+                A founder-led studio for AI founders and growing businesses: AI agents that do real work, visibility in AI
+                search, and MVPs. Fixed prices, weekly demos on a live preview, and the code is yours.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/contact" className="z-btn z-btn-primary z-cut-sm">
@@ -118,6 +120,27 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* Demos */}
+        <section className="z-wrap py-24 lg:py-32" aria-labelledby="demos-title">
+          <SectionHead
+            id="demos-title"
+            index={idx()}
+            label="Agent demos"
+            title={
+              <>
+                Try an agent. <span className="text-text-3">Two minutes, no sign-up.</span>
+              </>
+            }
+            aside={
+              <Link href="/demos" className="z-label hover:!text-text-1">
+                All demos →
+              </Link>
+            }
+          />
+          <DemoCards items={demos} headingLevel="h3" />
+          <p className="z-label mt-6">Fictional businesses and data. A person approves every draft, and nothing is sent.</p>
         </section>
 
         {/* Work */}
