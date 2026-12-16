@@ -11,6 +11,8 @@ import { siteConfig } from '@/lib/seo-config';
 import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 import { projects } from '@/lib/projects-data';
 import { industries } from '@/lib/industries-data';
+import { demos } from '@/lib/demos';
+import { DemoCards } from '@/components/zynra/demos/demo-chrome';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -160,6 +162,23 @@ export default async function ServicePage({ params }: PageProps) {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {service.showDemos && (
+            <section className="border-t border-line py-14">
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <h2 className="z-label">Try the agents</h2>
+                <Link href="/demos" className="z-label hover:!text-text-1">
+                  All demos →
+                </Link>
+              </div>
+              <p className="mt-4 max-w-2xl text-text-2">
+                Three working agents on fictional businesses. A real model reads the input, plain rules make the calls that must be right, and a person approves every draft. Nothing is sent.
+              </p>
+              <div className="mt-8">
+                <DemoCards items={demos} headingLevel="h3" />
+              </div>
             </section>
           )}
 

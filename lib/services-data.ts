@@ -11,6 +11,8 @@ export interface ServiceOffer {
   /** Optional monthly plan after the fixed-price work. */
   monthly?: { name: string; amount: number; note: string };
   projectSlug?: string;
+  /** Show the live agent demos as related work. */
+  showDemos?: boolean;
   faqs: { question: string; answer: string }[];
 }
 
@@ -110,7 +112,7 @@ export const serviceOffers: ServiceOffer[] = [
     timeline: '2–3 weeks',
     price: { min: 3000, max: 5000, note: 'Fixed price per agent, agreed after a scoping call.' },
     monthly: { name: 'Care plan', amount: 300, note: 'Optional, after launch: monitoring, fixes and a monthly report. Model, voice and phone usage billed at cost.' },
-    projectSlug: 'voiceventure-ai',
+    showDemos: true,
     faqs: [
       {
         question: 'Which models do you use?',
