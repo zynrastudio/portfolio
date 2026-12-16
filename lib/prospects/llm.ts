@@ -4,7 +4,7 @@ export function llmConfigured() {
   return Boolean(process.env.DEEPSEEK_API_KEY);
 }
 
-export async function askJson<T>(system: string, user: string, maxTokens = 1200): Promise<T> {
+export async function askJson<T>(system: string, user: string, maxTokens = 1200, timeoutMs = 60000): Promise<T> {
   const key = process.env.DEEPSEEK_API_KEY;
   if (!key) throw new Error('DEEPSEEK_API_KEY is not set');
   const res = await fetch(ENDPOINT, {
@@ -20,7 +20,7 @@ export async function askJson<T>(system: string, user: string, maxTokens = 1200)
         { role: 'user', content: user },
       ],
     }),
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`DeepSeek returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = (await res.json()) as { choices: { message: { content: string } }[] };

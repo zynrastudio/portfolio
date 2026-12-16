@@ -23,6 +23,8 @@ export const maxDuration = 60;
 const RUNS_PER_VISITOR = 6;
 const RUNS_PER_DAY = 300;
 const CACHE_MS = 15 * 60 * 1000;
+// Two model calls must finish well inside maxDuration so a slow run still returns the saved reading.
+const MODEL_TIMEOUT_MS = 20000;
 
 const seconds = (start: number) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
 
@@ -33,7 +35,7 @@ async function liveRun(client: DemoClient): Promise<ChaserRun> {
 
   note(`Loaded ${client.documents.length} documents. Identifiers were masked before upload, so none reach the model.`);
   let start = Date.now();
-  const raw = readingsResponse.parse(await askJson(READ_SYSTEM, readPrompt(client), 1500));
+  const raw = readingsResponse.parse(await askJson(READ_SYSTEM, readPrompt(client), 1500, MODEL_TIMEOUT_MS));
   note(`Model read ${raw.documents.length} documents (${model}, ${seconds(start)}).`);
 
   const itemIds = new Set(client.checklist.map((i) => i.id));
@@ -51,7 +53,7 @@ async function liveRun(client: DemoClient): Promise<ChaserRun> {
   note(`Rules decided the checklist: ${count('received')} received, ${count('needs_attention')} ${count('needs_attention') === 1 ? 'needs' : 'need'} attention, ${count('missing')} missing.`);
 
   start = Date.now();
-  const draft = draftResponse.parse(await askJson(DRAFT_SYSTEM, draftPrompt(client, checklist), 600));
+  const draft = draftResponse.parse(await askJson(DRAFT_SYSTEM, draftPrompt(client, checklist), 600, MODEL_TIMEOUT_MS));
   note(`Model drafted the reminder (${seconds(start)}). Waiting for staff review; nothing is sent.`);
 
   return { clientId: client.id, source: 'live', model, readings, checklist, draft, log };
