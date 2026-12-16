@@ -15,10 +15,14 @@ export interface CaseStudy {
   architecture: { label: string; value: string }[];
   decisions: { title: string; body: string }[];
   gallery?: { src: string; alt: string; caption: string }[];
+  /** Before-and-after table; the first column labels each row. */
+  scorecard?: { caption: string; columns: string[]; rows: string[][] };
   faqs: { question: string; answer: string }[];
 }
 
 export interface Project {
+  /** 'service' marks work done for a service (e.g. GEO) rather than a product we built; it isn't counted as a live product. */
+  kind?: 'product' | 'service';
   title: string;
   slug: string;
   category: string;
@@ -243,6 +247,104 @@ export const projects: Project[] = [
         { question: 'How does Krabs decide which opportunities to send?', answer: 'Each opportunity is structured against a shared skills taxonomy, checked for eligibility against the freelancer\'s exclusions and economics, scored on several dimensions and passed through a decision policy. An operator approves each batch before delivery.' },
         { question: 'What is Krabs built with?', answer: 'Next.js, TypeScript and Supabase Postgres, with Three.js for the 3D mascot and LLM calls for normalization and the in-app assistant.' },
         { question: 'Can I use Krabs?', answer: 'Krabs is in invite-only beta at krabs.zynra.studio. Freelancers join through an invitation email.' },
+      ],
+    },
+  },
+  {
+    kind: 'service',
+    title: 'GEO for Krabs and LOOMCINE',
+    slug: 'geo-krabs-ai-loomcine',
+    year: '2026',
+    status: 'Live',
+    published: '2026-12-16',
+    stack: 'schema.org · llms.txt · Open Graph · Cloudflare',
+    palette: { base: '#0b0f0a', a: '#d4ff3a', b: '#7dd3fc' },
+    category: 'AI SEO & GEO',
+    description: 'We ran our own launch-readiness check on two of our products. Krabs AI scored 55/100 and LOOMCINE 70/100. Forty-one minutes later both scored 100/100.',
+    fullDescription: 'Krabs AI and LOOMCINE are products Zynra Studio builds. On 15 Dec 2026 we checked both with zynra.studio/check, the free tool we offer founders, fixed every failing check, and re-ran it. This is the same foundation work we do in the AI SEO and GEO service, shown on our own products with timestamps from the check’s event log.',
+    image: '/image/portfolio/geo-check-krabs.webp',
+    cover: '/image/portfolio/geo-check-krabs.webp',
+    tags: ['GEO', 'AI SEO', 'Structured data', 'llms.txt', 'Open Graph', 'Sitemaps', 'robots.txt', 'Cloudflare', 'Next.js'],
+    impact: 'Krabs 55 → 100, LOOMCINE 70 → 100',
+    demoUrl: '#',
+    codeUrl: '#',
+    client: 'Zynra Studio (own products)',
+    date: '15 Dec 2026',
+    role: 'AI SEO and GEO foundation',
+    challenges: [
+      'Krabs had no structured data, social preview, llms.txt or sitemap.',
+      'LOOMCINE’s robots.txt blocked AI search bots, even though the app’s own robots file allowed them.',
+      'LOOMCINE had no llms.txt for AI assistants to read.',
+    ],
+    solutions: [
+      'Krabs: schema.org JSON-LD, a 1200×630 social preview, a sitemap and an llms.txt.',
+      'LOOMCINE: AI search bots allowed in Cloudflare, training crawlers still blocked.',
+      'LOOMCINE: an llms.txt written only from existing product copy.',
+    ],
+    results: [
+      'Krabs: 55/100 to 100/100 on /check, 15 Dec 2026.',
+      'LOOMCINE: 70/100 to 100/100 on /check, 15 Dec 2026.',
+      'Not measured yet: whether AI assistants now name or cite either product. Prompt tracking is the next step.',
+    ],
+    caseStudy: {
+      summary: 'On 15 Dec 2026 Zynra Studio ran its free launch-readiness check on two of its own products. Krabs AI scored 55/100 at 07:14 UTC and LOOMCINE 70/100 at 07:14 UTC. We shipped the fixes and re-ran the check: both scored 100/100 by 07:55 UTC. The score covers the technical basics AI search needs to read and cite a site. It doesn’t show citations yet; that tracking starts next.',
+      updated: '2026-12-16',
+      context: [
+        'When someone asks ChatGPT, Perplexity, Claude or Google AI for a tool, the answer can only draw on sites those systems are allowed to read and can understand. A product that blocks AI search bots, or gives them nothing structured to read, is left out before content quality even matters.',
+        'We built zynra.studio/check to catch these gaps in about 15 seconds. It scores eight checks, weighted to 100: AI search access 20, speed 15, structured data 15, and meta description, social preview, llms.txt, sitemap and product depth 10 each. Before offering it to founders, we ran it on our own products. Neither passed.',
+        'Both products are ours, so this isn’t a client result. The scores and times below come from the check’s own event log.',
+      ],
+      approach: [
+        { title: 'Check before touching anything', body: 'We ran /check on both homepages and kept the result: which checks failed, and why. Krabs failed four checks worth 45 points. LOOMCINE failed two worth 30.' },
+        { title: 'Fix the cause, not the symptom', body: 'LOOMCINE’s app already allowed every bot in its robots file. The block came from Cloudflare’s managed robots.txt, added in front of the app. Editing the app wouldn’t have changed anything; the fix was in Cloudflare.' },
+        { title: 'Use only facts that already exist', body: 'The llms.txt files and structured data repeat what each product already says on its site: what it is, who builds it, its main pages. Nothing new is claimed, so AI answers built from them stay accurate.' },
+        { title: 'Re-run and keep the record', body: 'After each fix shipped we re-ran the same check. The public result pages for both domains are live, and the before and after scores are in the event log with timestamps.' },
+      ],
+      features: [
+        { title: 'Krabs: structured data', body: 'A JSON-LD graph with an Organization (Zynra Studio) and a SoftwareApplication (Krabs), so search and AI systems know what Krabs is and who publishes it.' },
+        { title: 'Krabs: social preview', body: 'A 1200×630 Open Graph image with the Krabs mascot and headline, plus twitter:image, so shared links show a card instead of bare text.' },
+        { title: 'Krabs: sitemap', body: 'A sitemap.xml listing the public pages, linked from robots.txt. Invite-only app pages stay out of it.' },
+        { title: 'Krabs and LOOMCINE: llms.txt', body: 'A plain-text summary for AI assistants: what the product does, key facts and the main pages. For LOOMCINE that means its modes, models and credit pricing.' },
+        { title: 'LOOMCINE: AI search access', body: 'Search and answer bots such as OAI-SearchBot and Claude-SearchBot can read the site again, while robots.txt keeps training crawlers such as GPTBot and ClaudeBot blocked.' },
+        { title: 'Public proof', body: 'Anyone can re-run the check on either domain at zynra.studio/check and see the current result.' },
+      ],
+      scorecard: {
+        caption: 'zynra.studio/check results, 15 Dec 2026 (UTC). Points per check in brackets.',
+        columns: ['Check', 'Krabs before', 'Krabs after', 'LOOMCINE before', 'LOOMCINE after'],
+        rows: [
+          ['AI search access (20)', 'Pass', 'Pass', 'Fail', 'Pass'],
+          ['Speed (15)', 'Pass', 'Pass', 'Pass', 'Pass'],
+          ['Structured data (15)', 'Fail', 'Pass', 'Pass', 'Pass'],
+          ['Meta description (10)', 'Pass', 'Pass', 'Pass', 'Pass'],
+          ['Social preview (10)', 'Fail', 'Pass', 'Pass', 'Pass'],
+          ['llms.txt (10)', 'Fail', 'Pass', 'Fail', 'Pass'],
+          ['Sitemap (10)', 'Fail', 'Pass', 'Pass', 'Pass'],
+          ['Product depth (10)', 'Pass', 'Pass', 'Pass', 'Pass'],
+          ['Score', '55 at 07:14', '100 at 07:55', '70 at 07:14', '100 at 07:55'],
+        ],
+      },
+      architecture: [
+        { label: 'Krabs', value: 'Next.js App Router: JSON-LD in the home page, opengraph-image.tsx rendered with next/og, sitemap.ts and robots.ts, a static llms.txt' },
+        { label: 'LOOMCINE', value: 'A static llms.txt in the Next.js web app; AI crawler rules set in Cloudflare, which serves the managed robots.txt' },
+        { label: 'Check', value: 'zynra.studio/check: eight weighted checks against the live homepage, with each run logged with its score' },
+        { label: 'Time', value: '41 minutes from the first check to both at 100/100' },
+      ],
+      decisions: [
+        { title: 'Search yes, training no', body: 'LOOMCINE now lets AI search and answer bots read the site, while training crawlers such as GPTBot, ClaudeBot and Google-Extended stay blocked. Being cited doesn’t require giving content away for model training.' },
+        { title: 'A score is not a citation', body: '100/100 means nothing technical stops AI search from reading these sites. Whether ChatGPT or Perplexity actually name the products is a separate measurement, so we don’t claim it here.' },
+        { title: 'Show our own work first', body: 'We fixed our own products before selling the service. Every number on this page can be checked on the live sites.' },
+      ],
+      gallery: [
+        { src: '/image/portfolio/geo-check-loomcine.webp', alt: 'zynra.studio/check result for app.loomcine.com: 100/100 with all eight checks passing', caption: 'LOOMCINE re-checked on 15 Dec 2026: 100/100, up from 70.' },
+        { src: '/image/portfolio/geo-krabs-social-preview.webp', alt: 'Krabs social preview image: the crab mascot with the headline “Let Krabs look for the work.”', caption: 'The Krabs social preview that now appears when the site is shared on X, LinkedIn or Slack.' },
+        { src: '/image/portfolio/geo-loomcine-llms-txt.webp', alt: 'LOOMCINE llms.txt: a plain-text summary of its modes, models and credit pricing', caption: 'LOOMCINE’s llms.txt, written only from copy already on its site.' },
+      ],
+      faqs: [
+        { question: 'What did Zynra Studio change on Krabs and LOOMCINE?', answer: 'On Krabs we added schema.org structured data, a social preview image, a sitemap and an llms.txt. On LOOMCINE we added an llms.txt and allowed AI search bots in Cloudflare, which had been blocking them in robots.txt.' },
+        { question: 'How long did it take?', answer: '41 minutes, from the first check at 07:14 UTC to both sites scoring 100/100 at 07:55 UTC on 15 Dec 2026. A client foundation takes about a week because it also covers content, profiles and prompt tracking.' },
+        { question: 'Do Krabs and LOOMCINE now show up in ChatGPT answers?', answer: 'We haven’t measured that yet, so we don’t claim it. The next step is tracking a fixed set of buyer prompts in ChatGPT, Perplexity, Claude and Google AI every week, and this page will be updated with the results.' },
+        { question: 'Are these client results?', answer: 'No. Krabs and LOOMCINE are products Zynra Studio builds. The work is the same foundation we deliver in the AI SEO and GEO service.' },
+        { question: 'Can I check my own site?', answer: 'Yes. zynra.studio/check runs the same eight checks on any homepage in about 15 seconds, free.' },
       ],
     },
   },
