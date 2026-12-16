@@ -23,6 +23,7 @@ export const DOCUMENT_TYPES = [
 export interface ChecklistItem {
   id: string;
   label: string;
+  expectedType: (typeof DOCUMENT_TYPES)[number];
 }
 
 export interface DemoDocument {
@@ -107,9 +108,9 @@ export const clients: DemoClient[] = [
     situation: 'Salaried, owns her home',
     email: 'maria.okafor@example.com',
     checklist: [
-      { id: 'w2', label: 'Form W-2 from Bayline Logistics' },
-      { id: 'f1098', label: 'Form 1098 mortgage interest statement' },
-      { id: 'f1099int', label: 'Form 1099-INT from Northshore Credit Union' },
+      { id: 'w2', label: 'Form W-2 from Bayline Logistics', expectedType: 'W-2' },
+      { id: 'f1098', label: 'Form 1098 mortgage interest statement', expectedType: '1098 mortgage interest statement' },
+      { id: 'f1099int', label: 'Form 1099-INT from Northshore Credit Union', expectedType: '1099-INT' },
     ],
     documents: [
       {
@@ -188,10 +189,10 @@ RECIPIENT: Maria Okafor   Recipient TIN: XXX-XX-XXXX (masked)
     situation: 'Freelance designer, two main clients',
     email: 'dan@reyes-design.example',
     checklist: [
-      { id: 'nec-larkin', label: 'Form 1099-NEC from Studio Larkin' },
-      { id: 'nec-fieldnote', label: 'Form 1099-NEC from Fieldnote Media' },
-      { id: 'receipts', label: 'Receipts for business purchases over $75' },
-      { id: 'estimates', label: 'Confirmations for all 4 estimated tax payments' },
+      { id: 'nec-larkin', label: 'Form 1099-NEC from Studio Larkin', expectedType: '1099-NEC' },
+      { id: 'nec-fieldnote', label: 'Form 1099-NEC from Fieldnote Media', expectedType: '1099-NEC' },
+      { id: 'receipts', label: 'Receipts for business purchases over $75', expectedType: 'Expense receipt' },
+      { id: 'estimates', label: 'Confirmations for all 4 estimated tax payments', expectedType: 'Estimated tax payment confirmation' },
     ],
     documents: [
       {
@@ -266,10 +267,10 @@ Confirmation 2: 06/16/2026   Amount: 1,500.00   Status: Completed
     situation: 'Salaried, owns one rental property',
     email: 'priya.shah@example.com',
     checklist: [
-      { id: 'f1098', label: 'Form 1098 for the rental mortgage' },
-      { id: 'proptax', label: '2026 property tax bill for 14 Alder Row' },
-      { id: 'ledger', label: 'Rental income and expense summary for 2026' },
-      { id: 'insurance', label: 'Landlord insurance declaration page' },
+      { id: 'f1098', label: 'Form 1098 for the rental mortgage', expectedType: '1098 mortgage interest statement' },
+      { id: 'proptax', label: '2026 property tax bill for 14 Alder Row', expectedType: 'Property tax bill' },
+      { id: 'ledger', label: 'Rental income and expense summary for 2026', expectedType: 'Rental income and expense summary' },
+      { id: 'insurance', label: 'Landlord insurance declaration page', expectedType: 'Insurance declaration' },
     ],
     documents: [
       {
@@ -364,6 +365,7 @@ export function buildChecklist(client: DemoClient, readings: CheckedReading[]): 
     const docs = readings.filter((r) => r.matchesItemId === item.id);
     if (docs.length === 0) return { itemId: item.id, label: item.label, status: 'missing', reason: 'Nothing received yet.', docIds: [] };
     const problems = docs.flatMap((r) => [
+      ...(r.documentType !== item.expectedType ? [`Received a ${r.documentType.toLowerCase()}, expected ${item.expectedType}.`] : []),
       ...(!r.readable ? ['Not readable.'] : []),
       ...(r.taxYear !== null && r.taxYear !== TAX_YEAR ? [`Tax year ${r.taxYear}, expected ${TAX_YEAR}.`] : []),
       ...r.issues,
