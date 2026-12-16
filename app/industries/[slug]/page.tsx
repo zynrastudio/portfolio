@@ -78,11 +78,9 @@ export default async function IndustryPage({ params }: PageProps) {
           <a href={`mailto:${siteConfig.links.email}?subject=${encodeURIComponent(`${pilotOffer.title}: ${industry.name}`)}`} className="z-btn z-btn-ghost z-cut-sm">
             Email us
           </a>
-          {demo && (
-            <Link href={`/demos/${demo.slug}`} className="z-btn z-btn-ghost z-cut-sm">
-              Try the demo
-            </Link>
-          )}
+          <Link href={demo ? `/demos/${demo.slug}` : '/demos'} className="z-btn z-btn-ghost z-cut-sm">
+            {demo ? 'Try the demo' : 'See the demos'}
+          </Link>
         </PageHero>
 
         <div className="z-wrap pb-24">
