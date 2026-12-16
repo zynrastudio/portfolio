@@ -9,6 +9,7 @@ import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
 import { siteConfig } from '@/lib/seo-config';
 import { industries, pilotOffer } from '@/lib/industries-data';
+import { demoForIndustry } from '@/lib/demos';
 import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 
 interface PageProps {
@@ -61,6 +62,8 @@ export default async function IndustryPage({ params }: PageProps) {
     ]),
   ];
 
+  const demo = demoForIndustry(industry.slug);
+
   return (
     <>
       {schemas.map((schema, i) => (
@@ -75,6 +78,11 @@ export default async function IndustryPage({ params }: PageProps) {
           <a href={`mailto:${siteConfig.links.email}?subject=${encodeURIComponent(`${pilotOffer.title}: ${industry.name}`)}`} className="z-btn z-btn-ghost z-cut-sm">
             Email us
           </a>
+          {demo && (
+            <Link href={`/demos/${demo.slug}`} className="z-btn z-btn-ghost z-cut-sm">
+              Try the demo
+            </Link>
+          )}
         </PageHero>
 
         <div className="z-wrap pb-24">
