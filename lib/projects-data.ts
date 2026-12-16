@@ -15,8 +15,8 @@ export interface CaseStudy {
   architecture: { label: string; value: string }[];
   decisions: { title: string; body: string }[];
   gallery?: { src: string; alt: string; caption: string }[];
-  /** Before-and-after table; the first column labels each row. */
-  scorecard?: { caption: string; columns: string[]; rows: string[][] };
+  /** Results table; the first column labels each row. `title` defaults to "Before and after". */
+  scorecard?: { title?: string; caption: string; columns: string[]; rows: string[][] };
   faqs: { question: string; answer: string }[];
 }
 
@@ -345,6 +345,103 @@ export const projects: Project[] = [
         { question: 'Do Krabs and LOOMCINE now show up in ChatGPT answers?', answer: 'Not yet for ChatGPT: it and Perplexity block automated checks, so we don’t claim results there. In Google AI Mode on 16 Dec 2026, Krabs was named in 4 of 10 fixed prompts, both brand questions and 2 of 8 category questions, citing its Clutch profile and zynra.studio. LOOMCINE was named in none. We rerun the same prompts every week and will update this page.' },
         { question: 'Are these client results?', answer: 'No. Krabs and LOOMCINE are products Zynra Studio builds. The work is the same foundation we deliver in the AI SEO and GEO service.' },
         { question: 'Can I check my own site?', answer: 'Yes. zynra.studio/check runs the same eight checks on any homepage in about 15 seconds, free.' },
+      ],
+    },
+  },
+  {
+    kind: 'service',
+    title: 'Client zero: the Zynra prospect engine',
+    slug: 'client-zero-prospect-engine',
+    year: '2026',
+    status: 'Live · Ongoing',
+    published: '2026-12-16',
+    stack: 'Next.js · Vercel Cron · DeepSeek · Notion API · Telegram',
+    palette: { base: '#0b0b0c', a: '#d4ff3f', b: '#a3a3a8' },
+    category: 'AI Agent Development',
+    image: '/image/portfolio/client-zero-pipeline.webp',
+    cover: '/image/portfolio/client-zero-pipeline.webp',
+    description: 'An AI agent we built for our own sales, and treat as our first agent client. In its first four days it saved 57 researched leads with drafted first emails. None has been sent: every email waits for a person to approve it.',
+    fullDescription: 'Before building agents for clients, we built one for Zynra Studio. Every weekday it reads 14 public sources, checks each company’s own website, scores the fit with plain rules and drafts a first email. It sends nothing on its own. Every number on this page comes from the agent’s Notion records, a dry run on 16 Dec 2026 and the /check event log.',
+    tags: ['AI agents', 'Human approval', 'Lead research', 'Notion API', 'Vercel Cron', 'DeepSeek', 'Next.js'],
+    impact: '57 leads in 4 days, 0 sent without approval',
+    demoUrl: '#',
+    codeUrl: '#',
+    client: 'Zynra Studio (client zero)',
+    date: '13–16 Dec 2026',
+    role: 'AI agent development',
+    challenges: [
+      'Finding companies at the moment they need help, such as a funding round, a new registration or open ops roles, rather than buying a list.',
+      'Writing a first email that is specific to each company without inventing facts.',
+      'Keeping a person in charge of every email, and of who gets contacted at all.',
+    ],
+    solutions: [
+      'Two tracks a weekday: AI SEO and GEO leads from 6 sources, and agent leads from 8, including Medicare, NPI and Companies House registries.',
+      'The model only reads the company’s own site and writes the draft. Plain rules decide the score, the region and the skips.',
+      'Leads land in Notion as New. Only leads a person marks Approved can be sent, and sending stays off until our sending domains are warmed up.',
+    ],
+    results: [
+      '57 leads saved 13–16 Dec 2026: 35 AI SEO and GEO, 22 agents.',
+      '39 of 57 have a work email published on their own website.',
+      '0 approved and 0 sent so far. Reply rates will be added once sending starts.',
+    ],
+    caseStudy: {
+      summary: 'Zynra Studio’s prospect engine is an AI agent we built for our own sales and run as client zero. Every weekday it reads 14 public sources, checks each company’s website, scores the fit with plain rules and drafts a first email for a person to review. From 13 to 16 Dec 2026 it saved 57 leads, 39 of them with a published work email. None has been sent yet, because every email waits for approval and sending stays off until our sending domains are warmed up.',
+      updated: '2026-12-16',
+      context: [
+        'Most of our agent work is front-office work: reading what comes in, deciding what it is, drafting the next message and letting a person approve it. Sales research is the same shape of problem, so we built that agent for ourselves first.',
+        'The rules were the ones we give clients. The agent never sends anything by itself, never acts on LinkedIn, and only says what it can show. The model reads and writes; code makes the decisions that need to be predictable.',
+        'This is our own system, not a client result. Every number below comes from its Notion records, a dry run on 16 Dec 2026 and the /check event log. The dry run used the live code without saving or sending anything.',
+      ],
+      approach: [
+        { title: 'Start from a signal, not a list', body: 'Each lead starts from a public event: a funding announcement, a launch on Show HN or BetaList, a YC batch, open automation or operations roles, an SEC Form D filing, or a new entry in the Medicare, NPI, CQC or Companies House registers.' },
+        { title: 'Read the company’s own site', body: 'The agent loads the company’s homepage and checks it. For AI SEO and GEO leads it looks for gaps such as no llms.txt or blocked AI crawlers. For agent leads it looks for support tools, manual forms and open ops roles.' },
+        { title: 'Let rules decide, let the model write', body: 'The model confirms the site matches the company, judges the fit and drafts the email. Points for the source, the gaps, team size and signal age come from plain rules, and anything under the minimum score is dropped.' },
+        { title: 'Wait for a person', body: 'Every lead is saved to Notion as New, with the evidence, the score and the draft. A short digest goes to Telegram. Only leads marked Approved move to the send step, which is switched off for now.' },
+      ],
+      features: [
+        { title: '14 public sources', body: 'Funding news, Show HN, Product Hunt, BetaList, YC, hiring boards, SEC Form D, CMS, NPPES, CQC and Companies House. Sources whose terms forbid lead generation are not used.' },
+        { title: 'Two tracks', body: 'AI SEO and GEO leads run at 06:00 UTC and agent leads at 06:20 UTC, Monday to Friday, each capped at 10 new leads a day. Healthcare registries are capped at 4 a day so other sources get room.' },
+        { title: 'Evidence on every lead', body: 'Each Notion row keeps the signal and its link, the gaps or ops evidence found on the site, the score, the region and up to three agent ideas tied to that evidence.' },
+        { title: 'Contact only where it’s allowed', body: 'Work emails are taken only from the company’s own site. UK sole traders and partnerships are skipped, and markets that need LinkedIn get no email lookup at all.' },
+        { title: 'Honest drafts', body: 'Drafts are under 110 words, name the signal they came from, make no claims about time or money saved, and end with how we found the company and a one-word opt-out.' },
+        { title: 'Approval gate', body: 'The send step only reads leads marked Approved, and only runs when sending is switched on. Today it is off.' },
+      ],
+      scorecard: {
+        title: 'One run, step by step',
+        caption: 'Dry run of both tracks on 16 Dec 2026: live sources and live code, nothing saved or sent. Each run stops at 10 leads.',
+        columns: ['Step', 'AI SEO and GEO track', 'Agents track'],
+        rows: [
+          ['Candidates from sources', '217', '110'],
+          ['Reviewed before the cap', '68', '100'],
+          ['Outside the US, UK or EU', '29', '6'],
+          ['No website, unreachable or a different company', '22', '6'],
+          ['Already AI-native', '–', '20'],
+          ['Not a fit, judged from the site', '3', '41'],
+          ['Below the minimum score', '2', '13'],
+          ['Over a daily cap', '2', '4'],
+          ['Leads kept', '10', '10'],
+          ['Leads kept with a published work email', '6', '6'],
+        ],
+      },
+      architecture: [
+        { label: 'Schedule', value: 'Vercel Cron on weekdays: AI SEO and GEO at 06:00 UTC, agents at 06:20 UTC, the send step Tuesday to Thursday at 08:00 UTC' },
+        { label: 'Model', value: 'DeepSeek, asked for JSON only, for site checks, fit and drafts; scoring and skips are plain TypeScript' },
+        { label: 'Records', value: 'A Notion database with one row per lead: signal, evidence, score, draft, status' },
+        { label: 'Digest', value: 'A Telegram message after each run, listing new leads by score' },
+        { label: 'Sending', value: 'Approved leads only, through a sending service, switched off until the sending domains are warmed up' },
+      ],
+      decisions: [
+        { title: 'Nothing sends itself', body: 'From 13 to 16 Dec the agent saved 57 leads and none was approved, so none was sent. That is the design working: the agent does the research, a person decides. We’ll add approval and reply rates once sending starts.' },
+        { title: 'Skipping is most of the work', body: 'In the agents dry run, 90 of 100 reviewed companies were dropped. 41 weren’t a fit on their own site and 20 already sell AI. Cutting weak leads before a person sees them is what makes reviewing 10 a day realistic.' },
+        { title: 'Facts only from public sources', body: 'Drafts can only mention the signal and what the company’s own site says. Registry dates are written as a month and year, and nothing is called new unless it’s under three months old.' },
+        { title: 'Our own tools count too', body: 'The free /check tool logs every run to an event table. Since that log started on 15 Dec, all 7 completed checks were on our own sites, so we don’t claim any outside usage yet.' },
+      ],
+      faqs: [
+        { question: 'What is the Zynra prospect engine?', answer: 'An AI agent Zynra Studio built for its own sales. Every weekday it reads 14 public sources, checks each company’s website, scores the fit with plain rules and drafts a first email. Every lead is saved to Notion for a person to approve.' },
+        { question: 'Does it send emails on its own?', answer: 'No. Only leads a person marks Approved can be sent, and sending is switched off until our sending domains are warmed up. As of 16 Dec 2026, 0 of 57 leads had been sent.' },
+        { question: 'How many leads has it found?', answer: '57 from 13 to 16 Dec 2026: 35 for AI SEO and GEO and 22 for agents. 51 are in the US, 4 in the EU and 2 in the UK. 39 have a work email published on their own website.' },
+        { question: 'Is this a client result?', answer: 'No. Zynra Studio is client zero. It is the same kind of agent we build for clients: it reads what comes in, decides with rules, drafts the next step and waits for a person.' },
+        { question: 'Can you build something like this for my business?', answer: 'Yes. The same pattern works for lead response, intake and document chasing. We start with a one-workflow pilot at $1,500, about two weeks, with a person approving every message.' },
       ],
     },
   },
