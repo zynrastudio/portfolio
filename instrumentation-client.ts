@@ -5,5 +5,6 @@ initBotId({
     { path: '/api/check', method: 'POST' },
     { path: '/api/check/report', method: 'POST' },
     { path: '/api/demos/document-chaser', method: 'POST' },
+    { path: '/api/demos/law-intake', method: 'POST' },
   ],
 });
