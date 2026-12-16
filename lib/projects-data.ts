@@ -284,10 +284,10 @@ export const projects: Project[] = [
     results: [
       'Krabs: 55/100 to 100/100 on /check, 15 Dec 2026.',
       'LOOMCINE: 70/100 to 100/100 on /check, 15 Dec 2026.',
-      'Not measured yet: whether AI assistants now name or cite either product. Prompt tracking is the next step.',
+      'AI answers, day 0 (16 Dec 2026, Google AI Mode, 10 fixed prompts each): Krabs named in 4, LOOMCINE in 0. Rerun weekly.',
     ],
     caseStudy: {
-      summary: 'On 15 Dec 2026 Zynra Studio ran its free launch-readiness check on two of its own products. Krabs AI scored 55/100 at 07:14 UTC and LOOMCINE 70/100 at 07:14 UTC. We shipped the fixes and re-ran the check: both scored 100/100 by 07:55 UTC. The score covers the technical basics AI search needs to read and cite a site. It doesn’t show citations yet; that tracking starts next.',
+      summary: 'On 15 Dec 2026 Zynra Studio ran its free launch-readiness check on two of its own products. Krabs AI scored 55/100 at 07:14 UTC and LOOMCINE 70/100 at 07:14 UTC. We shipped the fixes and re-ran the check: both scored 100/100 by 07:55 UTC. The score covers the technical basics AI search needs to read and cite a site. It doesn’t measure citations, so on 16 Dec we also started tracking 20 fixed buyer prompts in Google AI Mode. On day 0 Krabs was named in 4 of 10 answers and LOOMCINE in none.',
       updated: '2026-12-16',
       context: [
         'When someone asks ChatGPT, Perplexity, Claude or Google AI for a tool, the answer can only draw on sites those systems are allowed to read and can understand. A product that blocks AI search bots, or gives them nothing structured to read, is left out before content quality even matters.',
@@ -331,7 +331,7 @@ export const projects: Project[] = [
       ],
       decisions: [
         { title: 'Search yes, training no', body: 'LOOMCINE now lets AI search and answer bots read the site, while training crawlers such as GPTBot, ClaudeBot and Google-Extended stay blocked. Being cited doesn’t require giving content away for model training.' },
-        { title: 'A score is not a citation', body: '100/100 means nothing technical stops AI search from reading these sites. Whether ChatGPT or Perplexity actually name the products is a separate measurement, so we don’t claim it here.' },
+        { title: 'A score is not a citation', body: '100/100 means nothing technical stops AI search from reading these sites. Whether AI answers actually name the products is a separate measurement. On day 0 Google AI Mode named Krabs in 4 of 10 prompts, mostly from its Clutch profile, and LOOMCINE in none. That gap is the next piece of work.' },
         { title: 'Show our own work first', body: 'We fixed our own products before selling the service. Every number on this page can be checked on the live sites.' },
       ],
       gallery: [
@@ -342,7 +342,7 @@ export const projects: Project[] = [
       faqs: [
         { question: 'What did Zynra Studio change on Krabs and LOOMCINE?', answer: 'On Krabs we added schema.org structured data, a social preview image, a sitemap and an llms.txt. On LOOMCINE we added an llms.txt and allowed AI search bots in Cloudflare, which had been blocking them in robots.txt.' },
         { question: 'How long did it take?', answer: '41 minutes, from the first check at 07:14 UTC to both sites scoring 100/100 at 07:55 UTC on 15 Dec 2026. A client foundation takes about a week because it also covers content, profiles and prompt tracking.' },
-        { question: 'Do Krabs and LOOMCINE now show up in ChatGPT answers?', answer: 'We haven’t measured that yet, so we don’t claim it. The next step is tracking a fixed set of buyer prompts in ChatGPT, Perplexity, Claude and Google AI every week, and this page will be updated with the results.' },
+        { question: 'Do Krabs and LOOMCINE now show up in ChatGPT answers?', answer: 'Not yet for ChatGPT: it and Perplexity block automated checks, so we don’t claim results there. In Google AI Mode on 16 Dec 2026, Krabs was named in 4 of 10 fixed prompts, both brand questions and 2 of 8 category questions, citing its Clutch profile and zynra.studio. LOOMCINE was named in none. We rerun the same prompts every week and will update this page.' },
         { question: 'Are these client results?', answer: 'No. Krabs and LOOMCINE are products Zynra Studio builds. The work is the same foundation we deliver in the AI SEO and GEO service.' },
         { question: 'Can I check my own site?', answer: 'Yes. zynra.studio/check runs the same eight checks on any homepage in about 15 seconds, free.' },
       ],
