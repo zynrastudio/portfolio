@@ -78,7 +78,7 @@ export default function CaseStudyClient({ project }: { project: Project }) {
               {cs.scorecard && (
                 <section className="grid gap-10 border-b border-line py-20 lg:grid-cols-12">
                   <h2 className="z-label lg:col-span-3">Before and after</h2>
-                  <div className="overflow-x-auto lg:col-span-9">
+                  <div className="overflow-x-auto lg:col-span-9" tabIndex={0} role="region" aria-label="Before and after scores">
                     <table className="w-full min-w-[560px] text-left text-sm">
                       <caption className="mb-4 text-left text-text-2">{cs.scorecard.caption}</caption>
                       <thead>
