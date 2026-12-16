@@ -8,6 +8,8 @@ export interface ServiceOffer {
   includes: string[];
   timeline: string;
   price: { min: number; max?: number; note: string };
+  /** Optional monthly plan after the fixed-price work. */
+  monthly?: { name: string; amount: number; note: string };
   projectSlug?: string;
   faqs: { question: string; answer: string }[];
 }
@@ -107,6 +109,7 @@ export const serviceOffers: ServiceOffer[] = [
     ],
     timeline: '2–3 weeks',
     price: { min: 3000, max: 5000, note: 'Fixed price per agent, agreed after a scoping call.' },
+    monthly: { name: 'Care plan', amount: 300, note: 'Optional, after launch: monitoring, fixes and a monthly report. Model, voice and phone usage billed at cost.' },
     projectSlug: 'voiceventure-ai',
     faqs: [
       {
@@ -142,7 +145,8 @@ export const serviceOffers: ServiceOffer[] = [
       'A 30-day follow-up report',
     ],
     timeline: 'About 1 week',
-    price: { min: 750, max: 1500, note: 'Fixed price for the foundation. Content retainers quoted separately.' },
+    price: { min: 750, max: 1500, note: 'Fixed price for the foundation.' },
+    monthly: { name: 'Monthly plan', amount: 750, note: 'Optional, after the foundation: prompt tracking on 4 AI engines, 2 fixes and 2 PR pitches a month. 3-month minimum.' },
     faqs: [
       {
         question: 'Can you guarantee we will appear in ChatGPT answers?',
@@ -159,6 +163,10 @@ export const serviceOffers: ServiceOffer[] = [
     ],
   },
 ];
+
+export function formatMonthly({ amount }: Pick<NonNullable<ServiceOffer['monthly']>, 'amount'>) {
+  return `${formatPrice({ min: amount })}/month`;
+}
 
 export function formatPrice({ min, max }: Pick<ServiceOffer['price'], 'min' | 'max'>) {
   const usd = (n: number) => `$${n.toLocaleString('en-US')}`;

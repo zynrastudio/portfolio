@@ -9,7 +9,7 @@ import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
 import { siteConfig } from '@/lib/seo-config';
 import { industries, pilotOffer } from '@/lib/industries-data';
-import { formatPrice, serviceOffers } from '@/lib/services-data';
+import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -137,7 +137,8 @@ export default async function IndustryPage({ params }: PageProps) {
                   <Link href={`/services/${agentService.slug}`} className="text-text-1 underline underline-offset-4 hover:text-volt">
                     {agentService.title}
                   </Link>
-                  , {formatPrice(agentService.price)}.
+                  , {formatPrice(agentService.price)}
+                  {agentService.monthly && `, then an optional ${agentService.monthly.name.toLowerCase()} at ${formatMonthly(agentService.monthly)}`}.
                 </p>
               )}
             </div>
