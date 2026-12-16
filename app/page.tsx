@@ -36,7 +36,7 @@ export default async function Home() {
     href,
     name: new URL(href).hostname.replace(/^www\./, '').split('.')[0],
   }));
-  const directoryName: Record<string, string> = { clutch: 'Clutch', goodfirms: 'GoodFirms', sortlist: 'Sortlist' };
+  const directoryName: Record<string, string> = { clutch: 'Clutch', designrush: 'DesignRush', goodfirms: 'GoodFirms', sortlist: 'Sortlist' };
   let n = 0;
   const idx = () => `0${++n}`;
 

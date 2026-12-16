@@ -39,6 +39,7 @@ export const directoryProfiles: string[] = [
   'https://clutch.co/profile/zynra-studio',
   'https://www.sortlist.com/agency/zynra-studio',
   'https://www.goodfirms.co/company/zynra-studio',
+  'https://www.designrush.com/agency/profile/zynra-studio',
 ];
 
 export const defaultMetadata: Metadata = {
