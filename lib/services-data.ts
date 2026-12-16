@@ -146,6 +146,7 @@ export const serviceOffers: ServiceOffer[] = [
     ],
     timeline: 'About 1 week',
     price: { min: 750, max: 1500, note: 'Fixed price for the foundation.' },
+    projectSlug: 'geo-krabs-ai-loomcine',
     monthly: { name: 'Monthly plan', amount: 750, note: 'Optional, after the foundation: prompt tracking on 4 AI engines, 2 fixes and 2 PR pitches a month. 3-month minimum.' },
     faqs: [
       {

@@ -30,7 +30,7 @@ export const metadata: Metadata = generatePageMetadata({
 export default async function Home() {
   const articles = (await getArticles()).slice(0, 3);
   const reviewProject = projects.find((p) => p.slug === videoReview.projectSlug) ?? projects[0];
-  const liveCount = projects.filter((p) => p.status.startsWith('Live')).length;
+  const liveCount = projects.filter((p) => p.kind !== 'service' && p.status.startsWith('Live')).length;
   const resultFor = (slug?: string) => projects.find((p) => p.slug === slug)?.results[0];
   const directories = directoryProfiles.map((href) => ({
     href,

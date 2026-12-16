@@ -75,6 +75,40 @@ export default function CaseStudyClient({ project }: { project: Project }) {
                 <p className="text-lg leading-relaxed text-text-1 lg:col-span-8">{cs.summary}</p>
               </section>
 
+              {cs.scorecard && (
+                <section className="grid gap-10 border-b border-line py-20 lg:grid-cols-12">
+                  <h2 className="z-label lg:col-span-3">Before and after</h2>
+                  <div className="overflow-x-auto lg:col-span-9">
+                    <table className="w-full min-w-[560px] text-left text-sm">
+                      <caption className="mb-4 text-left text-text-2">{cs.scorecard.caption}</caption>
+                      <thead>
+                        <tr className="border-b border-line">
+                          {cs.scorecard.columns.map((c) => (
+                            <th key={c} scope="col" className="z-label py-3 pr-4 font-normal">
+                              {c}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {cs.scorecard.rows.map(([label, ...cells]) => (
+                          <tr key={label} className="border-b border-line">
+                            <th scope="row" className="py-3 pr-4 font-normal text-text-1">
+                              {label}
+                            </th>
+                            {cells.map((v, i) => (
+                              <td key={i} className={`py-3 pr-4 font-mono text-xs ${v === 'Fail' ? 'text-red-400' : v === 'Pass' ? 'text-volt' : 'text-text-1'}`}>
+                                {v}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
               <section className="grid gap-10 py-20 lg:grid-cols-12">
                 <h2 className="z-label lg:col-span-3">Context</h2>
                 <div className="max-w-2xl space-y-6 text-lg leading-relaxed text-text-2 lg:col-span-8">
