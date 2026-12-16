@@ -30,7 +30,7 @@ export default function ThemeSwitcher() {
           <label
             key={value}
             title={label}
-            className={`relative grid h-9 w-9 cursor-pointer place-items-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-volt ${
+            className={`relative grid h-9 w-9 cursor-pointer place-items-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-volt-text ${
               pref === value ? 'bg-ink-2 text-text-1' : 'text-text-3 hover:text-text-1'
             }`}
           >
