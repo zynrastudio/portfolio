@@ -3,16 +3,20 @@ export type ThemePref = 'system' | 'light' | 'dark';
 export const THEME_KEY = 'zynra-theme';
 export const THEME_EVENT = 'zynra-theme-change';
 
+// Used when localStorage is unavailable (e.g. storage blocked), so the switcher still reflects the choice.
+let memoryPref: ThemePref = 'system';
+
 export function readThemePref(): ThemePref {
   try {
     const v = localStorage.getItem(THEME_KEY);
     return v === 'light' || v === 'dark' ? v : 'system';
   } catch {
-    return 'system';
+    return memoryPref;
   }
 }
 
 export function applyTheme(pref: ThemePref) {
+  memoryPref = pref;
   try {
     if (pref === 'system') localStorage.removeItem(THEME_KEY);
     else localStorage.setItem(THEME_KEY, pref);
