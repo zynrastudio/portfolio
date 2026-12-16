@@ -10,6 +10,7 @@ const columns = [
       { label: 'Work', href: '/projects' },
       { label: 'Services', href: '/services' },
       { label: 'Industries', href: '/industries' },
+      { label: 'Demos', href: '/demos' },
       { label: 'Insights', href: '/insights' },
       { label: 'About', href: '/about' },
       { label: 'Free check', href: '/check' },

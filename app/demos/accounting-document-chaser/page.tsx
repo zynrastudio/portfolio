@@ -1,15 +1,14 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
 import { siteConfig } from '@/lib/seo-config';
 import { jsonLd } from '@/lib/utils';
 import { DEMO_DATE, DEMO_FIRM } from '@/lib/demos/document-chaser';
-import { pilotOffer } from '@/lib/industries-data';
-import { formatPrice } from '@/lib/services-data';
 import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import PageHero from '@/components/zynra/page-hero';
+import { DemoPilotCta, DemoSwitcher, MoreDemos } from '@/components/zynra/demos/demo-chrome';
+import { demos } from '@/lib/demos';
 import SectionHead from '@/components/zynra/section-head';
 import DocumentChaser from '@/components/zynra/demos/document-chaser';
 
@@ -75,7 +74,9 @@ export default function AccountingDocumentChaserPage() {
           intro={`It’s ${DEMO_DATE} at ${DEMO_FIRM}, a fictional firm. Three clients have uploaded some of their documents. Pick one and run the assistant: it checks what arrived, flags what’s missing or wrong, and drafts a reminder for you to approve.`}
         />
 
-        <section className="z-wrap py-16 lg:py-24" aria-labelledby="demo-title">
+        <DemoSwitcher current="accounting-document-chaser" />
+
+        <section className="z-wrap pb-16 pt-8 lg:pb-24" aria-labelledby="demo-title">
           <h2 id="demo-title" className="sr-only">Run the demo</h2>
           <p className="z-cut-sm mb-8 border border-line bg-ink-1 px-4 py-3 text-sm leading-relaxed text-text-2">
             <span className="font-mono text-xs text-volt">FICTIONAL DATA</span> The firm, clients, documents and numbers are made up. Nothing on this page is sent to anyone.
@@ -96,12 +97,9 @@ export default function AccountingDocumentChaserPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-10 max-w-2xl leading-relaxed text-text-2">
-            Want this on your own checklist and practice software? It’s a{' '}
-            <Link href="/industries/accounting-firms" className="text-text-1 underline hover:text-volt">one-workflow pilot</Link>: {formatPrice({ min: pilotOffer.price })}, {pilotOffer.timeline.toLowerCase()}, measured against your current numbers.{' '}
-            <Link href="/contact" className="text-text-1 underline hover:text-volt">Book a call</Link>.
-          </p>
         </section>
+
+        <DemoPilotCta demo={demos.find((d) => d.slug === 'accounting-document-chaser')} />
 
         <section className="z-wrap pb-24 lg:pb-32" aria-labelledby="faq-title">
           <SectionHead id="faq-title" index="02" label="FAQ" title={<>About this demo.</>} />
@@ -119,6 +117,7 @@ export default function AccountingDocumentChaserPage() {
             ))}
           </div>
         </section>
+        <MoreDemos current="accounting-document-chaser" />
       </main>
       <Footer />
     </>

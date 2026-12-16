@@ -9,6 +9,7 @@ const navItems = [
   { label: 'Work', href: '/projects' },
   { label: 'Services', href: '/services' },
   { label: 'Industries', href: '/industries' },
+  { label: 'Demos', href: '/demos' },
   { label: 'Insights', href: '/insights' },
   { label: 'About', href: '/about' },
 ];
@@ -27,7 +28,7 @@ export default function Header() {
           Zynra
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-5 md:flex lg:gap-8">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -38,7 +39,7 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
-          <span className="z-label hidden items-center gap-2 lg:flex">
+          <span className="z-label hidden items-center gap-2 xl:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
             Taking new projects
           </span>
