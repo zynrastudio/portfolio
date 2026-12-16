@@ -110,10 +110,10 @@ export default async function AboutPage() {
                   className="z-in z-cut group mt-12 block bg-ink-1 p-6 transition-colors duration-300 hover:bg-ink-2 lg:p-8"
                 >
                   <p className="z-label">Featured insight · {formatDate(note.date)}</p>
-                  <h3 className="mt-6 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{note.title}</h3>
+                  <h3 className="mt-6 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt-text">{note.title}</h3>
                   <p className="mt-3 max-w-lg leading-relaxed text-text-2">{note.summary}</p>
                   <p className="z-label mt-8 !text-text-1">
-                    Read the story <span className="text-volt" aria-hidden="true">/</span>
+                    Read the story <span className="text-volt-text" aria-hidden="true">/</span>
                   </p>
                 </Link>
               )}
@@ -128,11 +128,11 @@ export default async function AboutPage() {
               <li key={p.title} className="z-in border-t border-line last:border-b">
                 <Link href={p.href} className="group grid gap-4 py-8 lg:grid-cols-12 lg:items-baseline">
                   <span className="z-label lg:col-span-1">0{i + 1}</span>
-                  <h3 className="text-[clamp(24px,2.4vw,36px)] font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt lg:col-span-5">
+                  <h3 className="text-[clamp(24px,2.4vw,36px)] font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt-text lg:col-span-5">
                     {p.title}
                   </h3>
                   <p className="text-base leading-relaxed text-text-2 lg:col-span-5">{p.detail}</p>
-                  <span className="hidden text-right text-volt transition-transform duration-300 group-hover:translate-x-1 lg:col-span-1 lg:block" aria-hidden="true">
+                  <span className="hidden text-right text-volt-text transition-transform duration-300 group-hover:translate-x-1 lg:col-span-1 lg:block" aria-hidden="true">
                     →
                   </span>
                 </Link>
@@ -149,7 +149,7 @@ export default async function AboutPage() {
                 How we like to work.
               </h2>
             </div>
-            <ol className="mt-16 grid gap-px bg-black/10 md:grid-cols-3">
+            <ol className="mt-16 grid gap-px bg-paper-text-1/10 md:grid-cols-3">
               {principles.map((p, i) => (
                 <li key={p.title} style={{ '--i': i } as CSSProperties} className="z-in bg-paper-0 p-6 lg:p-8">
                   <span className="font-mono text-xs text-paper-text-2">0{i + 1}</span>

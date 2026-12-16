@@ -140,7 +140,7 @@ export default async function IndustryPage({ params }: PageProps) {
               {agentService && (
                 <p className="mt-8 text-sm text-text-2">
                   After the pilot:{' '}
-                  <Link href={`/services/${agentService.slug}`} className="text-text-1 underline underline-offset-4 hover:text-volt">
+                  <Link href={`/services/${agentService.slug}`} className="text-text-1 underline underline-offset-4 hover:text-volt-text">
                     {agentService.title}
                   </Link>
                   , {formatPrice(agentService.price)}
@@ -172,7 +172,7 @@ export default async function IndustryPage({ params }: PageProps) {
                 .map((i) => (
                   <li key={i.slug}>
                     <Link href={`/industries/${i.slug}`} className="group block border-t border-line pt-4">
-                      <span className="text-lg font-medium text-text-1 group-hover:text-volt">{i.name}</span>
+                      <span className="text-lg font-medium text-text-1 group-hover:text-volt-text">{i.name}</span>
                     </Link>
                   </li>
                 ))}

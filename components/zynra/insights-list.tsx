@@ -57,7 +57,7 @@ export function InsightsListView({ articles, tag, page }: { articles: InsightIte
       {shown.length === 0 ? (
         <p className="py-24 text-text-2">
           No insights tagged {active} yet.{' '}
-          <Link href="/insights" className="text-text-1 underline hover:text-volt">
+          <Link href="/insights" className="text-text-1 underline hover:text-volt-text">
             See all insights
           </Link>
         </p>
@@ -79,10 +79,10 @@ export function InsightsListView({ articles, tag, page }: { articles: InsightIte
                   <time dateTime={a.date} className="z-label">
                     {formatDate(a.date)}
                   </time>
-                  <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-text-1 transition-colors group-hover:text-volt">{a.title}</h2>
+                  <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-text-1 transition-colors group-hover:text-volt-text">{a.title}</h2>
                   <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-2">{a.summary}</p>
                 </div>
-                <span className="z-label hidden justify-self-end group-hover:text-volt lg:col-span-1 lg:block">Read</span>
+                <span className="z-label hidden justify-self-end group-hover:text-volt-text lg:col-span-1 lg:block">Read</span>
               </Link>
             </li>
           ))}

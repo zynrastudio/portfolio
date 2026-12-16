@@ -150,7 +150,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
           <DialogTitle className="text-2xl font-light tracking-tight">
             Get a Quote
           </DialogTitle>
-          <DialogDescription className="text-white/60">
+          <DialogDescription className="text-text-2">
             Fill out the form below and we&apos;ll get back to you within 24 hours.
           </DialogDescription>
         </DialogHeader>
@@ -159,10 +159,10 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
           <div className="flex flex-col items-center justify-center py-8 space-y-4">
             <CheckCircle2 className="h-12 w-12 text-green-400" />
             <div className="text-center space-y-2">
-              <p className="text-lg font-light text-white">
+              <p className="text-lg font-light text-text-1">
                 Quote request sent successfully!
               </p>
-              <p className="text-sm text-white/60">
+              <p className="text-sm text-text-2">
                 We&apos;ll be in touch soon.
               </p>
             </div>
@@ -172,7 +172,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="name">
-                  Name <span className="text-white/40">*</span>
+                  Name <span className="text-text-3">*</span>
                 </Label>
                 <Input
                   id="name"
@@ -187,7 +187,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
 
               <div className="grid gap-2">
                 <Label htmlFor="email">
-                  Email <span className="text-white/40">*</span>
+                  Email <span className="text-text-3">*</span>
                 </Label>
                 <Input
                   id="email"
@@ -236,7 +236,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
 
               <div className="grid gap-2">
                 <Label htmlFor="service">
-                  Service <span className="text-white/40">*</span>
+                  Service <span className="text-text-3">*</span>
                 </Label>
                 <Select
                   value={serviceValue}
@@ -262,7 +262,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="budgetRange">
-                    Budget Range <span className="text-white/40">*</span>
+                    Budget Range <span className="text-text-3">*</span>
                   </Label>
                   <Select
                     value={budgetValue}
@@ -289,7 +289,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
 
                 <div className="grid gap-2">
                   <Label htmlFor="timeline">
-                    Timeline <span className="text-white/40">*</span>
+                    Timeline <span className="text-text-3">*</span>
                   </Label>
                   <Select
                     value={timelineValue}
@@ -317,7 +317,7 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
 
               <div className="grid gap-2">
                 <Label htmlFor="message">
-                  Message <span className="text-white/40">*</span>
+                  Message <span className="text-text-3">*</span>
                 </Label>
                 <Textarea
                   id="message"
@@ -352,14 +352,14 @@ export function QuoteDialog({ service, children }: QuoteDialogProps) {
                   setErrorMessage("")
                 }}
                 disabled={isSubmitting}
-                className="text-white/60 hover:text-white"
+                className="text-text-2 hover:text-text-1"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-white text-black hover:bg-white/90"
+                className="bg-text-1 text-ink-0 hover:bg-volt hover:text-volt-ink"
               >
                 {isSubmitting ? (
                   <>

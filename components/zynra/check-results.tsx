@@ -34,7 +34,7 @@ export default function CheckResults({ domain, score, verdict, checks }: Props) 
           return (
             <li key={c.label} className="bg-ink-1 p-5">
               <p className="flex items-center gap-2 text-sm font-medium text-text-1">
-                <span className={`font-mono text-xs ${c.passed ? 'text-volt' : 'text-red-400'}`}>{c.passed ? 'PASS' : 'FIX'}</span>
+                <span className={`font-mono text-xs ${c.passed ? 'text-volt-text' : 'text-red-400'}`}>{c.passed ? 'PASS' : 'FIX'}</span>
                 {c.label}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-text-2">{c.detail}</p>
@@ -45,7 +45,7 @@ export default function CheckResults({ domain, score, verdict, checks }: Props) 
                   {guide && (
                     <>
                       {' '}
-                      <a href={guide} className="whitespace-nowrap text-volt underline hover:text-text-1">
+                      <a href={guide} className="whitespace-nowrap text-volt-text underline hover:text-text-1">
                         Read the guide <span aria-hidden="true">→</span>
                       </a>
                     </>

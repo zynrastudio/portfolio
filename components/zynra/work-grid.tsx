@@ -108,7 +108,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             </div>
             <div className="mt-4 flex items-start justify-between gap-6 border-t border-line pt-4">
               <p className="line-clamp-2 max-w-md text-sm leading-relaxed text-text-2">{project.description}</p>
-              <span className="z-label shrink-0 transition-colors group-hover:text-volt">Open</span>
+              <span className="z-label shrink-0 transition-colors group-hover:text-volt-text">Open</span>
             </div>
           </Link>
         ))}

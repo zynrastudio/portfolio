@@ -41,7 +41,7 @@ export default function IndustriesPage() {
               <li key={industry.slug} className="border-t border-line last:border-b">
                 <Link href={`/industries/${industry.slug}`} className="group grid gap-4 py-10 lg:grid-cols-12">
                   <span className="z-label lg:col-span-1">0{i + 1}</span>
-                  <h2 className="text-2xl font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt lg:col-span-4">{industry.name} →</h2>
+                  <h2 className="text-2xl font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt-text lg:col-span-4">{industry.name} →</h2>
                   <p className="leading-relaxed text-text-2 lg:col-span-7">{industry.summary}</p>
                 </Link>
               </li>

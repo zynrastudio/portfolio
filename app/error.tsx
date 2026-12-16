@@ -28,16 +28,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black px-6">
+    <div className="min-h-screen flex items-center justify-center bg-ink-0 px-6">
       <div ref={containerRef} className="max-w-2xl mx-auto text-center space-y-8">
         <div className="space-y-4">
-          <h1 className="text-6xl md:text-7xl font-extralight text-white/20">
+          <h1 className="text-6xl md:text-7xl font-extralight text-text-3">
             Oops!
           </h1>
-          <h2 className="text-3xl md:text-4xl font-light tracking-tight text-white">
+          <h2 className="text-3xl md:text-4xl font-light tracking-tight text-text-1">
             Something Went Wrong
           </h2>
-          <p className="text-lg font-light text-white/60 leading-relaxed">
+          <p className="text-lg font-light text-text-2 leading-relaxed">
             We encountered an unexpected error. Please try again.
           </p>
         </div>
@@ -45,13 +45,13 @@ export default function Error({
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <button
             onClick={reset}
-            className="px-8 py-4 rounded-full bg-white text-black font-light tracking-tight hover:bg-white/90 transition-colors duration-300"
+            className="px-8 py-4 rounded-full bg-text-1 text-ink-0 font-light tracking-tight hover:bg-volt hover:text-volt-ink transition-colors duration-300"
           >
             Try Again
           </button>
           <Link
             href="/"
-            className="px-8 py-4 rounded-full border border-white/20 text-white font-light tracking-tight hover:bg-white/5 transition-colors duration-300"
+            className="px-8 py-4 rounded-full border border-line-strong text-text-1 font-light tracking-tight hover:bg-ink-2 transition-colors duration-300"
           >
             Back to Home
           </Link>
@@ -59,14 +59,14 @@ export default function Error({
 
         {error.digest && (
           <div className="pt-8">
-            <p className="text-xs font-light text-white/30">
+            <p className="text-xs font-light text-text-3">
               Error ID: {error.digest}
             </p>
           </div>
         )}
 
         <div className="pt-12">
-          <p className="text-xs font-light uppercase tracking-[0.3em] text-white/30">
+          <p className="text-xs font-light uppercase tracking-[0.3em] text-text-3">
             Zynra Studio
           </p>
         </div>

@@ -98,7 +98,7 @@ export default function ServicesPage() {
                 <li key={s.slug} className="bg-ink-0">
                   <Link href={`/services/${s.slug}`} className="group flex h-full flex-col p-8 hover:bg-ink-1">
                     <span className="flex items-baseline justify-between gap-4">
-                      <span className="text-2xl font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt">{s.title}</span>
+                      <span className="text-2xl font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt-text">{s.title}</span>
                       <span className="font-mono text-sm text-text-1">{formatPrice(s.price)}</span>
                     </span>
                     <span className="mt-4 text-sm leading-relaxed text-text-2">{s.summary}</span>
@@ -142,7 +142,7 @@ export default function ServicesPage() {
                   <span className="z-label">0{i + 1}</span>
                   <h3 className="mt-4 text-2xl font-medium tracking-[-0.03em] text-text-1">
                     {p.step}
-                    <span className="text-volt">/</span>
+                    <span className="text-volt-text">/</span>
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-text-2">{p.detail}</p>
                 </li>

@@ -9,7 +9,7 @@ type Decision = { kind: 'approved' | 'rejected'; at: string; edited: boolean };
 
 const ROUTE: Record<Route, { tag: string; label: string; className: string }> = {
   'on-call': { tag: 'NOW', label: 'On-call coordinator, now', className: 'text-red-400' },
-  callback: { tag: '9AM', label: 'Care coordinator, 9am callback', className: 'text-volt' },
+  callback: { tag: '9AM', label: 'Care coordinator, 9am callback', className: 'text-volt-text' },
   recruiting: { tag: 'HR', label: 'Recruiting team', className: 'text-text-1' },
 };
 
@@ -17,7 +17,7 @@ const RULE: Record<Rule['kind'], { tag: string; className: string }> = {
   emergency: { tag: 'URGENT', className: 'text-red-400' },
   client: { tag: 'CLIENT', className: 'text-text-1' },
   applicant: { tag: 'ROUTE', className: 'text-text-1' },
-  area: { tag: 'AREA', className: 'text-volt' },
+  area: { tag: 'AREA', className: 'text-volt-text' },
   question: { tag: 'ASKS', className: 'text-amber-300' },
 };
 
@@ -188,7 +188,7 @@ export default function HomeCareCalls() {
               </p>
               {decision ? (
                 <p role="status" className="mt-4 text-sm leading-relaxed text-text-1">
-                  <span className={`font-mono text-xs ${decision.kind === 'approved' ? 'text-volt' : 'text-red-400'}`}>
+                  <span className={`font-mono text-xs ${decision.kind === 'approved' ? 'text-volt-text' : 'text-red-400'}`}>
                     {decision.kind === 'approved' ? 'APPROVED' : 'REJECTED'}
                   </span>{' '}
                   {decision.kind === 'approved'

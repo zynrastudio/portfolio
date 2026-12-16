@@ -175,7 +175,7 @@ export default function LawIntake() {
                 <p className="font-mono text-xs text-text-3">CONFLICT PRE-CHECK</p>
                 {run.conflicts.length === 0 ? (
                   <p className="mt-2 text-sm leading-relaxed text-text-2">
-                    <span className="font-mono text-xs text-volt">NO MATCHES</span> No name matches the index. A lawyer still runs the firm’s full conflict check.
+                    <span className="font-mono text-xs text-volt-text">NO MATCHES</span> No name matches the index. A lawyer still runs the firm’s full conflict check.
                   </p>
                 ) : (
                   <ul className="mt-2 grid gap-3 text-sm leading-relaxed text-text-2">
@@ -244,7 +244,7 @@ export default function LawIntake() {
               )}
               {decision ? (
                 <p role="status" className="mt-4 text-sm leading-relaxed text-text-1">
-                  <span className={`font-mono text-xs ${decision.kind === 'approved' ? 'text-volt' : 'text-red-400'}`}>
+                  <span className={`font-mono text-xs ${decision.kind === 'approved' ? 'text-volt-text' : 'text-red-400'}`}>
                     {decision.kind === 'approved' ? 'APPROVED' : 'REJECTED'}
                   </span>{' '}
                   {decision.kind === 'approved'

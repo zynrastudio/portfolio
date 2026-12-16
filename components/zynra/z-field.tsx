@@ -18,6 +18,19 @@ export default function ZField({ className = '', gap = 28, radius = 260 }: ZFiel
     if (!cv || !ctx) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let line = 'rgba(255,255,255,.09)';
+    let hot = '212,255,63';
+    const readColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      line = cs.getPropertyValue('--z-field-line').trim() || line;
+      hot = cs.getPropertyValue('--z-field-hot').trim() || hot;
+    };
+    readColors();
+    const themeObserver = new MutationObserver(() => {
+      readColors();
+      if (reduce) draw();
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const host = cv.parentElement ?? cv;
     let w = 0;
     let h = 0;
@@ -78,7 +91,7 @@ export default function ZField({ className = '', gap = 28, radius = 260 }: ZFiel
         for (let x = gap / 2; x < w; x += gap) {
           const k = Math.max(0, 1 - Math.hypot(x - ax, y - ay) / radius);
           const s = 1 + k * 1.6;
-          ctx.strokeStyle = k > 0.05 ? `rgba(212,255,63,${0.15 + k * 0.85})` : 'rgba(255,255,255,.09)';
+          ctx.strokeStyle = k > 0.05 ? `rgba(${hot},${0.15 + k * 0.85})` : line;
           ctx.lineWidth = 1 + k * 1.2;
           ctx.beginPath();
           ctx.moveTo(x + (dx * s) / 2, y - (dy * s) / 2);
@@ -131,6 +144,7 @@ export default function ZField({ className = '', gap = 28, radius = 260 }: ZFiel
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      themeObserver.disconnect();
       host.removeEventListener('pointermove', onMove);
       host.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('resize', onResize);
