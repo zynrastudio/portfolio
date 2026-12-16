@@ -365,7 +365,7 @@ export function buildChecklist(client: DemoClient, readings: CheckedReading[]): 
     const docs = readings.filter((r) => r.matchesItemId === item.id);
     if (docs.length === 0) return { itemId: item.id, label: item.label, status: 'missing', reason: 'Nothing received yet.', docIds: [] };
     const problems = docs.flatMap((r) => [
-      ...(r.documentType !== item.expectedType ? [`Received a ${r.documentType.toLowerCase()}, expected ${item.expectedType}.`] : []),
+      ...(r.documentType !== item.expectedType ? [`Received “${r.documentType}”; the checklist needs “${item.expectedType}”.`] : []),
       ...(!r.readable ? ['Not readable.'] : []),
       ...(r.taxYear !== null && r.taxYear !== TAX_YEAR ? [`Tax year ${r.taxYear}, expected ${TAX_YEAR}.`] : []),
       ...r.issues,
