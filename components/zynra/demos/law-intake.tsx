@@ -256,14 +256,18 @@ export default function LawIntake() {
                 </p>
               ) : (
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <button onClick={() => decide('approved')} disabled={needsClearing} className="z-btn z-btn-primary z-cut-sm disabled:opacity-50">
+                  <button onClick={() => decide('approved')} disabled={needsClearing || !draftBody.trim()} className="z-btn z-btn-primary z-cut-sm disabled:opacity-50">
                     Approve
                   </button>
                   <button onClick={() => decide('rejected')} className="z-btn z-btn-ghost z-cut-sm">
                     Reject
                   </button>
                   <p className="self-center text-sm text-text-3">
-                    {needsClearing ? 'Clear the possible conflicts before approving.' : 'Edit the text above before approving if you like.'}
+                    {needsClearing
+                      ? 'Clear the possible conflicts before approving.'
+                      : !draftBody.trim()
+                        ? 'Write a reply before approving, or reject it.'
+                        : 'Edit the text above before approving if you like.'}
                   </p>
                 </div>
               )}
