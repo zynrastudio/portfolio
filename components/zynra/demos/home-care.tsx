@@ -41,7 +41,7 @@ export default function HomeCareCalls() {
   const run = runs[callId];
   const decision = decisions[callId];
   const text = texts[callId] ?? run?.text ?? '';
-  const check = checkText(text);
+  const check = checkText(text, run?.route ?? 'callback');
   const canApprove = check.ok && text.trim().length > 0;
 
   async function start() {
@@ -184,6 +184,7 @@ export default function HomeCareCalls() {
               <p className={`mt-2 font-mono text-xs ${check.ok ? 'text-text-3' : 'text-red-400'}`}>
                 {text.length}/320 characters ·{' '}
                 {check.healthWords.length ? `health words: ${check.healthWords.join(', ')}. Texts aren’t private; remove them.` : 'no health details'}
+                {check.missing911 ? ' · on-call texts must say to call 911 if anyone is hurt or in danger' : ''}
               </p>
               {decision ? (
                 <p role="status" className="mt-4 text-sm leading-relaxed text-text-1">

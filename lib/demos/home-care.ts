@@ -54,6 +54,8 @@ export interface TextCheck {
   length: number;
   /** Health words found in the text; a text message is not a private channel. */
   healthWords: string[];
+  /** On-call texts must tell the caller to ring 911 if anyone is hurt or in danger. */
+  missing911: boolean;
 }
 
 export interface CallRun {
@@ -141,18 +143,19 @@ export function routeCall(call: MissedCall, reading: CallReading): { route: Rout
         : { kind: 'area', text: `ZIP ${reading.zip} is outside the service area. The coordinator decides whether to refer them elsewhere.` },
     );
   }
-  for (const q of reading.questions.filter(() => !emergency && reading.callerType !== 'caregiver applicant'))
-    rules.push({ kind: 'question', text: `Asks: “${q}” The coordinator answers on the call; the text doesn’t.` });
+  for (const q of reading.questions)
+    rules.push({ kind: 'question', text: `Asks: “${q}” ${emergency ? 'The on-call coordinator' : reading.callerType === 'caregiver applicant' ? 'Recruiting' : 'The coordinator'} answers on the call; the text doesn’t.` });
   const route: Route = emergency ? 'on-call' : reading.callerType === 'caregiver applicant' ? 'recruiting' : 'callback';
   return { route, rules };
 }
 
 const HEALTH_WORDS = ['hospital', 'surgery', 'hip', 'replacement', 'dementia', 'diagnosis', 'medication', 'wrist', 'injury', 'injured', 'fall', 'fallen', 'shower', 'showering', 'bathing', 'medicare', 'medicaid', 'pain'];
 
-export function checkText(text: string): TextCheck {
+export function checkText(text: string, route: Route): TextCheck {
   const words = new Set(text.toLowerCase().match(/[a-z]+/g) ?? []);
   const healthWords = HEALTH_WORDS.filter((w) => words.has(w));
-  return { ok: healthWords.length === 0 && text.length <= 320, length: text.length, healthWords };
+  const missing911 = route === 'on-call' && !/\b911\b/.test(text);
+  return { ok: healthWords.length === 0 && text.length <= 320 && !missing911, length: text.length, healthWords, missing911 };
 }
 
 export const READ_SYSTEM = `You sort a missed call for a home care agency, from the caller's voicemail, for a care coordinator to review.

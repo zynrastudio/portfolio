@@ -39,7 +39,7 @@ const ROUTE_STEP: Record<Route, string> = {
 const checkStep = (c: CallRun['textCheck']) =>
   c.ok
     ? `Checked the text: ${c.length} characters, no health details.`
-    : `Checked the text: ${c.healthWords.length ? `health words found (${c.healthWords.join(', ')})` : `too long (${c.length} characters)`}. Approve is locked until it’s fixed.`;
+    : `Checked the text: ${c.healthWords.length ? `health words found (${c.healthWords.join(', ')})` : c.missing911 ? 'no 911 instruction' : `too long (${c.length} characters)`}. Approve is locked until it’s fixed.`;
 
 async function liveRun(call: MissedCall): Promise<CallRun> {
   const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
@@ -56,7 +56,7 @@ async function liveRun(call: MissedCall): Promise<CallRun> {
 
   start = Date.now();
   const { text } = textResponse.parse(await askJson(TEXT_SYSTEM, textPrompt(reading, route), 300, MODEL_TIMEOUT_MS));
-  const textCheck = checkText(text);
+  const textCheck = checkText(text, route);
   note(`Model drafted the text-back (${seconds(start)}).`);
   note(`${checkStep(textCheck)} Waiting for a coordinator; nothing is sent.`);
 
@@ -66,7 +66,7 @@ async function liveRun(call: MissedCall): Promise<CallRun> {
 function savedRun(call: MissedCall, why: string): CallRun {
   const { route, rules } = routeCall(call, call.saved);
   const text = savedText(call.saved, route);
-  const textCheck = checkText(text);
+  const textCheck = checkText(text, route);
   return {
     callId: call.id,
     source: 'saved',
