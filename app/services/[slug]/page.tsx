@@ -8,7 +8,7 @@ import ZRule from '@/components/zynra/z-rule';
 import { generateMetadata as generatePageMetadata } from '@/lib/metadata';
 import { generateBreadcrumbSchema, generateFAQPageSchema } from '@/lib/schema-generators';
 import { siteConfig } from '@/lib/seo-config';
-import { formatPrice, serviceOffers } from '@/lib/services-data';
+import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 import { projects } from '@/lib/projects-data';
 import { industries } from '@/lib/industries-data';
 
@@ -50,21 +50,39 @@ export default async function ServicePage({ params }: PageProps) {
       serviceType: service.title,
       provider: { '@id': `${siteConfig.url}/#organization` },
       areaServed: ['US', 'GB', 'Europe'],
-      offers: {
-        '@type': 'Offer',
-        url,
-        priceCurrency: 'USD',
-        ...(service.price.max
-          ? {
-              priceSpecification: {
-                '@type': 'PriceSpecification',
+      offers: [
+        {
+          '@type': 'Offer',
+          url,
+          priceCurrency: 'USD',
+          ...(service.price.max
+            ? {
+                priceSpecification: {
+                  '@type': 'PriceSpecification',
+                  priceCurrency: 'USD',
+                  minPrice: service.price.min,
+                  maxPrice: service.price.max,
+                },
+              }
+            : { price: service.price.min }),
+        },
+        ...(service.monthly
+          ? [
+              {
+                '@type': 'Offer',
+                name: service.monthly.name,
+                url,
                 priceCurrency: 'USD',
-                minPrice: service.price.min,
-                maxPrice: service.price.max,
+                priceSpecification: {
+                  '@type': 'UnitPriceSpecification',
+                  priceCurrency: 'USD',
+                  price: service.monthly.amount,
+                  unitCode: 'MON',
+                },
               },
-            }
-          : { price: service.price.min }),
-      },
+            ]
+          : []),
+      ],
     },
     generateFAQPageSchema(service.faqs),
     generateBreadcrumbSchema([
@@ -104,6 +122,13 @@ export default async function ServicePage({ params }: PageProps) {
               <dt className="z-label">Terms</dt>
               <dd className="mt-2 text-sm leading-relaxed text-text-2">{service.price.note}</dd>
             </div>
+            {service.monthly && (
+              <div className="col-span-2 lg:col-span-3">
+                <dt className="z-label">{service.monthly.name}</dt>
+                <dd className="mt-2 text-2xl font-medium tracking-[-0.02em] text-text-1">{formatMonthly(service.monthly)}</dd>
+                <dd className="mt-2 text-sm leading-relaxed text-text-2">{service.monthly.note}</dd>
+              </div>
+            )}
           </dl>
 
           <section className="grid gap-12 py-20 md:grid-cols-2">

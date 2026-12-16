@@ -1,7 +1,7 @@
 import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
 import { capabilities } from '@/lib/site-content';
-import { formatPrice, serviceOffers } from '@/lib/services-data';
+import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 import { industries, pilotOffer } from '@/lib/industries-data';
 import { faqs } from '@/lib/faq-data';
 import { getArticles } from '@/lib/notion-articles';
@@ -21,7 +21,7 @@ export async function GET() {
     ...capabilities.map((c) => `- ${c.title}: ${c.summary}`),
     '',
     '## Packages and pricing (USD)',
-    ...serviceOffers.map((s) => `- [${s.title}](${siteConfig.url}/services/${s.slug}): ${formatPrice(s.price)}, ${s.timeline}. ${s.summary}`),
+    ...serviceOffers.map((s) => `- [${s.title}](${siteConfig.url}/services/${s.slug}): ${formatPrice(s.price)}, ${s.timeline}.${s.monthly ? ` ${s.monthly.name}: ${formatMonthly(s.monthly)}.` : ''} ${s.summary}`),
     '',
     '## Industries (AI assistants for front-office work)',
     ...industries.map((i) => `- [${i.name}](${siteConfig.url}/industries/${i.slug}): ${i.summary}`),

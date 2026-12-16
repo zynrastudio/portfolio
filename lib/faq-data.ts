@@ -1,4 +1,4 @@
-import { formatPrice, serviceOffers } from './services-data';
+import { formatMonthly, formatPrice, serviceOffers } from './services-data';
 import { pilotOffer } from './industries-data';
 
 export interface FAQItem {
@@ -20,7 +20,7 @@ const pilotPrice = formatPrice({ min: pilotOffer.price });
 export const faqs: FAQItem[] = [
   {
     question: 'What does it cost?',
-    answer: `Every engagement has a fixed price, agreed before work starts. A launch-readiness audit is ${formatPrice(audit.price)}. An AI MVP sprint is ${formatPrice(sprint.price)}, an AI agent is ${formatPrice(agent.price)} and an AI SEO and GEO foundation is ${formatPrice(geo.price)}. For businesses, a one-workflow pilot is ${pilotPrice}. Sprints start with a 50% deposit.`,
+    answer: `Every engagement has a fixed price, agreed before work starts. A launch-readiness audit is ${formatPrice(audit.price)}. An AI MVP sprint is ${formatPrice(sprint.price)}, an AI agent is ${formatPrice(agent.price)} and an AI SEO and GEO foundation is ${formatPrice(geo.price)}. For businesses, a one-workflow pilot is ${pilotPrice}. Optional monthly plans: an agent care plan at ${formatMonthly(agent.monthly!)} and GEO at ${formatMonthly(geo.monthly!)}. Sprints start with a 50% deposit.`,
   },
   {
     question: 'How long does it take?',

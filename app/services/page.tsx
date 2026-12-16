@@ -6,7 +6,7 @@ import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import PageHero from '@/components/zynra/page-hero';
 import { capabilities, process } from '@/lib/site-content';
-import { formatPrice, serviceOffers } from '@/lib/services-data';
+import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 import Link from 'next/link';
 
 export const metadata: Metadata = generateMetadata({
@@ -102,6 +102,11 @@ export default function ServicesPage() {
                       <span className="font-mono text-sm text-text-1">{formatPrice(s.price)}</span>
                     </span>
                     <span className="mt-4 text-sm leading-relaxed text-text-2">{s.summary}</span>
+                    {s.monthly && (
+                      <span className="mt-4 font-mono text-xs text-text-2">
+                        {s.monthly.name}: {formatMonthly(s.monthly)}
+                      </span>
+                    )}
                     <span className="z-label mt-6">{s.timeline} →</span>
                   </Link>
                 </li>
