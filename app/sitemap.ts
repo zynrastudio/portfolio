@@ -3,6 +3,7 @@ import { siteConfig } from '@/lib/seo-config';
 import { projects } from '@/lib/projects-data';
 import { serviceOffers } from '@/lib/services-data';
 import { industries } from '@/lib/industries-data';
+import { demos } from '@/lib/demos';
 import { getArticles } from '@/lib/notion-articles';
 import { coverUrl } from '@/lib/insight-cover';
 
@@ -92,6 +93,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     { url: `${baseUrl}/partners`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${baseUrl}/demos`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 },
+    ...demos.map((d) => ({ url: `${baseUrl}/demos/${d.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
   ];
 
   // Dynamic project routes

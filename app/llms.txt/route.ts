@@ -3,6 +3,7 @@ import { projects } from '@/lib/projects-data';
 import { capabilities } from '@/lib/site-content';
 import { formatMonthly, formatPrice, serviceOffers } from '@/lib/services-data';
 import { industries, pilotOffer } from '@/lib/industries-data';
+import { demos } from '@/lib/demos';
 import { faqs } from '@/lib/faq-data';
 import { getArticles } from '@/lib/notion-articles';
 
@@ -26,6 +27,9 @@ export async function GET() {
     '## Industries (AI assistants for front-office work)',
     ...industries.map((i) => `- [${i.name}](${siteConfig.url}/industries/${i.slug}): ${i.summary}`),
     `- Every engagement starts with a ${pilotOffer.title.toLowerCase()}: ${formatPrice({ min: pilotOffer.price })}, ${pilotOffer.timeline.toLowerCase()}.`,
+    '',
+    '## Demos (fictional data)',
+    ...demos.map((d) => `- [${d.title}](${siteConfig.url}/demos/${d.slug}): ${d.summary}`),
     '',
     '## Referral partners',
     `- [Partner programme](${siteConfig.url}/partners): accountants, IT support firms, agencies and consultants earn 10% of a referred client's first project.`,
