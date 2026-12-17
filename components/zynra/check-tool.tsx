@@ -153,7 +153,7 @@ export default function CheckTool() {
           <div className="z-cut bg-ink-0 p-6 lg:p-8">
             {sent ? (
               <div className="flex items-start gap-4">
-                <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-volt" aria-hidden="true" />
+                <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-volt-text" aria-hidden="true" />
                 <div>
                   <p className="text-lg text-text-1">Your report is on its way to {email}.</p>
                   <p className="mt-1 text-sm text-text-2">It can take a minute. Check spam if you don’t see it.</p>
@@ -173,7 +173,7 @@ export default function CheckTool() {
                     <Input id="check-email" type="email" autoComplete="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={sending} required />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="check-name">First name <span className="text-white/40">(optional)</span></Label>
+                    <Label htmlFor="check-name">First name <span className="text-text-3">(optional)</span></Label>
                     <Input id="check-name" type="text" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} disabled={sending} />
                   </div>
                 </div>

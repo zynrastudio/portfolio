@@ -125,7 +125,7 @@ export default function PartnersPage() {
               <ul className="grid gap-4 sm:grid-cols-2">
                 {industries.map((i) => (
                   <li key={i.slug}>
-                    <Link href={`/industries/${i.slug}`} className="text-lg font-medium text-text-1 hover:text-volt">
+                    <Link href={`/industries/${i.slug}`} className="text-lg font-medium text-text-1 hover:text-volt-text">
                       {i.name} →
                     </Link>
                   </li>
@@ -133,7 +133,7 @@ export default function PartnersPage() {
               </ul>
               <p className="leading-relaxed text-text-2">
                 We also finish and launch AI products for founders. See all{' '}
-                <Link href="/services" className="text-text-1 underline underline-offset-4 hover:text-volt">
+                <Link href="/services" className="text-text-1 underline underline-offset-4 hover:text-volt-text">
                   services
                 </Link>
                 .

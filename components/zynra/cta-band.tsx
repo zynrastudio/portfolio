@@ -33,7 +33,7 @@ export default function CtaBand({
         </div>
         <p className="mt-6 text-sm text-text-2">
           Not ready to talk?{' '}
-          <Link href="/check" className="text-text-1 underline hover:text-volt">Get an instant launch-readiness score</Link>.
+          <Link href="/check" className="text-text-1 underline hover:text-volt-text">Get an instant launch-readiness score</Link>.
         </p>
       </div>
     </section>

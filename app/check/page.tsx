@@ -115,13 +115,13 @@ export default async function CheckPage() {
           {guide && (
             <p className="mt-10 max-w-2xl leading-relaxed text-text-2">
               How to fix each one:{' '}
-              <a href={`/insights/${guide.slug}`} className="text-text-1 underline hover:text-volt">{guide.title}</a>.
+              <a href={`/insights/${guide.slug}`} className="text-text-1 underline hover:text-volt-text">{guide.title}</a>.
             </p>
           )}
           <p className="mt-6 max-w-2xl leading-relaxed text-text-2">
             Want a human look at onboarding, product clarity and AI-search visibility too?{' '}
-            <Link href="/services/launch-readiness-audit" className="text-text-1 underline hover:text-volt">Get the $490 launch-readiness audit</Link> or{' '}
-            <a href="/contact" className="text-text-1 underline hover:text-volt">book a call</a>.
+            <Link href="/services/launch-readiness-audit" className="text-text-1 underline hover:text-volt-text">Get the $490 launch-readiness audit</Link> or{' '}
+            <a href="/contact" className="text-text-1 underline hover:text-volt-text">book a call</a>.
           </p>
         </section>
 
@@ -132,7 +132,7 @@ export default async function CheckPage() {
               <details key={f.question} className="group border-t border-line py-6 last:border-b">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-xl font-medium tracking-[-0.02em] text-text-1 [&::-webkit-details-marker]:hidden">
                   <h3>{f.question}</h3>
-                  <span className="text-volt transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                  <span className="text-volt-text transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
                     +
                   </span>
                 </summary>

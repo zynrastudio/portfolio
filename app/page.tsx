@@ -91,7 +91,7 @@ export default async function Home() {
               <span className="z-label flex flex-wrap gap-x-4 gap-y-2">
                 <span>Find us on</span>
                 {directories.map((d) => (
-                  <a key={d.href} href={d.href} target="_blank" rel="noopener noreferrer" className="!text-text-1 hover:!text-volt">
+                  <a key={d.href} href={d.href} target="_blank" rel="noopener noreferrer" className="!text-text-1 hover:!text-volt-text">
                     {directoryName[d.name] ?? d.name} ↗
                   </a>
                 ))}
@@ -108,12 +108,12 @@ export default async function Home() {
               <li key={path.need} style={{ '--i': i } as CSSProperties} className="z-in flex flex-col bg-ink-0 p-6 lg:p-8">
                 <h3 className="text-2xl font-medium tracking-[-0.03em] text-text-1">{path.need}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-text-2">{path.forWho}</p>
-                <p className="z-label mt-8 !text-volt">{path.price}</p>
+                <p className="z-label mt-8 !text-volt-text">{path.price}</p>
                 <div className="mt-auto space-y-3 pt-8 text-sm">
-                  <Link href={path.offer.href} className="flex justify-between gap-4 border-t border-line pt-3 text-text-1 hover:text-volt">
+                  <Link href={path.offer.href} className="flex justify-between gap-4 border-t border-line pt-3 text-text-1 hover:text-volt-text">
                     {path.offer.label} <span aria-hidden="true">→</span>
                   </Link>
-                  <Link href={path.proof.href} className="flex justify-between gap-4 border-t border-line pt-3 text-text-2 hover:text-volt">
+                  <Link href={path.proof.href} className="flex justify-between gap-4 border-t border-line pt-3 text-text-2 hover:text-volt-text">
                     {path.proof.label} <span aria-hidden="true">→</span>
                   </Link>
                 </div>
@@ -171,9 +171,9 @@ export default async function Home() {
               <VideoReview {...videoReview} palette={reviewProject.palette} />
               {resultFor(videoReview.projectSlug) && (
                 <p className="mt-4 text-sm text-text-2">
-                  <span className="z-label mr-3 !text-volt">Result</span>
+                  <span className="z-label mr-3 !text-volt-text">Result</span>
                   {resultFor(videoReview.projectSlug)}{' '}
-                  <Link href={`/projects/${videoReview.projectSlug}`} className="text-text-1 underline hover:text-volt">
+                  <Link href={`/projects/${videoReview.projectSlug}`} className="text-text-1 underline hover:text-volt-text">
                     Case study
                   </Link>
                 </p>
@@ -188,9 +188,9 @@ export default async function Home() {
                   </p>
                   {resultFor(t.projectSlug) && (
                     <p className="mt-3 text-sm text-text-2">
-                      <span className="z-label mr-3 !text-volt">Result</span>
+                      <span className="z-label mr-3 !text-volt-text">Result</span>
                       {resultFor(t.projectSlug)}{' '}
-                      <Link href={`/projects/${t.projectSlug}`} className="text-text-1 underline hover:text-volt">
+                      <Link href={`/projects/${t.projectSlug}`} className="text-text-1 underline hover:text-volt-text">
                         Case study
                       </Link>
                     </p>
@@ -228,7 +228,7 @@ export default async function Home() {
                 </h3>
                 <div className="lg:col-span-4">
                   <p className="text-base leading-relaxed text-text-2">{c.summary}</p>
-                  <Link href={c.href} className="z-label mt-4 inline-block !text-volt hover:!text-text-1">
+                  <Link href={c.href} className="z-label mt-4 inline-block !text-volt-text hover:!text-text-1">
                     {c.price} →
                   </Link>
                 </div>
@@ -247,7 +247,7 @@ export default async function Home() {
                 Clear scope. Weekly demos. No black box.
               </h2>
             </div>
-            <ol className="mt-16 grid gap-px bg-black/10 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-16 grid gap-px bg-paper-text-1/10 sm:grid-cols-2 lg:grid-cols-4">
               {process.map((p, i) => (
                 <li key={p.step} style={{ '--i': i } as CSSProperties} className="z-in bg-paper-0 p-6 lg:p-8">
                   <span className="font-mono text-xs text-paper-text-2">0{i + 1}</span>
@@ -283,7 +283,7 @@ export default async function Home() {
                     <time dateTime={a.date} className="z-label">
                       {formatDate(a.date)}
                     </time>
-                    <h3 className="mt-4 text-xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{a.title}</h3>
+                    <h3 className="mt-4 text-xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt-text">{a.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-text-2">{a.summary}</p>
                   </Link>
                 </li>
@@ -300,7 +300,7 @@ export default async function Home() {
               <details key={f.question} className="group border-t border-line py-6 last:border-b">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-xl font-medium tracking-[-0.02em] text-text-1 [&::-webkit-details-marker]:hidden">
                   <h3>{f.question}</h3>
-                  <span className="text-volt transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                  <span className="text-volt-text transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
                     +
                   </span>
                 </summary>
@@ -329,7 +329,7 @@ export default async function Home() {
               </div>
               <p className="mt-6 text-sm text-text-2">
                 Not ready to talk?{' '}
-                <Link href="/check" className="text-text-1 underline hover:text-volt">Get an instant launch-readiness score</Link>.
+                <Link href="/check" className="text-text-1 underline hover:text-volt-text">Get an instant launch-readiness score</Link>.
               </p>
             </div>
             <figure className="flex items-center gap-5 lg:col-span-4 lg:justify-end">

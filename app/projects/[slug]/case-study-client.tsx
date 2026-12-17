@@ -21,15 +21,15 @@ export default function CaseStudyClient({ project }: { project: Project }) {
       <main className="min-h-screen bg-ink-0">
         <section className="relative flex h-[72vh] min-h-[520px] items-end overflow-hidden">
           <ProjectArt palette={project.palette} seed={index} live />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-0 via-ink-0/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-0 via-ink-0/20 to-transparent light:via-ink-0/70" />
           <div className="z-wrap relative pb-14">
-            <Link href="/projects" className="z-label !text-white/70 hover:!text-white">
+            <Link href="/projects" className="z-label !text-text-2 hover:!text-text-1">
               ← All work
             </Link>
-            <p className="z-label mt-10 !text-white/70">
+            <p className="z-label mt-10 !text-text-2">
               {project.category} · {project.year}
             </p>
-            <h1 className="z-display mt-4 text-[clamp(52px,8.4vw,128px)] text-white">{project.title}</h1>
+            <h1 className="z-display mt-4 text-[clamp(52px,8.4vw,128px)] text-text-1">{project.title}</h1>
           </div>
         </section>
 
@@ -97,7 +97,7 @@ export default function CaseStudyClient({ project }: { project: Project }) {
                               {label}
                             </th>
                             {cells.map((v, i) => (
-                              <td key={i} className={`py-3 pr-4 font-mono text-xs ${v === 'Fail' ? 'text-red-400' : v === 'Pass' ? 'text-volt' : 'text-text-1'}`}>
+                              <td key={i} className={`py-3 pr-4 font-mono text-xs ${v === 'Fail' ? 'text-red-400' : v === 'Pass' ? 'text-volt-text' : 'text-text-1'}`}>
                                 {v}
                               </td>
                             ))}

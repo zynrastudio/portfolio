@@ -21,7 +21,7 @@ export function DemoSwitcher({ current }: { current: string }) {
                 href={`/demos/${d.slug}`}
                 aria-current={d.slug === current ? 'page' : undefined}
                 className={`z-cut-sm block border px-3 py-1.5 font-mono text-xs transition-colors ${
-                  d.slug === current ? 'border-volt text-volt' : 'border-line text-text-2 hover:text-text-1'
+                  d.slug === current ? 'border-volt text-volt-text' : 'border-line text-text-2 hover:text-text-1'
                 }`}
               >
                 {d.industry}
@@ -81,11 +81,11 @@ export function DemoCards({ items, headingLevel = 'h2' }: { items: Demo[]; headi
         <li key={d.slug} className="bg-ink-1">
           <Link href={`/demos/${d.slug}`} className="group flex h-full flex-col p-6 lg:p-8">
             <p className="z-label">{d.industry}</p>
-            <Heading className="mt-4 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{d.title}</Heading>
+            <Heading className="mt-4 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt-text">{d.title}</Heading>
             <ul className="mt-5 space-y-2 text-sm leading-relaxed text-text-2">
               {d.youllSee.map((s) => (
                 <li key={s} className="flex gap-3">
-                  <span className="text-volt" aria-hidden="true">
+                  <span className="text-volt-text" aria-hidden="true">
                     /
                   </span>
                   {s}
