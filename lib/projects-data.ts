@@ -446,7 +446,7 @@ export const projects: Project[] = [
     },
   },
   {
-    title: 'Raji Ayatullah',
+    title: 'Ayatuallah Raji',
     slug: 'raji-ayatullah',
     year: '2026',
     status: 'Live',
@@ -454,14 +454,14 @@ export const projects: Project[] = [
     palette: { base: '#211c16', a: '#d97706', b: '#f2ece0' },
     category: 'Interactive Web & Brand Design',
     description: 'A hand-drawn interactive studio portfolio where six stateful doodles replace a conventional grid — complete with a Kappa-inspired portrait, Finder project explorer, and live Spotify playback.',
-    fullDescription: 'We designed and engineered a tactile, zero-scroll portfolio for Raji Ayatullah, a Product Engineer at Zynra Studio and AI Evaluation Specialist. Reaching the final hand-drawn direction took ten visual explorations across 3D spatial canvases, warm desktop OS layouts, top-down developer desks, pegboards and studio whiteboards before dropping heavy 3D for a calm two-column sketchbook.',
+    fullDescription: 'We designed and engineered a tactile, zero-scroll portfolio for Ayatuallah Raji, Lead Designer at Zynra Studio. Reaching the final hand-drawn direction took ten visual explorations across 3D spatial canvases, warm desktop OS layouts, top-down developer desks, pegboards and studio whiteboards before dropping heavy 3D for a calm two-column sketchbook.',
     image: '/image/portfolio/raji-portfolio.webp',
     cover: '/image/portfolio/raji-portfolio.webp',
     tags: ['Interactive Design', 'Hand-Drawn SVG', 'Vanilla JS', 'Vercel Functions', 'Spotify OAuth', 'Web Audio API'],
     impact: 'From 10 raw concepts to one zero-scroll studio',
     demoUrl: 'https://raji-ayatullah-website.vercel.app',
     codeUrl: 'https://github.com/bremchevy/raji-ayatullah-website',
-    client: 'Raji Ayatullah',
+    client: 'Team portfolio. Ayatuallah Raji, Lead Designer at Zynra Studio.',
     date: 'December 2026',
     published: '2026-12-15',
     role: 'Art Direction, Interaction Design & Engineering',
@@ -481,10 +481,10 @@ export const projects: Project[] = [
       'Custom hand-drawn 404 page and sunglasses-on portrait favicon carrying the craft into every edge case.'
     ],
     caseStudy: {
-      summary: 'Zynra Studio designed and built an interactive portfolio for Product Engineer and AI Evaluation Specialist Raji Ayatullah. Starting from a raw brief about minimalist tactile objects — a spinning vinyl for his music, a folder for his projects, a phone for contact — we explored ten visual directions across 3D canvases, developer workstations, pegboards and whiteboards before landing on a warm, hand-drawn two-column studio with live Spotify playback.',
+      summary: 'Zynra Studio designed and built an interactive portfolio for our Lead Designer, Ayatuallah Raji. Starting from a raw brief about minimalist tactile objects — a spinning vinyl for his music, a folder for his projects, a phone for contact — we explored ten visual directions across 3D canvases, developer workstations, pegboards and whiteboards before landing on a warm, hand-drawn two-column studio with live Spotify playback.',
       updated: '2026-12-15',
       context: [
-        'Most developer portfolios follow the same template: a hero sentence, a stack of uniform cards, and a contact form. Raji wanted something immediately memorable — tactile objects visitors could play with and be surprised by — while staying completely scannable for recruiters.',
+        'Most developer portfolios follow the same template: a hero sentence, a stack of uniform cards, and a contact form. Ayatuallah wanted something immediately memorable — tactile objects visitors could play with and be surprised by — while staying completely scannable for recruiters.',
         'The hardest part of the build was not writing the code. It was throwing away impressive-looking 3D concepts until we found the exact visual language where playfulness and editorial calm reinforced each other.',
       ],
       approach: [
@@ -494,12 +494,12 @@ export const projects: Project[] = [
         { title: 'Make every click match the object', body: 'Instead of generic modal cards, clicking the folder opens a macOS Finder explorer fitting in one viewport, clicking the spinning vinyl opens a compact live Spotify card, clicking the rubric launches a mini LLM hallucination judge, and clicking the phone opens a compact contact card.' },
       ],
       features: [
-        { title: 'Kappa-inspired Raji portrait', body: 'Cel-shaded hand-drawn SVG modeled on Raji\'s likeness with cursor-tracking eyes, natural blinking, sunglasses on by default, and a double-click Easter egg.' },
+        { title: 'Kappa-inspired Ayatuallah portrait', body: 'Cel-shaded hand-drawn SVG modeled on Ayatuallah\'s likeness with cursor-tracking eyes, natural blinking, sunglasses on by default, and a double-click Easter egg.' },
         { title: 'Six stateful hand-drawn doodles', body: 'Draggable on desktop with distinct passive, hover, drag and open states — zero "click or drag anything" helper text.' },
         { title: 'Finder file-explorer Projects', body: 'A single-viewport ~/Raji/Projects file picker paired with a live preview inspector for all five builds.' },
         { title: 'Live Spotify Now Playing', body: 'Serverless /api/spotify endpoint with refresh-token OAuth, 30-second polling, iTunes preview fallback and Web Audio synthesis.' },
         { title: 'Bottom-right mobile doodle stack', body: 'All six doodles stack like physical stickers in the bottom-right corner on mobile and fan out vertically on tap with no labels or card clutter.' },
-        { title: 'Custom 404 and portrait favicon', body: 'A matching hand-drawn lost-folder 404 page and Raji\'s shades-on illustration as the browser tab favicon.' },
+        { title: 'Custom 404 and portrait favicon', body: 'A matching hand-drawn lost-folder 404 page and Ayatuallah\'s shades-on illustration as the browser tab favicon.' },
       ],
       architecture: [
         { label: 'Frontend', value: 'Zero-build static HTML, CSS and vanilla JavaScript with inline hand-drawn SVGs and Web Audio synthesis' },
@@ -526,7 +526,7 @@ export const projects: Project[] = [
       ],
       faqs: [
         { question: 'Why did the design move away from 3D to hand-drawn 2D doodles?', answer: 'We tested several 3D canvases and literal developer workstations first. Heavy 3D started feeling like decoration and crowded the viewport, whereas hand-drawn 2D doodles on warm dotted paper felt immediately human, distinct and fast.' },
-        { question: 'How does the live Spotify vinyl work?', answer: 'A Vercel serverless endpoint (/api/spotify) exchanges a server-side OAuth refresh token for Raji\'s currently playing track, polls every 30 seconds, and falls back to iTunes 30-second audio previews or a Web Audio lo-fi synth when Spotify has no preview URL.' },
+        { question: 'How does the live Spotify vinyl work?', answer: 'A Vercel serverless endpoint (/api/spotify) exchanges a server-side OAuth refresh token for Ayatuallah\'s currently playing track, polls every 30 seconds, and falls back to iTunes 30-second audio previews or a Web Audio lo-fi synth when Spotify has no preview URL.' },
         { question: 'How was the mobile experience simplified?', answer: 'Instead of shrinking six desktop doodles into a cramped grid, mobile stacks all six doodles in the bottom-right corner. Visitors can either use the 4-item index directly or tap the stack to fan all six pure doodles vertically.' },
         { question: 'What is the portfolio built with?', answer: 'Zero-build static HTML, CSS and vanilla JavaScript with inline hand-drawn SVGs, Caveat + Shantell Sans typography, and two lightweight Vercel serverless functions for Spotify OAuth and playback.' },
       ],

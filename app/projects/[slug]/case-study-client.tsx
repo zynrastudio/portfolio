@@ -36,7 +36,7 @@ export default function CaseStudyClient({ project }: { project: Project }) {
         <div className="z-wrap">
           <dl className="grid grid-cols-2 gap-6 border-b border-line py-8 lg:grid-cols-5">
             {[
-              ['Client', project.client],
+              [project.client.startsWith('Team portfolio') ? 'Team' : 'Client', project.client],
               ['Role', project.role],
               ['Stack', project.stack],
               ['Year', project.date],
