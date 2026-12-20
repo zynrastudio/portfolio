@@ -12,15 +12,15 @@ const team = [
     ],
   },
   {
-    name: 'Michael Brum',
+    name: 'Habibulahi Raji',
     role: 'Co-Founder & Creative Director',
-    avatar: '/image/team/michale.jpeg',
+    avatar: '/image/team/habibulahi-raji.svg',
     links: [{ label: 'LinkedIn', href: 'https://linkedin.com/in/michaelbrum' }],
   },
   {
-    name: 'Brem Chevy',
+    name: 'Ayatuallah Raji',
     role: 'Lead Designer',
-    avatar: '/image/team/bremchevy.png',
+    avatar: '/image/team/ayatuallah-raji.svg',
     links: [
       { label: 'GitHub', href: 'https://github.com/bremchevy' },
       { label: 'LinkedIn', href: 'https://linkedin.com/in/bremchevy' },
@@ -38,6 +38,7 @@ export default function TeamGrid() {
               src={m.avatar}
               alt={`Portrait of ${m.name}`}
               fill
+              unoptimized
               sizes="(min-width: 640px) 33vw, 100vw"
               className="object-cover object-top grayscale transition duration-500 [transition-timing-function:var(--z-ease)] group-hover:scale-[1.03] group-hover:grayscale-0"
             />
