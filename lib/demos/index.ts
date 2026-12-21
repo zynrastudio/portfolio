@@ -8,6 +8,9 @@ export interface Demo {
   approver: string;
   youllSee: string[];
   ctaTitle: string;
+  videoTitle: string;
+  /** Numeric Vimeo video ID. */
+  vimeoId: string;
 }
 
 export const demos: Demo[] = [
@@ -21,6 +24,8 @@ export const demos: Demo[] = [
     approver: 'Staff approve',
     youllSee: ['Uploads checked against each client’s tax checklist', 'Wrong-year, wrong-type and unreadable files flagged', 'A reminder email drafted for staff to approve'],
     ctaTitle: 'Want this on your own client checklists?',
+    videoTitle: 'Tax season document chasing, without the spreadsheet',
+    vimeoId: '1256980156',
   },
   {
     slug: 'law-firm-intake',
@@ -32,6 +37,8 @@ export const demos: Demo[] = [
     approver: 'A lawyer approves',
     youllSee: ['Overnight enquiries turned into intake summaries', 'Every named party checked against the client index', 'A first reply locked until a lawyer clears any conflict'],
     ctaTitle: 'Want this on your own enquiries?',
+    videoTitle: 'Overnight enquiries, checked before anyone replies',
+    vimeoId: '1256982738',
   },
   {
     slug: 'home-care-missed-calls',
@@ -43,6 +50,8 @@ export const demos: Demo[] = [
     approver: 'A coordinator approves',
     youllSee: ['After-hours voicemails sorted by who is calling', 'A fall routed to on-call, an applicant to recruiting', 'A text-back with no health details, for a coordinator to approve'],
     ctaTitle: 'Want this on your own after-hours line?',
+    videoTitle: 'After-hours missed calls, sorted before morning',
+    vimeoId: '1256983962',
   },
 ];
 
