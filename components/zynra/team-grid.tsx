@@ -48,7 +48,7 @@ export default function TeamGrid() {
           <p className="mt-1 text-sm text-text-2">{m.role}</p>
           <p className="z-label mt-4 flex gap-4">
             {m.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="hover:!text-volt">
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="hover:!text-volt-text">
                 {l.label} ↗
               </a>
             ))}

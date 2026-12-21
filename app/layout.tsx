@@ -5,6 +5,7 @@ import { defaultMetadata, organizationSchema } from "@/lib/seo-config";
 import { Analytics } from "@vercel/analytics/next";
 import AttributionCapture from "@/components/zynra/attribution-capture";
 import { generateWebSiteSchema } from "@/lib/schema-generators";
+import { themeScript } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,8 +27,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0b0b0c',
-  colorScheme: 'dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f1' },
+  ],
+  colorScheme: 'dark light',
 };
 
 export default function RootLayout({
@@ -38,8 +42,9 @@ export default function RootLayout({
   const websiteSchema = generateWebSiteSchema();
   
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Favicon links for Google Search - must be in head for proper crawling */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.ico" type="image/x-icon" />

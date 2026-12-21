@@ -8,7 +8,7 @@ import { clients, type ChaserRun, type ItemStatus } from '@/lib/demos/document-c
 type Decision = { kind: 'approved' | 'rejected'; at: string; edited: boolean };
 
 const STATUS: Record<ItemStatus | 'pending', { tag: string; className: string }> = {
-  received: { tag: 'RECEIVED', className: 'text-volt' },
+  received: { tag: 'RECEIVED', className: 'text-volt-text' },
   needs_attention: { tag: 'CHECK', className: 'text-amber-300' },
   missing: { tag: 'MISSING', className: 'text-red-400' },
   pending: { tag: 'NOT RUN', className: 'text-text-3' },
@@ -180,7 +180,7 @@ export default function DocumentChaser() {
               />
               {decision ? (
                 <p role="status" className="mt-4 text-sm leading-relaxed text-text-1">
-                  <span className={`font-mono text-xs ${decision.kind === 'approved' ? 'text-volt' : 'text-red-400'}`}>
+                  <span className={`font-mono text-xs ${decision.kind === 'approved' ? 'text-volt-text' : 'text-red-400'}`}>
                     {decision.kind === 'approved' ? 'APPROVED' : 'REJECTED'}
                   </span>{' '}
                   {decision.kind === 'approved'

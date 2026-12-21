@@ -157,7 +157,7 @@ export default async function ServicePage({ params }: PageProps) {
                 {industries.map((i) => (
                   <li key={i.slug}>
                     <Link href={`/industries/${i.slug}`} className="group block border-t border-line pt-4">
-                      <span className="text-lg font-medium text-text-1 group-hover:text-volt">{i.name} →</span>
+                      <span className="text-lg font-medium text-text-1 group-hover:text-volt-text">{i.name} →</span>
                     </Link>
                   </li>
                 ))}
@@ -186,7 +186,7 @@ export default async function ServicePage({ params }: PageProps) {
             <section className="border-t border-line py-14">
               <h2 className="z-label">Related work</h2>
               <Link href={`/projects/${project.slug}`} className="group mt-6 block">
-                <span className="text-[clamp(28px,3vw,44px)] font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt">{project.title} →</span>
+                <span className="text-[clamp(28px,3vw,44px)] font-medium tracking-[-0.03em] text-text-1 group-hover:text-volt-text">{project.title} →</span>
                 <p className="mt-3 max-w-2xl text-text-2">{project.description}</p>
               </Link>
             </section>
@@ -214,7 +214,7 @@ export default async function ServicePage({ params }: PageProps) {
                 .map((s) => (
                   <li key={s.slug}>
                     <Link href={`/services/${s.slug}`} className="group block border-t border-line pt-4">
-                      <span className="text-lg font-medium text-text-1 group-hover:text-volt">{s.title}</span>
+                      <span className="text-lg font-medium text-text-1 group-hover:text-volt-text">{s.title}</span>
                       <span className="mt-1 block text-sm text-text-2">{formatPrice(s.price)}</span>
                     </Link>
                   </li>

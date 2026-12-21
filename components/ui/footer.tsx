@@ -2,6 +2,7 @@ import Link from 'next/link';
 import ZRule from '@/components/zynra/z-rule';
 import ZLogo from '@/components/zynra/z-logo';
 import { siteConfig } from '@/lib/seo-config';
+import ThemeSwitcher from '@/components/zynra/theme-switcher';
 
 const columns = [
   {
@@ -65,11 +66,14 @@ export default function Footer() {
           <div>
             <p className="z-label">© {new Date().getFullYear()}</p>
             <p className="mt-4 text-sm text-text-2">Zynra Studio</p>
+            <div className="mt-8">
+              <ThemeSwitcher />
+            </div>
           </div>
         </div>
         <div className="mt-16 flex items-end justify-between gap-6 pb-6" aria-hidden="true">
           <span className="z-in-wipe select-none text-[clamp(88px,19vw,300px)] font-medium leading-[0.8] tracking-[-0.06em] text-ink-2">ZYNRA</span>
-          <ZLogo className="mb-[2%] w-[14vw] max-w-[180px] text-volt" />
+          <ZLogo className="mb-[2%] w-[14vw] max-w-[180px] text-volt-text" />
         </div>
       </div>
     </footer>

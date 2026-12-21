@@ -83,7 +83,7 @@ export default function ForFoundersPage() {
                 style={{ '--i': i } as CSSProperties}
                 className="z-in flex gap-4 bg-ink-0 p-6 text-[clamp(20px,1.8vw,26px)] font-medium leading-snug tracking-[-0.02em] text-text-1 lg:p-10"
               >
-                <span className="text-volt" aria-hidden="true">/</span>
+                <span className="text-volt-text" aria-hidden="true">/</span>
                 {s}
               </li>
             ))}
@@ -112,7 +112,7 @@ export default function ForFoundersPage() {
                 Focused engagements. No long lock-in.
               </h2>
             </div>
-            <ol className="mt-16 grid gap-px bg-black/10 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-16 grid gap-px bg-paper-text-1/10 sm:grid-cols-2 lg:grid-cols-4">
               {engagementModels.map((m, i) => (
                 <li key={m.title} style={{ '--i': i } as CSSProperties} className="z-in bg-paper-0 p-6 lg:p-8">
                   <span className="font-mono text-xs uppercase tracking-[0.08em] text-paper-text-2">{m.tag}</span>
@@ -131,7 +131,7 @@ export default function ForFoundersPage() {
           <SectionHead id="fit-title" index="04" label="Fit" title={<>Who we work with.</>} />
           <div className="grid gap-px bg-line md:grid-cols-2">
             <div className="z-in bg-ink-0 p-6 lg:p-10">
-              <p className="z-label !text-volt">We do</p>
+              <p className="z-label !text-volt-text">We do</p>
               <p className="mt-6 text-lg leading-relaxed text-text-2">
                 Solo founders and small teams building AI products, from pre-launch to early traction, who need clarity,
                 completion or activation.

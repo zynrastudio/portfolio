@@ -90,7 +90,7 @@ export default function LawFirmIntakePage() {
         <section className="z-wrap pb-16 pt-8 lg:pb-24" aria-labelledby="demo-title">
           <h2 id="demo-title" className="sr-only">Run the demo</h2>
           <p className="z-cut-sm mb-8 border border-line bg-ink-1 px-4 py-3 text-sm leading-relaxed text-text-2">
-            <span className="font-mono text-xs text-volt">FICTIONAL DATA</span> The firm, people, companies and matters are made up. Nothing on this page is sent to anyone, and nothing here is legal advice.
+            <span className="font-mono text-xs text-volt-text">FICTIONAL DATA</span> The firm, people, companies and matters are made up. Nothing on this page is sent to anyone, and nothing here is legal advice.
           </p>
           <div className="z-cut bg-ink-1 p-6 lg:p-10">
             <LawIntake />
@@ -119,7 +119,7 @@ export default function LawFirmIntakePage() {
               <details key={f.question} className="group border-t border-line py-6 last:border-b">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-xl font-medium tracking-[-0.02em] text-text-1 [&::-webkit-details-marker]:hidden">
                   <h3>{f.question}</h3>
-                  <span className="text-volt transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                  <span className="text-volt-text transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
                     +
                   </span>
                 </summary>

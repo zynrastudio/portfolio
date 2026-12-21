@@ -46,7 +46,7 @@ export default function ContactSection() {
                     className="group flex items-baseline justify-between gap-4 py-4"
                   >
                     <span className="z-label">{m.label}</span>
-                    <span className="text-text-1 group-hover:text-volt">
+                    <span className="text-text-1 group-hover:text-volt-text">
                       {m.value} <span aria-hidden="true">↗</span>
                     </span>
                   </a>

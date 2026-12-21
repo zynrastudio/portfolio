@@ -35,7 +35,7 @@ const LoadingSkeleton = () => (
 const ConsentPrompt = ({ onAccept }: { onAccept: () => void; onDecline?: () => void }) => (
   <div className="flex min-h-[600px] w-full items-center p-6 lg:p-12">
     <div className="max-w-lg space-y-6">
-      <Calendar size={28} className="text-volt" aria-hidden="true" />
+      <Calendar size={28} className="text-volt-text" aria-hidden="true" />
       <h3 className="text-2xl font-medium tracking-[-0.02em] text-text-1">Pick a time</h3>
       <p className="leading-relaxed text-text-2">
         Booking runs on Cal.com, which uses third-party cookies to manage your booking session. Load it here, or open

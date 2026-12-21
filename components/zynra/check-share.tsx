@@ -17,7 +17,7 @@ export default function CheckShare({ domain, score }: { domain: string; score: n
       <div>
         <h3 className="text-2xl font-medium tracking-[-0.03em] text-text-1">Share your score</h3>
         <p className="mt-2 text-sm text-text-2">
-          Your public results page: <a href={url} className="text-text-1 underline hover:text-volt">{url.replace('https://', '')}</a>
+          Your public results page: <a href={url} className="text-text-1 underline hover:text-volt-text">{url.replace('https://', '')}</a>
         </p>
       </div>
       <ShareButtons url={url} text={post} onShare={(channel) => track('share_clicked', { domain, score, channel })} />
