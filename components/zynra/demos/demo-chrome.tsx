@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { demos, type Demo } from '@/lib/demos';
 import { pilotOffer } from '@/lib/industries-data';
 import { formatPrice } from '@/lib/services-data';
+import { DemoVideo } from '@/components/zynra/demos/demo-video';
 
 export function DemoSwitcher({ current }: { current: string }) {
   const index = demos.findIndex((d) => d.slug === current);
@@ -78,8 +79,8 @@ export function DemoCards({ items, headingLevel = 'h2' }: { items: Demo[]; headi
   return (
     <ul className={`grid gap-px border border-line bg-line md:grid-cols-2 ${items.length % 3 === 0 ? 'lg:grid-cols-3' : ''}`}>
       {items.map((d) => (
-        <li key={d.slug} className="bg-ink-1">
-          <Link href={`/demos/${d.slug}`} className="group flex h-full flex-col p-6 lg:p-8">
+        <li key={d.slug} className="flex flex-col bg-ink-1">
+          <Link href={`/demos/${d.slug}`} className="group flex flex-1 flex-col p-6 lg:p-8">
             <p className="z-label">{d.industry}</p>
             <Heading className="mt-4 text-2xl font-medium tracking-[-0.02em] text-text-1 group-hover:text-volt">{d.title}</Heading>
             <ul className="mt-5 space-y-2 text-sm leading-relaxed text-text-2">
@@ -99,6 +100,9 @@ export function DemoCards({ items, headingLevel = 'h2' }: { items: Demo[]; headi
               Try the demo <span aria-hidden="true">→</span>
             </span>
           </Link>
+          <div className="px-6 pb-6 lg:px-8 lg:pb-8">
+            <DemoVideo demo={d} />
+          </div>
         </li>
       ))}
     </ul>
