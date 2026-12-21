@@ -8,6 +8,7 @@ import Header from '@/components/ui/header';
 import Footer from '@/components/ui/footer';
 import PageHero from '@/components/zynra/page-hero';
 import { DemoPilotCta, DemoSwitcher, MoreDemos } from '@/components/zynra/demos/demo-chrome';
+import { DemoVideo } from '@/components/zynra/demos/demo-video';
 import { demos } from '@/lib/demos';
 import SectionHead from '@/components/zynra/section-head';
 import HomeCareCalls from '@/components/zynra/demos/home-care';
@@ -81,6 +82,11 @@ export default function HomeCareMissedCallsPage() {
         />
 
         <DemoSwitcher current="home-care-missed-calls" />
+
+        <section className="z-wrap pt-8" aria-labelledby="demo-video-title">
+          <h2 id="demo-video-title" className="z-label mb-4 !text-text-1">Watch the demo · fictional data</h2>
+          <DemoVideo demo={demos.find((d) => d.slug === 'home-care-missed-calls')!} />
+        </section>
 
         <section className="z-wrap pb-16 pt-8 lg:pb-24" aria-labelledby="demo-title">
           <h2 id="demo-title" className="sr-only">Run the demo</h2>
