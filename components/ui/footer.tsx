@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ZRule from '@/components/zynra/z-rule';
 import ZLogo from '@/components/zynra/z-logo';
+import ZapierBadge from '@/components/zynra/zapier-badge';
 import { siteConfig } from '@/lib/seo-config';
 
 const columns = [
@@ -65,6 +66,7 @@ export default function Footer() {
           <div>
             <p className="z-label">© {new Date().getFullYear()}</p>
             <p className="mt-4 text-sm text-text-2">Zynra Studio</p>
+            <ZapierBadge className="mt-6" />
           </div>
         </div>
         <div className="mt-16 flex items-end justify-between gap-6 pb-6" aria-hidden="true">

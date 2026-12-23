@@ -13,6 +13,7 @@ import PageHero from '@/components/zynra/page-hero';
 import SectionHead from '@/components/zynra/section-head';
 import TeamGrid from '@/components/zynra/team-grid';
 import CtaBand from '@/components/zynra/cta-band';
+import ZapierBadge from '@/components/zynra/zapier-badge';
 
 export const revalidate = 900;
 
@@ -50,12 +51,10 @@ const formatDate = (iso: string) =>
 
 export default async function AboutPage() {
   const note = articlesEnabled ? await getArticle(ABOUT_NOTE_SLUG).catch(() => null) : null;
-
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: siteConfig.url },
     { name: 'About', url: `${siteConfig.url}/about` },
   ]);
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
@@ -66,7 +65,6 @@ export default async function AboutPage() {
           title="A small senior team for AI founders"
           intro="Zynra Studio is a product design and engineering studio. We help early-stage AI founders design, build, launch and get found."
         />
-
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="story-title">
           <SectionHead id="story-title" index="01" label="Story" title={<>Built by a founder who ships.</>} />
           <div className="grid gap-12 lg:grid-cols-12">
@@ -87,7 +85,6 @@ export default async function AboutPage() {
               </div>
               <figcaption className="z-label mt-4">Bright Akolade · Lagos, GMT+1</figcaption>
             </figure>
-
             <div className="lg:col-span-6 lg:col-start-7">
               <div className="z-in space-y-6 text-lg leading-relaxed text-text-2">
                 <p>
@@ -103,7 +100,14 @@ export default async function AboutPage() {
                   trade-offs our clients do.
                 </p>
               </div>
-
+              <div className="z-in mt-12">
+                <p className="z-label">Partner</p>
+                <ZapierBadge className="mt-4" />
+                <p className="mt-4 max-w-lg leading-relaxed text-text-2">
+                  Zynra Studio is a Zapier Silver Solution Partner. We build AI assistants and automations for busy
+                  front offices, with a person approving anything that matters.
+                </p>
+              </div>
               {note && (
                 <Link
                   href={`/insights/${note.slug}`}
@@ -120,7 +124,6 @@ export default async function AboutPage() {
             </div>
           </div>
         </section>
-
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="practice-title">
           <SectionHead id="practice-title" index="02" label="Practice" title={<>What we do, end to end.</>} />
           <ol>
@@ -140,7 +143,6 @@ export default async function AboutPage() {
             ))}
           </ol>
         </section>
-
         <section className="bg-paper-0 py-24 text-paper-text-1 lg:py-32" aria-labelledby="principles-title">
           <div className="z-wrap">
             <div className="grid gap-6 lg:grid-cols-12">
@@ -163,12 +165,10 @@ export default async function AboutPage() {
             </ol>
           </div>
         </section>
-
         <section className="z-wrap py-24 lg:py-32" aria-labelledby="team-title">
           <SectionHead id="team-title" index="04" label="Team" title={<>The people you&apos;ll work with.</>} />
           <TeamGrid />
         </section>
-
         <CtaBand />
       </main>
       <Footer />
