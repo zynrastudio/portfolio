@@ -22,6 +22,10 @@ const columns = [
     links: [
       { label: 'LinkedIn', href: siteConfig.links.linkedin },
       { label: 'X', href: siteConfig.links.twitter },
+      { label: 'TikTok', href: siteConfig.links.tiktok },
+      { label: 'YouTube', href: siteConfig.links.youtube },
+      { label: 'Instagram', href: siteConfig.links.instagram },
+      { label: 'Threads', href: siteConfig.links.threads },
       { label: 'GitHub', href: siteConfig.links.github },
     ],
   },

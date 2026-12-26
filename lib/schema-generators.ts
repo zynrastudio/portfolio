@@ -204,9 +204,13 @@ export function generateLocalBusinessSchema(
     email: siteConfig.links.email,
     ...(address && { address: { '@type': 'PostalAddress', ...address } }),
     sameAs: [
-      siteConfig.links.twitter,
-      siteConfig.links.github,
       siteConfig.links.linkedin,
+      siteConfig.links.twitter,
+      siteConfig.links.tiktok,
+      siteConfig.links.youtube,
+      siteConfig.links.instagram,
+      siteConfig.links.threads,
+      siteConfig.links.github,
       ...directoryProfiles,
     ],
   };
