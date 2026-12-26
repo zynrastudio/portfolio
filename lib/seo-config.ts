@@ -125,7 +125,7 @@ export const organizationSchema = {
     sameAs: ['https://www.linkedin.com/in/brightakolade', 'https://x.com/bright_akolade', siteConfig.links.instagram, siteConfig.links.threads],
   },
   areaServed: ['US', 'GB', 'Europe'],
-  foundingDate: '2025-03',
+  foundingDate: '2025-06',
   knowsAbout: [
     'AI product development',
     'AI agents',
